@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import '../../../Data/models/category_model.dart';
@@ -51,7 +52,7 @@ class ChatFormFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CreateChatAvatarPicker(
-          icon: Icons.chat_bubble_outline_rounded,
+          icon: AppIcons.addChatColor,
           iconColor: AppColors.brandBlue,
           backgroundColor: isDark
               ? AppColors.avatarBackgroundDark
