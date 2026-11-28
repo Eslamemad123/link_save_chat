@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
+import '../cubit/messages_cubit.dart';
+import '../cubit/messages_state.dart';
 import 'chat_app_bar.dart';
 import 'chat_background_wallpaper.dart';
 import 'chat_empty_content.dart';
 import 'chat_input_bar.dart';
+import 'messages_list_view.dart';
 
 class ChatViewBody extends StatelessWidget {
   final ChatModel chat;
@@ -26,8 +30,21 @@ class ChatViewBody extends StatelessWidget {
                 context.push(Routes.chatInfo, extra: chat);
               },
             ),
-            const Expanded(child: ChatEmptyContent()),
-            ChatInputBar(onSendMessage: (message) {}),
+            Expanded(
+              child: BlocBuilder<MessagesCubit, MessagesState>(
+                builder: (context, state) {
+                  if (state.messages.isEmpty) {
+                    return const ChatEmptyContent();
+                  }
+                  return MessagesListView(messages: state.messages);
+                },
+              ),
+            ),
+            ChatInputBar(
+              onSendMessage: (message) {
+                context.read<MessagesCubit>().sendMessage(message);
+              },
+            ),
           ],
         ),
       ],

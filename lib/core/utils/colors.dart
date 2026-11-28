@@ -149,4 +149,8 @@ class AppColors {
 
   static const Color editChatBluePillLight = Color(0xFFE0EDFF);
   static const Color editChatBluePillDark = Color(0xFF1E2F4D);
+
+  static const Color messageBubbleLight = Color(0xFF0B42EE);
+  static const Color messageBubbleDark = Color(0xFF1D4ED8);
+  static const Color messageTimePillBackground = Color(0x33000000);
 }

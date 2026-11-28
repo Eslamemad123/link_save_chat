@@ -5,7 +5,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/cache/LocalHelper.dart';
-import 'package:link_savw_chat/core/services/sync/sync_service.dart';
 import 'package:link_savw_chat/core/utils/theme.dart';
 import 'package:link_savw_chat/firebase_options.dart';
 
@@ -17,8 +16,8 @@ void main() async {
   await Hive.openBox('chats');
   await Hive.openBox('categories');
   await Hive.openBox('meta');
+  await Hive.openBox('messages');
   await setupServiceLocator();
-  gi<SyncService>().start();
   runApp(const MainApp());
 }
 
