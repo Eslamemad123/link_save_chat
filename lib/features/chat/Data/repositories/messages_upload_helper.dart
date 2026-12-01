@@ -53,7 +53,9 @@ class MessagesUploadHelper {
       return RetrySendResult.uploaded;
     }
     final online = await connectivityService.isOnline();
-    final status = online ? MessageSendStatus.failed : MessageSendStatus.noInternet;
+    final status = online
+        ? MessageSendStatus.failed
+        : MessageSendStatus.noInternet;
     await localDataSource.saveMessage(message.copyWith(sendStatus: status));
     return online ? RetrySendResult.failed : RetrySendResult.noInternet;
   }
