@@ -24,7 +24,9 @@ class MessagesCubit extends Cubit<MessagesState> {
       return;
     }
     _subscription = repository.watchMessages(chatId).listen((messages) {
-      emit(state.copyWith(messages: messages, isLoading: false));
+      if (!isClosed) {
+        emit(state.copyWith(messages: messages, isLoading: false));
+      }
     });
   }
 
@@ -32,6 +34,32 @@ class MessagesCubit extends Cubit<MessagesState> {
     final trimmed = text.trim();
     if (trimmed.isEmpty || chatId.isEmpty) return;
     await repository.sendMessage(chatId: chatId, text: trimmed);
+  }
+
+  Future<void> retrySend(String messageId) async {
+    if (chatId.isEmpty || state.retryingMessageIds.contains(messageId)) {
+      return;
+    }
+    final nextRetrying = {...state.retryingMessageIds, messageId};
+    emit(state.copyWith(retryingMessageIds: nextRetrying));
+
+    RetrySendResult result = RetrySendResult.ignored;
+    try {
+      result = await repository.retrySend(messageId);
+    } finally {
+      if (!isClosed) {
+        final updatedRetrying = Set<String>.from(state.retryingMessageIds)
+          ..remove(messageId);
+        emit(
+          state.copyWith(
+            retryingMessageIds: updatedRetrying,
+            noInternetFeedbackCount: result == RetrySendResult.noInternet
+                ? state.noInternetFeedbackCount + 1
+                : state.noInternetFeedbackCount,
+          ),
+        );
+      }
+    }
   }
 
   @override

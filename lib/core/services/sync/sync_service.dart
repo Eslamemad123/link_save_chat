@@ -5,19 +5,27 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive/hive.dart';
 
+import '../../../../features/chat/Data/datasources/messages_local_data_source.dart';
+import '../../../../features/chat/Data/datasources/messages_remote_data_source.dart';
+import '../../../../features/chat/Domain/repositories/messages_repository.dart';
 import '../../../../features/home/Data/datasources/categories_local_data_source.dart';
 import '../../../../features/home/Data/datasources/chats_local_data_source.dart';
 import '../../../../features/home/Data/datasources/chats_remote_data_source.dart';
 import '../../../../features/home/Domain/repositories/chats_repository.dart';
+import 'messages_sync_handler.dart';
 
 class SyncService {
   final ChatsLocalDataSource chatsLocalDataSource;
   final CategoriesLocalDataSource categoriesLocalDataSource;
   final ChatsRemoteDataSource chatsRemoteDataSource;
   final ChatsRepository chatsRepository;
+  final MessagesLocalDataSource messagesLocalDataSource;
+  final MessagesRemoteDataSource messagesRemoteDataSource;
+  final MessagesRepository messagesRepository;
   final Box metaBox;
   final FirebaseAuth firebaseAuth;
 
+  late final MessagesSyncHandler _messagesSyncHandler;
   StreamSubscription<User?>? _authSub;
   StreamSubscription? _chatsSub;
   StreamSubscription? _categoriesSub;
@@ -28,9 +36,18 @@ class SyncService {
     required this.categoriesLocalDataSource,
     required this.chatsRemoteDataSource,
     required this.chatsRepository,
+    required this.messagesLocalDataSource,
+    required this.messagesRemoteDataSource,
+    required this.messagesRepository,
     required this.metaBox,
     required this.firebaseAuth,
-  });
+  }) {
+    _messagesSyncHandler = MessagesSyncHandler(
+      messagesLocalDataSource: messagesLocalDataSource,
+      messagesRemoteDataSource: messagesRemoteDataSource,
+      metaBox: metaBox,
+    );
+  }
 
   void start() {
     _authSub?.cancel();
@@ -51,6 +68,8 @@ class SyncService {
   void stop() {
     _chatsSub?.cancel();
     _categoriesSub?.cancel();
+    _messagesSyncHandler.cancel();
+    messagesRepository.stopConnectivitySync();
     _authSub?.cancel();
     _activeUid = null;
   }
@@ -59,6 +78,8 @@ class SyncService {
     _activeUid = uid;
     await _syncChats(uid);
     await _syncCategories(uid);
+    await _messagesSyncHandler.sync(uid);
+    messagesRepository.startConnectivitySync();
     _retryPendingImageUploads();
   }
 

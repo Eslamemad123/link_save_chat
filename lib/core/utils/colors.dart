@@ -152,5 +152,15 @@ class AppColors {
 
   static const Color messageBubbleLight = Color(0xFF0B42EE);
   static const Color messageBubbleDark = Color(0xFF1D4ED8);
+  static const Color messageBubbleFailedLight = Color(0xFFFEE2E2);
+  static const Color messageBubbleFailedDark = Color(0xFF3B1E1E);
+  static const Color messageFailedTextLight = Color(0xFF991B1B);
+  static const Color messageFailedTextDark = Color(0xFFFEE2E2);
+  static const Color messageFailedRedLight = Color(0xFFDC2626);
+  static const Color messageFailedRedDark = Color(0xFFF87171);
+  static const Color messageWarningYellowLight = Color(0xFFF59E0B);
+  static const Color messageWarningYellowDark = Color(0xFFFBBF24);
+  static const Color messageStatusHintLight = Color(0xFF667085);
+  static const Color messageStatusHintDark = Color(0xFF94A3B8);
   static const Color messageTimePillBackground = Color(0x33000000);
 }

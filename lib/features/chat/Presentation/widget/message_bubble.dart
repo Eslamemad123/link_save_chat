@@ -1,54 +1,73 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/colors.dart';
 import '../../Data/models/message_model.dart';
-import 'message_time_pill.dart';
+import '../../Data/models/message_send_status.dart';
+import 'message_bubble_container.dart';
+import 'message_status_hint.dart';
+import 'message_status_indicator.dart';
 
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
+  final bool isRetrying;
+  final VoidCallback? onRetryTap;
 
-  const MessageBubble({super.key, required this.message});
+  const MessageBubble({
+    super.key,
+    required this.message,
+    this.isRetrying = false,
+    this.onRetryTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isFailed = message.sendStatus == MessageSendStatus.failed;
+    final canRetry = !isRetrying &&
+        (isFailed || message.sendStatus == MessageSendStatus.noInternet);
+
+    final bubbleColor = isFailed
+        ? (isDark
+            ? AppColors.messageBubbleFailedDark
+            : AppColors.messageBubbleFailedLight)
+        : (isDark ? AppColors.messageBubbleDark : AppColors.messageBubbleLight);
+
+    final textColor = isFailed
+        ? (isDark
+            ? AppColors.messageFailedTextDark
+            : AppColors.messageFailedTextLight)
+        : AppColors.white;
 
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 0.8.sw),
-        child: Container(
-          margin: EdgeInsets.symmetric(vertical: 4.h),
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.messageBubbleDark
-                : AppColors.messageBubbleLight,
-            borderRadius: BorderRadiusDirectional.only(
-              topStart: Radius.circular(4.r),
-              topEnd: Radius.circular(16.r),
-              bottomStart: Radius.circular(16.r),
-              bottomEnd: Radius.circular(16.r),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                message.text,
-                style: TextStyle(
-                  color: AppColors.white,
-                  fontSize: 14.sp,
-                  height: 1.35,
+              Flexible(
+                child: MessageBubbleContainer(
+                  message: message,
+                  bubbleColor: bubbleColor,
+                  textColor: textColor,
+                  onTap: canRetry ? onRetryTap : null,
                 ),
               ),
-              SizedBox(height: 6.h),
-              MessageTimePill(dateTime: message.createdAt),
+              MessageStatusIndicator(
+                sendStatus: message.sendStatus,
+                isRetrying: isRetrying,
+                onTap: canRetry ? onRetryTap : null,
+              ),
             ],
           ),
-        ),
+          MessageStatusHint(
+            sendStatus: message.sendStatus,
+            isRetrying: isRetrying,
+          ),
+        ],
       ),
     );
   }

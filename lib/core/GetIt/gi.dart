@@ -49,6 +49,7 @@ import '../../features/home/Domain/repositories/home_repository.dart';
 import '../../features/home/Domain/usecases/add_chat_use_case.dart';
 import '../../features/home/Domain/usecases/get_chats_use_case.dart';
 import '../../features/home/Presentation/cubit/home_cubit.dart';
+import '../services/connectivity/connectivity_service.dart';
 import '../services/sync/sync_service.dart';
 
 final gi = GetIt.instance;
@@ -176,6 +177,8 @@ Future<void> setupServiceLocator() async {
     ),
   );
 
+  gi.registerLazySingleton<ConnectivityService>(() => ConnectivityService());
+
   gi.registerLazySingleton<MessagesLocalDataSource>(
     () => MessagesLocalDataSourceImpl(messagesBox: Hive.box('messages')),
   );
@@ -191,6 +194,7 @@ Future<void> setupServiceLocator() async {
     () => MessagesRepositoryImpl(
       localDataSource: gi<MessagesLocalDataSource>(),
       remoteDataSource: gi<MessagesRemoteDataSource>(),
+      connectivityService: gi<ConnectivityService>(),
     ),
   );
 
@@ -209,6 +213,7 @@ Future<void> setupServiceLocator() async {
       chatsRepository: gi<ChatsRepository>(),
       messagesLocalDataSource: gi<MessagesLocalDataSource>(),
       messagesRemoteDataSource: gi<MessagesRemoteDataSource>(),
+      messagesRepository: gi<MessagesRepository>(),
       metaBox: Hive.box('meta'),
       firebaseAuth: gi<FirebaseAuth>(),
     ),

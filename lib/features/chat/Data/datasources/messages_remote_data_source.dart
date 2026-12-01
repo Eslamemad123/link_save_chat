@@ -7,5 +7,6 @@ abstract class MessagesRemoteDataSource {
   Stream<List<RemoteMessageChange>> watchMessageChanges({
     required int sinceEpochMs,
   });
-  void pushMessage(MessageModel message);
+  Future<void> uploadMessage(MessageModel message);
+  void queueMessage(MessageModel message);
 }

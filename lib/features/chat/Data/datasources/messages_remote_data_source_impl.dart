@@ -71,12 +71,16 @@ class MessagesRemoteDataSourceImpl implements MessagesRemoteDataSource {
   }
 
   @override
-  void pushMessage(MessageModel message) {
+  Future<void> uploadMessage(MessageModel message) async {
+    final docRef = _itemsCollection().doc(message.id);
+    await docRef.set(message.toFirestoreJson());
+  }
+
+  @override
+  void queueMessage(MessageModel message) {
     try {
       final docRef = _itemsCollection().doc(message.id);
-      docRef
-          .set(message.toFirestoreJson(), SetOptions(merge: true))
-          .catchError((_) {});
+      docRef.set(message.toFirestoreJson()).catchError((_) {});
     } catch (_) {}
   }
 }

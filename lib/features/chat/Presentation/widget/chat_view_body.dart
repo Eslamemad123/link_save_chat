@@ -19,35 +19,57 @@ class ChatViewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const ChatBackgroundWallpaper(),
-        Column(
-          children: [
-            ChatAppBar(
-              chat: chat,
-              onInfoTap: () {
-                context.push(Routes.chatInfo, extra: chat);
-              },
+    return BlocListener<MessagesCubit, MessagesState>(
+      listenWhen: (previous, current) =>
+          previous.noInternetFeedbackCount != current.noInternetFeedbackCount,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'No internet connection. It will upload when back online.',
+              ),
+              duration: Duration(seconds: 2),
             ),
-            Expanded(
-              child: BlocBuilder<MessagesCubit, MessagesState>(
-                builder: (context, state) {
-                  if (state.messages.isEmpty) {
-                    return const ChatEmptyContent();
-                  }
-                  return MessagesListView(messages: state.messages);
+          );
+      },
+      child: Stack(
+        children: [
+          const ChatBackgroundWallpaper(),
+          Column(
+            children: [
+              ChatAppBar(
+                chat: chat,
+                onInfoTap: () {
+                  context.push(Routes.chatInfo, extra: chat);
                 },
               ),
-            ),
-            ChatInputBar(
-              onSendMessage: (message) {
-                context.read<MessagesCubit>().sendMessage(message);
-              },
-            ),
-          ],
-        ),
-      ],
+              Expanded(
+                child: BlocBuilder<MessagesCubit, MessagesState>(
+                  builder: (context, state) {
+                    if (state.messages.isEmpty) {
+                      return const ChatEmptyContent();
+                    }
+                    return MessagesListView(
+                      messages: state.messages,
+                      retryingMessageIds: state.retryingMessageIds,
+                      onRetryTap: (messageId) {
+                        context.read<MessagesCubit>().retrySend(messageId);
+                      },
+                    );
+                  },
+                ),
+              ),
+              ChatInputBar(
+                onSendMessage: (message) {
+                  context.read<MessagesCubit>().sendMessage(message);
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

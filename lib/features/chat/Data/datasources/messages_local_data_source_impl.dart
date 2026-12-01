@@ -50,6 +50,31 @@ class MessagesLocalDataSourceImpl implements MessagesLocalDataSource {
   }
 
   @override
+  MessageModel? getMessageById(String id) {
+    final raw = messagesBox.get(id);
+    if (raw is Map && raw['deleted'] != true) {
+      return MessageModel.fromHiveMap(raw);
+    }
+    return null;
+  }
+
+  @override
+  List<MessageModel> getMessagesBySendStatus(String sendStatus) {
+    final list = <MessageModel>[];
+    for (final key in messagesBox.keys) {
+      final raw = messagesBox.get(key);
+      if (raw is Map && raw['deleted'] != true) {
+        final message = MessageModel.fromHiveMap(raw);
+        if (message.sendStatus == sendStatus) {
+          list.add(message);
+        }
+      }
+    }
+    list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return list;
+  }
+
+  @override
   Future<void> saveMessage(MessageModel message) async {
     await messagesBox.put(message.id, message.toHiveMap());
   }

@@ -5,15 +5,20 @@ import '../../../../core/utils/colors.dart';
 
 class MessageTimePill extends StatelessWidget {
   final DateTime dateTime;
+  final Color? textColor;
 
-  const MessageTimePill({super.key, required this.dateTime});
+  const MessageTimePill({
+    super.key,
+    required this.dateTime,
+    this.textColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     final hourInt = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
     final hour = hourInt.toString();
     final minute = dateTime.minute.toString().padLeft(2, '0');
-    final period = dateTime.hour >= 12 ? 'م' : 'ص';
+    final period = dateTime.hour >= 12 ? 'PM' : 'AM';
     final timeString = '$hour:$minute $period';
 
     return Container(
@@ -25,7 +30,7 @@ class MessageTimePill extends StatelessWidget {
       child: Text(
         timeString,
         style: TextStyle(
-          color: AppColors.white.withValues(alpha: 0.85),
+          color: (textColor ?? AppColors.white).withValues(alpha: 0.85),
           fontSize: 10.sp,
           fontWeight: FontWeight.w400,
         ),

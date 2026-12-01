@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'message_send_status.dart';
+
 class MessageModel {
   final String id;
   final String chatId;
@@ -7,6 +9,8 @@ class MessageModel {
   final DateTime createdAt;
   final DateTime? updatedAt;
   final bool deleted;
+  final String sendStatus;
+  final bool isUploaded;
 
   const MessageModel({
     required this.id,
@@ -15,69 +19,74 @@ class MessageModel {
     required this.createdAt,
     this.updatedAt,
     this.deleted = false,
+    this.sendStatus = MessageSendStatus.sending,
+    this.isUploaded = false,
   });
 
-  factory MessageModel.fromHiveMap(Map<dynamic, dynamic> map) {
-    DateTime parseDate(dynamic value) {
-      if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
-      if (value is Timestamp) return value.toDate();
-      if (value is DateTime) return value;
-      if (value is String) {
-        final parsedInt = int.tryParse(value);
-        if (parsedInt != null) {
-          return DateTime.fromMillisecondsSinceEpoch(parsedInt);
-        }
-        final parsedDate = DateTime.tryParse(value);
-        if (parsedDate != null) return parsedDate;
-      }
-      return DateTime.now();
-    }
+  MessageModel copyWith({DateTime? updatedAt, bool? deleted, String? sendStatus}) {
+    final status = sendStatus ?? this.sendStatus;
+    return MessageModel(
+      id: id,
+      chatId: chatId,
+      text: text,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
+      sendStatus: status,
+      isUploaded: status == MessageSendStatus.uploaded,
+    );
+  }
 
+  factory MessageModel.fromHiveMap(Map<dynamic, dynamic> map) {
+    final status = MessageSendStatus.resolve(map['sendStatus'], map['isUploaded']);
     return MessageModel(
       id: map['id']?.toString() ?? '',
       chatId: map['chatId']?.toString() ?? '',
       text: map['text']?.toString() ?? '',
-      createdAt: parseDate(map['createdAt']),
-      updatedAt: map['updatedAt'] != null ? parseDate(map['updatedAt']) : null,
+      createdAt: MessageSendStatus.parseDate(map['createdAt']),
+      updatedAt: map['updatedAt'] != null
+          ? MessageSendStatus.parseDate(map['updatedAt'])
+          : null,
       deleted: map['deleted'] == true,
+      sendStatus: status,
+      isUploaded: status == MessageSendStatus.uploaded,
     );
   }
 
-  Map<String, dynamic> toHiveMap() {
-    return {
-      'id': id,
-      'chatId': chatId,
-      'text': text,
-      'createdAt': createdAt.millisecondsSinceEpoch,
-      'updatedAt': (updatedAt ?? createdAt).millisecondsSinceEpoch,
-      'deleted': deleted,
-    };
-  }
+  Map<String, dynamic> toHiveMap() => {
+    'id': id,
+    'chatId': chatId,
+    'text': text,
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'updatedAt': (updatedAt ?? createdAt).millisecondsSinceEpoch,
+    'deleted': deleted,
+    'sendStatus': sendStatus,
+    'isUploaded': sendStatus == MessageSendStatus.uploaded,
+  };
 
-  Map<String, dynamic> toFirestoreJson() {
-    return {
-      'id': id,
-      'chatId': chatId,
-      'text': text,
-      'deleted': false,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-  }
+  Map<String, dynamic> toFirestoreJson() => {
+    'id': id,
+    'chatId': chatId,
+    'text': text,
+    'createdAt': Timestamp.fromDate(createdAt),
+    'updatedAt': FieldValue.serverTimestamp(),
+    'deleted': false,
+  };
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MessageModel &&
-          runtimeType == other.runtimeType &&
           id == other.id &&
           chatId == other.chatId &&
           text == other.text &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt &&
-          deleted == other.deleted;
+          deleted == other.deleted &&
+          sendStatus == other.sendStatus &&
+          isUploaded == other.isUploaded;
 
   @override
   int get hashCode =>
-      Object.hash(id, chatId, text, createdAt, updatedAt, deleted);
+      Object.hash(id, chatId, text, createdAt, updatedAt, deleted, sendStatus, isUploaded);
 }

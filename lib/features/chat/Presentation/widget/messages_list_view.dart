@@ -6,8 +6,15 @@ import 'message_bubble.dart';
 
 class MessagesListView extends StatefulWidget {
   final List<MessageModel> messages;
+  final Set<String> retryingMessageIds;
+  final ValueChanged<String>? onRetryTap;
 
-  const MessagesListView({super.key, required this.messages});
+  const MessagesListView({
+    super.key,
+    required this.messages,
+    this.retryingMessageIds = const {},
+    this.onRetryTap,
+  });
 
   @override
   State<MessagesListView> createState() => _MessagesListViewState();
@@ -62,7 +69,14 @@ class _MessagesListViewState extends State<MessagesListView> {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       itemCount: widget.messages.length,
       itemBuilder: (context, index) {
-        return MessageBubble(message: widget.messages[index]);
+        final message = widget.messages[index];
+        return MessageBubble(
+          message: message,
+          isRetrying: widget.retryingMessageIds.contains(message.id),
+          onRetryTap: widget.onRetryTap != null
+              ? () => widget.onRetryTap!(message.id)
+              : null,
+        );
       },
     );
   }
