@@ -25,10 +25,7 @@ class MessagesRemoteDataSourceImpl implements MessagesRemoteDataSource {
   }
 
   CollectionReference<Map<String, dynamic>> _itemsCollection() {
-    return firestore
-        .collection('users')
-        .doc(_requireUid())
-        .collection('items');
+    return firestore.collection('users').doc(_requireUid()).collection('items');
   }
 
   @override
@@ -53,8 +50,9 @@ class MessagesRemoteDataSourceImpl implements MessagesRemoteDataSource {
     final query = sinceEpochMs > 0
         ? _itemsCollection().where(
             'updatedAt',
-            isGreaterThanOrEqualTo:
-                Timestamp.fromMillisecondsSinceEpoch(sinceEpochMs),
+            isGreaterThanOrEqualTo: Timestamp.fromMillisecondsSinceEpoch(
+              sinceEpochMs,
+            ),
           )
         : _itemsCollection();
 

@@ -171,10 +171,7 @@ Future<void> setupServiceLocator() async {
   );
 
   gi.registerFactoryParam<ChatCubit, ChatModel, void>(
-    (chat, _) => ChatCubit(
-      repository: gi<ChatRepository>(),
-      initialChat: chat,
-    ),
+    (chat, _) => ChatCubit(repository: gi<ChatRepository>(), initialChat: chat),
   );
 
   gi.registerLazySingleton<ConnectivityService>(() => ConnectivityService());
@@ -199,10 +196,8 @@ Future<void> setupServiceLocator() async {
   );
 
   gi.registerFactoryParam<MessagesCubit, String, void>(
-    (chatId, _) => MessagesCubit(
-      repository: gi<MessagesRepository>(),
-      chatId: chatId,
-    ),
+    (chatId, _) =>
+        MessagesCubit(repository: gi<MessagesRepository>(), chatId: chatId),
   );
 
   gi.registerLazySingleton<SyncService>(
