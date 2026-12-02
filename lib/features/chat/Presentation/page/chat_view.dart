@@ -4,7 +4,6 @@ import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../cubit/chat_cubit.dart';
-import '../cubit/messages_cubit.dart';
 import '../widget/chat_view_body.dart';
 
 class ChatView extends StatelessWidget {
@@ -17,7 +16,6 @@ class ChatView extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => gi<ChatCubit>(param1: chat)),
-        BlocProvider(create: (_) => gi<MessagesCubit>(param1: chat.id)),
       ],
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,

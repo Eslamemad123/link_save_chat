@@ -55,7 +55,6 @@ class ChatViewBody extends StatelessWidget {
                       messages: state.messages,
                       retryingMessageIds: state.retryingMessageIds,
                       onRetryTap: (messageId) {
-                        context.read<MessagesCubit>().retrySend(messageId);
                       },
                     );
                   },
@@ -63,7 +62,6 @@ class ChatViewBody extends StatelessWidget {
               ),
               ChatInputBar(
                 onSendMessage: (message) {
-                  context.read<MessagesCubit>().sendMessage(message);
                 },
               ),
             ],
