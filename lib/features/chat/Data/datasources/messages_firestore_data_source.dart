@@ -1,4 +1,7 @@
+import '../models/message_model.dart';
+
 abstract class MessagesFirestoreDataSource {
+  Stream<List<MessageModel>> watchMessages(String chatId);
   Future<void> sendMessage(String chatId, String text);
   Future<void> toggleImportant(
     String chatId,

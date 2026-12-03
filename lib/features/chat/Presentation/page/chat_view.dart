@@ -17,7 +17,7 @@ class ChatView extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => gi<ChatCubit>(param1: chat)),
-        BlocProvider(create: (_) => gi<MessagesCubit>()),
+        BlocProvider(create: (_) => gi<MessagesCubit>()..watchMessages(chat.id)),
       ],
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,

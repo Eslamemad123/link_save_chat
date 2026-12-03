@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../model/message_ui_model.dart';
+import '../../Data/models/message_model.dart';
 import 'message_completed_pill.dart';
 import 'message_time_pill.dart';
 
 class MessageBubbleContainer extends StatelessWidget {
-  final MessageUiModel message;
+  final MessageModel message;
   final Color bubbleColor;
   final Color textColor;
   final Color pillBackgroundColor;

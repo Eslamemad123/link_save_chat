@@ -1,6 +1,7 @@
 import '../../Domain/repositories/messages_repository.dart';
 import '../datasources/messages_firestore_data_source.dart';
 import '../datasources/messages_local_data_source.dart';
+import '../models/message_model.dart';
 
 class MessagesRepositoryImpl implements MessagesRepository {
   final MessagesLocalDataSource localDataSource;
@@ -10,6 +11,11 @@ class MessagesRepositoryImpl implements MessagesRepository {
     required this.localDataSource,
     required this.firestoreDataSource,
   });
+
+  @override
+  Stream<List<MessageModel>> watchMessages(String chatId) {
+    return firestoreDataSource.watchMessages(chatId);
+  }
 
   @override
   Future<void> sendMessage(String chatId, String text) async {

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../model/message_ui_model.dart';
+import '../../Data/models/message_model.dart';
 import 'message_bubble.dart';
 import 'message_bubble_wrapper.dart';
 
 class MessagesListView extends StatefulWidget {
-  final List<MessageUiModel> messages;
+  final List<MessageModel> messages;
   final Set<String> selectedIds;
   final bool isSelectionMode;
   final ValueChanged<String> onMessageTap;

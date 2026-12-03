@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/colors.dart';
-import '../model/message_ui_model.dart';
+import '../../Data/models/message_model.dart';
 import 'message_bubble_container.dart';
 
 class MessageBubble extends StatelessWidget {
-  final MessageUiModel message;
+  final MessageModel message;
   final bool isSelected;
 
   const MessageBubble({

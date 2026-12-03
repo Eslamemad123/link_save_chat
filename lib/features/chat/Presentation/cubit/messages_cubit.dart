@@ -1,12 +1,45 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../Data/models/message_model.dart';
 import '../../Domain/repositories/messages_repository.dart';
 import 'messages_state.dart';
 
 class MessagesCubit extends Cubit<MessagesState> {
   final MessagesRepository repository;
+  StreamSubscription<List<MessageModel>>? _messagesSubscription;
 
   MessagesCubit({required this.repository}) : super(const MessagesState());
+
+  void watchMessages(String chatId) {
+    _messagesSubscription?.cancel();
+    if (chatId.isEmpty) {
+      emit(state.copyWith(messages: const [], isLoading: false, clearError: true));
+      return;
+    }
+
+    emit(state.copyWith(isLoading: true, clearError: true));
+    _messagesSubscription = repository.watchMessages(chatId).listen(
+      (messages) {
+        emit(
+          state.copyWith(
+            messages: messages,
+            isLoading: false,
+            clearError: true,
+          ),
+        );
+      },
+      onError: (Object error) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            errorMessage: error.toString(),
+          ),
+        );
+      },
+    );
+  }
 
   Future<void> sendMessage(String chatId, String text) async {
     await repository.sendMessage(chatId, text);
@@ -46,5 +79,11 @@ class MessagesCubit extends Cubit<MessagesState> {
 
   Future<void> deleteMessages(String chatId, List<String> messageIds) async {
     await repository.deleteMessages(chatId, messageIds);
+  }
+
+  @override
+  Future<void> close() {
+    _messagesSubscription?.cancel();
+    return super.close();
   }
 }

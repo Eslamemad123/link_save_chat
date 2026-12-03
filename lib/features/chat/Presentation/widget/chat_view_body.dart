@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../cubit/messages_cubit.dart';
@@ -39,6 +40,9 @@ class _ChatViewBodyState extends State<ChatViewBody> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final loaderColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
@@ -61,7 +65,13 @@ class _ChatViewBodyState extends State<ChatViewBody> {
                     chat: widget.chat,
                   ),
                   Expanded(
-                    child: _controller.messages.isEmpty
+                    child: _controller.isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(
+                              color: loaderColor,
+                            ),
+                          )
+                        : _controller.messages.isEmpty
                         ? const ChatEmptyContent()
                         : MessagesListView(
                             messages: _controller.messages,
