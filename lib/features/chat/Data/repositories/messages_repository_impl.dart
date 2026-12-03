@@ -13,7 +13,7 @@ class MessagesRepositoryImpl implements MessagesRepository {
 
   @override
   Future<void> sendMessage(String chatId, String text) async {
-    await localDataSource.sendMessage(chatId, text);
+  //  await localDataSource.sendMessage(chatId, text);
     await firestoreDataSource.sendMessage(chatId, text);
   }
 
@@ -23,7 +23,7 @@ class MessagesRepositoryImpl implements MessagesRepository {
     List<String> messageIds,
     bool isImportant,
   ) async {
-    await localDataSource.toggleImportant(chatId, messageIds, isImportant);
+    //await localDataSource.toggleImportant(chatId, messageIds, isImportant);
     await firestoreDataSource.toggleImportant(chatId, messageIds, isImportant);
   }
 
@@ -33,7 +33,7 @@ class MessagesRepositoryImpl implements MessagesRepository {
     List<String> messageIds,
     bool isCompleted,
   ) async {
-    await localDataSource.toggleCompleted(chatId, messageIds, isCompleted);
+   // await localDataSource.toggleCompleted(chatId, messageIds, isCompleted);
     await firestoreDataSource.toggleCompleted(chatId, messageIds, isCompleted);
   }
 
@@ -43,7 +43,7 @@ class MessagesRepositoryImpl implements MessagesRepository {
     String messageId,
     String newText,
   ) async {
-    await localDataSource.editMessage(chatId, messageId, newText);
+   // await localDataSource.editMessage(chatId, messageId, newText);
     await firestoreDataSource.editMessage(chatId, messageId, newText);
   }
 
@@ -53,13 +53,13 @@ class MessagesRepositoryImpl implements MessagesRepository {
     List<String> messageIds,
     String targetChatId,
   ) async {
-    await localDataSource.moveMessages(chatId, messageIds, targetChatId);
+   // await localDataSource.moveMessages(chatId, messageIds, targetChatId);
     await firestoreDataSource.moveMessages(chatId, messageIds, targetChatId);
   }
 
   @override
   Future<void> deleteMessages(String chatId, List<String> messageIds) async {
-    await localDataSource.deleteMessages(chatId, messageIds);
+  //  await localDataSource.deleteMessages(chatId, messageIds);
     await firestoreDataSource.deleteMessages(chatId, messageIds);
   }
 }
