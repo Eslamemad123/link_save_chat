@@ -1,11 +1,40 @@
-import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'messages_firestore_data_source.dart';
 
 class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
+  final FirebaseFirestore firestore;
+  final FirebaseAuth auth;
+
+  MessagesFirestoreDataSourceImpl({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  }) : firestore = firestore ?? FirebaseFirestore.instance,
+       auth = auth ?? FirebaseAuth.instance;
+
   @override
   Future<void> sendMessage(String chatId, String text) async {
-    log('FirestoreDataSource: sendMessage called  ${text}');
+    final uid = auth.currentUser?.uid;
+    if (uid == null) throw Exception('User not authenticated');
+
+    final doc = firestore
+        .collection('users')
+        .doc(uid)
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .doc();
+
+    await doc.set({
+      'id': doc.id,
+      'text': text,
+      'createdAt': Timestamp.now(),
+      'updatedAt': null,
+      'isImportant': false,
+      'isCompleted': false,
+      'completedAt': null,
+    });
   }
 
   @override

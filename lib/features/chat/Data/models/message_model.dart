@@ -6,7 +6,6 @@ class MessageModel {
   final String text;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final bool deleted;
   final String sendStatus;
   final bool isUploaded;
 
@@ -16,7 +15,6 @@ class MessageModel {
     required this.text,
     required this.createdAt,
     this.updatedAt,
-    this.deleted = false,
     this.sendStatus = 'sending',
     this.isUploaded = false,
   });
