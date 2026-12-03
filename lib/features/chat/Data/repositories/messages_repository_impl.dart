@@ -1,9 +1,10 @@
 import '../../Domain/repositories/messages_repository.dart';
-import '../datasources/messages_data_source.dart';
+import '../datasources/messages_firestore_data_source.dart';
+import '../datasources/messages_local_data_source.dart';
 
 class MessagesRepositoryImpl implements MessagesRepository {
-  final MessagesDataSource localDataSource;
-  final MessagesDataSource firestoreDataSource;
+  final MessagesLocalDataSource localDataSource;
+  final MessagesFirestoreDataSource firestoreDataSource;
 
   MessagesRepositoryImpl({
     required this.localDataSource,

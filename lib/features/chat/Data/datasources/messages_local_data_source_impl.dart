@@ -1,9 +1,11 @@
-import 'messages_data_source.dart';
+import 'dart:developer';
 
-class MessagesLocalDataSourceImpl implements MessagesDataSource {
+import 'messages_local_data_source.dart';
+
+class MessagesLocalDataSourceImpl implements MessagesLocalDataSource {
   @override
   Future<void> sendMessage(String chatId, String text) async {
-    print('LocalDataSource: sendMessage called');
+    log('FirestoreDataSource: sendMessage called  ${text}');
   }
 
   @override
