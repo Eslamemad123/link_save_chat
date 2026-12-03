@@ -1,66 +1,59 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/colors.dart';
-import '../../Data/models/message_model.dart';
+import '../model/message_ui_model.dart';
 import 'message_bubble_container.dart';
-import 'message_status_hint.dart';
-import 'message_status_indicator.dart';
 
 class MessageBubble extends StatelessWidget {
-  final MessageModel message;
-  final bool isRetrying;
-  final VoidCallback? onRetryTap;
+  final MessageUiModel message;
+  final bool isSelected;
 
   const MessageBubble({
     super.key,
     required this.message,
-    this.isRetrying = false,
-    this.onRetryTap,
+    this.isSelected = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = _resolveColors(isDark);
+    final borderColor = isSelected
+        ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+        : AppColors.transparent;
 
-    final bubbleColor = (isDark
-        ? AppColors.messageBubbleDark
-        : AppColors.messageBubbleLight);
+    return MessageBubbleContainer(
+      message: message,
+      bubbleColor: colors.$1,
+      textColor: colors.$2,
+      pillBackgroundColor: colors.$3,
+      borderColor: borderColor,
+    );
+  }
 
-    final textColor = (isDark
-        ? AppColors.messageFailedTextDark
-        : AppColors.messageFailedTextLight);
-
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                child: MessageBubbleContainer(
-                  message: message,
-                  bubbleColor: bubbleColor,
-                  textColor: textColor,
-                  onTap: onRetryTap,
-                ),
-              ),
-              MessageStatusIndicator(
-                sendStatus: message.sendStatus,
-                isRetrying: isRetrying,
-                onTap:   onRetryTap ,
-              ),
-            ],
-          ),
-          MessageStatusHint(
-            sendStatus: message.sendStatus,
-            isRetrying: isRetrying,
-          ),
-        ],
-      ),
+  (Color, Color, Color) _resolveColors(bool isDark) {
+    if (message.isCompleted) {
+      final textColor =
+          isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
+      return (
+        isDark ? AppColors.greenContainerDark : AppColors.greenContainerLight,
+        textColor,
+        textColor.withValues(alpha: 0.12),
+      );
+    }
+    if (message.isImportant) {
+      final textColor =
+          isDark ? AppColors.taskImportantDark : AppColors.textTitleLight;
+      return (
+        isDark ? AppColors.amberContainerDark : AppColors.amberContainerLight,
+        textColor,
+        textColor.withValues(alpha: 0.12),
+      );
+    }
+    return (
+      isDark ? AppColors.messageBubbleDark : AppColors.messageBubbleLight,
+      AppColors.white,
+      AppColors.messageTimePillBackground,
     );
   }
 }

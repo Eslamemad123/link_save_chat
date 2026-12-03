@@ -6,11 +6,13 @@ import '../../../../core/utils/colors.dart';
 class MessageTimePill extends StatelessWidget {
   final DateTime dateTime;
   final Color? textColor;
+  final Color? backgroundColor;
 
   const MessageTimePill({
     super.key,
     required this.dateTime,
     this.textColor,
+    this.backgroundColor,
   });
 
   @override
@@ -24,7 +26,7 @@ class MessageTimePill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
       decoration: BoxDecoration(
-        color: AppColors.messageTimePillBackground,
+        color: backgroundColor ?? AppColors.messageTimePillBackground,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Text(
@@ -32,7 +34,7 @@ class MessageTimePill extends StatelessWidget {
         style: TextStyle(
           color: (textColor ?? AppColors.white).withValues(alpha: 0.85),
           fontSize: 10.sp,
-          fontWeight: FontWeight.w400,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
