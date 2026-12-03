@@ -23,8 +23,13 @@ import '../../features/chat/Data/datasources/chat_local_data_source.dart';
 import '../../features/chat/Data/datasources/chat_local_data_source_impl.dart';
 import '../../features/chat/Data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/Data/datasources/chat_remote_data_source_impl.dart';
+import '../../features/chat/Data/datasources/messages_firestore_data_source_impl.dart';
+import '../../features/chat/Data/datasources/messages_local_data_source_impl.dart';
+import '../../features/chat/Data/repositories/messages_repository_impl.dart';
 import '../../features/chat/Domain/repositories/chat_repository.dart';
+import '../../features/chat/Domain/repositories/messages_repository.dart';
 import '../../features/chat/Presentation/cubit/chat_cubit.dart';
+import '../../features/chat/Presentation/cubit/messages_cubit.dart';
 import '../../features/home/Data/datasources/categories_local_data_source.dart';
 import '../../features/home/Data/datasources/categories_local_data_source_impl.dart';
 import '../../features/home/Data/datasources/chats_local_data_source.dart';
@@ -158,6 +163,25 @@ Future<void> setupServiceLocator() async {
 
   gi.registerFactoryParam<ChatCubit, ChatModel, void>(
     (chat, _) => ChatCubit(repository: gi<ChatRepository>(), initialChat: chat),
+  );
+
+  gi.registerLazySingleton<MessagesLocalDataSourceImpl>(
+    () => MessagesLocalDataSourceImpl(),
+  );
+
+  gi.registerLazySingleton<MessagesFirestoreDataSourceImpl>(
+    () => MessagesFirestoreDataSourceImpl(),
+  );
+
+  gi.registerLazySingleton<MessagesRepository>(
+    () => MessagesRepositoryImpl(
+      localDataSource: gi<MessagesLocalDataSourceImpl>(),
+      firestoreDataSource: gi<MessagesFirestoreDataSourceImpl>(),
+    ),
+  );
+
+  gi.registerFactory<MessagesCubit>(
+    () => MessagesCubit(repository: gi<MessagesRepository>()),
   );
 
   gi.registerLazySingleton<ConnectivityService>(() => ConnectivityService());

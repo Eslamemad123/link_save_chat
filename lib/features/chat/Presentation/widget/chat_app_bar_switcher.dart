@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:link_savw_chat/core/routes/routes.dart';
+import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
+
+import '../state/chat_selection_controller.dart';
+import 'chat_app_bar.dart';
+import 'selection_app_bar.dart';
+
+class ChatAppBarSwitcher extends StatelessWidget {
+  final ChatSelectionController controller;
+  final ChatModel chat;
+
+  const ChatAppBarSwitcher({
+    super.key,
+    required this.controller,
+    required this.chat,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      child: controller.isSelectionMode
+          ? SelectionAppBar(
+              key: const ValueKey('selection_app_bar'),
+              selectedCount: controller.selectedCount,
+              allImportant: controller.allSelectedImportant,
+              allCompleted: controller.allSelectedCompleted,
+              onClose: controller.clearSelection,
+              onToggleImportant: controller.toggleImportant,
+              onToggleCompleted: controller.toggleCompleted,
+              onEditTap: controller.editSelected,
+              onMoveTap: controller.moveSelected,
+              onDeleteTap: controller.deleteSelected,
+            )
+          : ChatAppBar(
+              key: const ValueKey('chat_app_bar'),
+              chat: chat,
+              onInfoTap: () {
+                context.push(Routes.chatInfo, extra: chat);
+              },
+            ),
+    );
+  }
+}

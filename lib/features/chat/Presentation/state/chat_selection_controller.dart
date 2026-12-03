@@ -1,10 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import '../cubit/messages_cubit.dart';
 import '../data/sample_messages.dart';
 import '../model/message_ui_model.dart';
 
 class ChatSelectionController extends ChangeNotifier {
-  List<MessageUiModel> _messages = List<MessageUiModel>.from(
+  final MessagesCubit messagesCubit;
+  final String chatId;
+
+  ChatSelectionController({
+    required this.messagesCubit,
+    required this.chatId,
+  });
+
+  final List<MessageUiModel> _messages = List<MessageUiModel>.from(
     temporarySampleMessages,
   );
   final Set<String> _selectedIds = <String>{};
@@ -45,38 +54,40 @@ class ChatSelectionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void sendMessage(String text) {
+    messagesCubit.sendMessage(chatId, text);
+  }
+
   void toggleImportant() {
-    final nextValue = !allSelectedImportant;
-    _messages = _messages
-        .map(
-          (m) => _selectedIds.contains(m.id)
-              ? m.copyWith(isImportant: nextValue)
-              : m,
-        )
-        .toList();
-    notifyListeners();
+    if (_selectedIds.isEmpty) return;
+    messagesCubit.toggleImportant(
+      chatId,
+      _selectedIds.toList(),
+      !allSelectedImportant,
+    );
   }
 
   void toggleCompleted() {
-    final nextValue = !allSelectedCompleted;
-    final now = DateTime.now();
-    _messages = _messages
-        .map(
-          (m) => _selectedIds.contains(m.id)
-              ? m.copyWith(
-                  isCompleted: nextValue,
-                  completedAt: nextValue ? now : null,
-                  clearCompletedAt: !nextValue,
-                )
-              : m,
-        )
-        .toList();
-    notifyListeners();
+    if (_selectedIds.isEmpty) return;
+    messagesCubit.toggleCompleted(
+      chatId,
+      _selectedIds.toList(),
+      !allSelectedCompleted,
+    );
   }
 
-  void editSelected() {}
+  void editSelected() {
+    if (_selectedIds.isEmpty) return;
+    messagesCubit.editMessage(chatId, _selectedIds.first, '');
+  }
 
-  void moveSelected() {}
+  void moveSelected() {
+    if (_selectedIds.isEmpty) return;
+    messagesCubit.moveMessages(chatId, _selectedIds.toList(), '');
+  }
 
-  void deleteSelected() {}
+  void deleteSelected() {
+    if (_selectedIds.isEmpty) return;
+    messagesCubit.deleteMessages(chatId, _selectedIds.toList());
+  }
 }
