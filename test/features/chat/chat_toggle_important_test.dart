@@ -1,0 +1,216 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
+import 'package:link_savw_chat/features/chat/Domain/repositories/messages_repository.dart';
+import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
+import 'package:link_savw_chat/features/chat/Presentation/state/chat_selection_controller.dart';
+import 'package:link_savw_chat/features/chat/Presentation/widget/chat_app_bar_switcher.dart';
+import 'package:link_savw_chat/features/chat/Presentation/widget/message_bubble_container.dart';
+import 'package:link_savw_chat/features/chat/Presentation/widget/messages_list_view.dart';
+import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
+
+class _FakeMessagesRepository implements MessagesRepository {
+  final StreamController<List<MessageModel>> _controller =
+      StreamController<List<MessageModel>>.broadcast();
+  List<MessageModel> _currentMessages = const [];
+
+  String? lastChatId;
+  List<String> lastImportantIds = const [];
+  bool? lastIsImportant;
+
+  void emitMessages(List<MessageModel> messages) {
+    _currentMessages = messages;
+    _controller.add(messages);
+  }
+
+  @override
+  Stream<List<MessageModel>> watchMessages(String chatId) => _controller.stream;
+
+  @override
+  Future<void> toggleImportant(
+    String chatId,
+    List<String> messageIds,
+    bool isImportant,
+  ) async {
+    lastChatId = chatId;
+    lastImportantIds = messageIds;
+    lastIsImportant = isImportant;
+    final idSet = messageIds.toSet();
+    final updated = _currentMessages
+        .map(
+          (m) => idSet.contains(m.id)
+              ? MessageModel(
+                  id: m.id,
+                  chatId: m.chatId,
+                  text: m.text,
+                  createdAt: m.createdAt,
+                  updatedAt: m.updatedAt,
+                  isImportant: isImportant,
+                  isCompleted: m.isCompleted,
+                  completedAt: m.completedAt,
+                  sendStatus: m.sendStatus,
+                  isUploaded: m.isUploaded,
+                )
+              : m,
+        )
+        .toList();
+    emitMessages(updated);
+  }
+
+  @override
+  Future<void> copyMessages(String chatId, List<String> messageIds) async {}
+
+  @override
+  Future<void> deleteMessages(String chatId, List<String> messageIds) async {}
+
+  @override
+  Future<void> editMessage(
+    String chatId,
+    String messageId,
+    String newText,
+  ) async {}
+
+  @override
+  Future<void> moveMessages(
+    String chatId,
+    List<String> messageIds,
+    String targetChatId,
+  ) async {}
+
+  @override
+  Future<void> sendMessage(String chatId, String text) async {}
+
+  @override
+  Future<void> toggleCompleted(
+    String chatId,
+    List<String> messageIds,
+    bool isCompleted,
+  ) async {}
+
+  Future<void> dispose() => _controller.close();
+}
+
+void main() {
+  final initialMessages = [
+    MessageModel(
+      id: 'm1',
+      chatId: 'chat_1',
+      text: 'Important link',
+      createdAt: DateTime(2026, 1, 1, 10, 0),
+    ),
+    MessageModel(
+      id: 'm2',
+      chatId: 'chat_1',
+      text: 'Second link',
+      createdAt: DateTime(2026, 1, 1, 10, 1),
+    ),
+  ];
+
+  const testChat = ChatModel(
+    id: 'chat_1',
+    name: 'Test Chat',
+    description: 'Links',
+    color_backgroung_icon: 0,
+    nummessage: 2,
+    category: 'tech',
+  );
+
+  Color? bubbleColorAt(WidgetTester tester, int index) {
+    final container = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.byType(MessageBubbleContainer).at(index),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final decoration = container.decoration as BoxDecoration?;
+    return decoration?.color;
+  }
+
+  testWidgets(
+    'toggles star fill/line and yellow bubble color without showing a dialog',
+    (tester) async {
+      final repo = _FakeMessagesRepository();
+      final cubit = MessagesCubit(repository: repo);
+      cubit.watchMessages('chat_1');
+      repo.emitMessages(initialMessages);
+      await tester.pump();
+      final controller = ChatSelectionController(
+        messagesCubit: cubit,
+        chatId: 'chat_1',
+      );
+      addTearDown(() async {
+        controller.dispose();
+        await cubit.close();
+        await repo.dispose();
+      });
+
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => MaterialApp(
+            home: Scaffold(
+              body: ListenableBuilder(
+                listenable: controller,
+                builder: (_, _) => Column(
+                  children: [
+                    ChatAppBarSwitcher(controller: controller, chat: testChat),
+                    Expanded(
+                      child: MessagesListView(
+                        messages: controller.messages,
+                        selectedIds: controller.selectedIds,
+                        isSelectionMode: controller.isSelectionMode,
+                        onMessageTap: controller.toggleSelection,
+                        onMessageLongPress: controller.startSelection,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(bubbleColorAt(tester, 0), AppColors.messageBubbleLight);
+
+      controller.startSelection('m1');
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.star_outline_rounded));
+      await tester.pumpAndSettle();
+
+      expect(repo.lastChatId, 'chat_1');
+      expect(repo.lastImportantIds, ['m1']);
+      expect(repo.lastIsImportant, isTrue);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
+      expect(bubbleColorAt(tester, 0), AppColors.amberContainerLight);
+      expect(bubbleColorAt(tester, 1), AppColors.messageBubbleLight);
+
+      await tester.tap(find.byIcon(Icons.star_rounded));
+      await tester.pumpAndSettle();
+
+      expect(repo.lastImportantIds, ['m1']);
+      expect(repo.lastIsImportant, isFalse);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
+      expect(bubbleColorAt(tester, 0), AppColors.messageBubbleLight);
+    },
+  );
+}

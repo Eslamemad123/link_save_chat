@@ -44,13 +44,14 @@ class MessagesCubit extends Cubit<MessagesState> {
   Future<void> sendMessage(String chatId, String text) =>
       repository.sendMessage(chatId, text);
 
-  Future<void> toggleImportant(
+  Future<bool> toggleImportant(
     String chatId,
     List<String> messageIds,
     bool isImportant,
-  ) async {
-    await repository.toggleImportant(chatId, messageIds, isImportant);
-  }
+  ) =>
+      _runAction(
+        () => repository.toggleImportant(chatId, messageIds, isImportant),
+      );
 
   Future<void> toggleCompleted(
     String chatId,
