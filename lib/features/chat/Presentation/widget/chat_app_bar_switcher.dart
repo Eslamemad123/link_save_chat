@@ -5,6 +5,7 @@ import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../state/chat_selection_controller.dart';
 import 'chat_app_bar.dart';
+import 'chat_selection_actions_handler.dart';
 import 'selection_app_bar.dart';
 
 class ChatAppBarSwitcher extends StatelessWidget {
@@ -30,10 +31,12 @@ class ChatAppBarSwitcher extends StatelessWidget {
               onClose: controller.clearSelection,
               onToggleImportant: controller.toggleImportant,
               onToggleCompleted: controller.toggleCompleted,
-              onCopyTap: controller.copySelected,
+              onCopyTap: () =>
+                  ChatSelectionActionsHandler.handleCopy(context, controller),
               onEditTap: controller.editSelected,
               onMoveTap: controller.moveSelected,
-              onDeleteTap: controller.deleteSelected,
+              onDeleteTap: () =>
+                  ChatSelectionActionsHandler.handleDelete(context, controller),
             )
           : ChatAppBar(
               key: const ValueKey('chat_app_bar'),

@@ -10,7 +10,6 @@ import '../../cubit/chat_cubit.dart';
 import '../../cubit/chat_state.dart';
 import 'chat_info_actions_container.dart';
 import 'chat_info_background_glow.dart';
-import 'chat_info_confirmation_dialog.dart';
 import 'chat_info_profile_section.dart';
 import 'chat_info_stats_section.dart';
 import 'chat_info_top_bar.dart';
@@ -32,43 +31,39 @@ class ChatInfoViewBody extends StatelessWidget {
   }
 
   void _onClearMessagesPressed(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => ChatInfoConfirmationDialog(
-        title: 'Clear Chat Messages',
-        message: 'Are you sure you want to clear all messages in this chat?',
-        confirmLabel: 'Clear',
-        onConfirm: () {
-          context.read<ChatCubit>().clearChatMessages();
-          showMyDialog(
-            context,
-            'Chat messages cleared',
-            type: DialogType.success,
-          );
-        },
-      ),
+    showConfirmationDialog(
+      context,
+      title: 'Clear Chat Messages',
+      message: 'Are you sure you want to clear all messages in this chat?',
+      confirmLabel: 'Clear',
+      onConfirm: () {
+        context.read<ChatCubit>().clearChatMessages();
+        showMyDialog(
+          context,
+          'Chat messages cleared',
+          type: DialogType.success,
+        );
+      },
     );
   }
 
   void _onDeleteChatPressed(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => ChatInfoConfirmationDialog(
-        title: 'Delete Chat',
-        message:
-            'Are you sure you want to delete this chat permanently? This action cannot be undone.',
-        confirmLabel: 'Delete',
-        onConfirm: () {
-          context.read<ChatCubit>().deleteChat();
-          pop(context);
-          pushAndRemoveUntil(context, Routes.home);
-          showMyDialog(
-            context,
-            'Chat deleted successfully',
-            type: DialogType.success,
-          );
-        },
-      ),
+    showConfirmationDialog(
+      context,
+      title: 'Delete Chat',
+      message:
+          'Are you sure you want to delete this chat permanently? This action cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: () {
+        context.read<ChatCubit>().deleteChat();
+        pop(context);
+        pushAndRemoveUntil(context, Routes.home);
+        showMyDialog(
+          context,
+          'Chat deleted successfully',
+          type: DialogType.success,
+        );
+      },
     );
   }
 

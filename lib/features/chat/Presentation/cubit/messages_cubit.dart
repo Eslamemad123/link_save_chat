@@ -41,9 +41,8 @@ class MessagesCubit extends Cubit<MessagesState> {
     );
   }
 
-  Future<void> sendMessage(String chatId, String text) async {
-    await repository.sendMessage(chatId, text);
-  }
+  Future<void> sendMessage(String chatId, String text) =>
+      repository.sendMessage(chatId, text);
 
   Future<void> toggleImportant(
     String chatId,
@@ -61,13 +60,8 @@ class MessagesCubit extends Cubit<MessagesState> {
     await repository.toggleCompleted(chatId, messageIds, isCompleted);
   }
 
-  Future<void> editMessage(
-    String chatId,
-    String messageId,
-    String newText,
-  ) async {
-    await repository.editMessage(chatId, messageId, newText);
-  }
+  Future<void> editMessage(String chatId, String messageId, String newText) =>
+      repository.editMessage(chatId, messageId, newText);
 
   Future<void> moveMessages(
     String chatId,
@@ -77,13 +71,21 @@ class MessagesCubit extends Cubit<MessagesState> {
     await repository.moveMessages(chatId, messageIds, targetChatId);
   }
 
-  Future<void> copyMessages(String chatId, List<String> messageIds) async {
-    await repository.copyMessages(chatId, messageIds);
+  Future<bool> _runAction(Future<void> Function() action) async {
+    try {
+      await action();
+      return true;
+    } catch (error) {
+      emit(state.copyWith(errorMessage: error.toString()));
+      return false;
+    }
   }
 
-  Future<void> deleteMessages(String chatId, List<String> messageIds) async {
-    await repository.deleteMessages(chatId, messageIds);
-  }
+  Future<bool> copyMessages(String chatId, List<String> messageIds) =>
+      _runAction(() => repository.copyMessages(chatId, messageIds));
+
+  Future<bool> deleteMessages(String chatId, List<String> messageIds) =>
+      _runAction(() => repository.deleteMessages(chatId, messageIds));
 
   @override
   Future<void> close() {

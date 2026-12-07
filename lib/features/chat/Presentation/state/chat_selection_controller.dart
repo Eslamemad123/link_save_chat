@@ -65,30 +65,29 @@ class ChatSelectionController extends ChangeNotifier {
 
   void sendMessage(String text) => messagesCubit.sendMessage(chatId, text);
 
+  List<String> get _orderedSelectedIds => _messages
+      .where((m) => _selectedIds.contains(m.id))
+      .map((m) => m.id)
+      .toList();
+
   void _withSelection(void Function(List<String> ids) action) {
     if (_selectedIds.isEmpty) return;
-    action(_selectedIds.toList());
+    action(_orderedSelectedIds);
   }
 
-  void toggleImportant() => _withSelection(
-    (ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant),
-  );
+  Future<bool> _runOrderedAction(Future<bool> Function(List<String> ids) action) async {
+    if (_selectedIds.isEmpty) return false;
+    final success = await action(_orderedSelectedIds);
+    if (success) clearSelection();
+    return success;
+  }
 
-  void toggleCompleted() => _withSelection(
-    (ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted),
-  );
-
-  void copySelected() =>
-      _withSelection((ids) => messagesCubit.copyMessages(chatId, ids));
-
-  void editSelected() =>
-      _withSelection((ids) => messagesCubit.editMessage(chatId, ids.first, ''));
-
-  void moveSelected() =>
-      _withSelection((ids) => messagesCubit.moveMessages(chatId, ids, ''));
-
-  void deleteSelected() =>
-      _withSelection((ids) => messagesCubit.deleteMessages(chatId, ids));
+  void toggleImportant() => _withSelection((ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant));
+  void toggleCompleted() => _withSelection((ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted));
+  Future<bool> copySelected() => _runOrderedAction((ids) => messagesCubit.copyMessages(chatId, ids));
+  void editSelected() => _withSelection((ids) => messagesCubit.editMessage(chatId, ids.first, ''));
+  void moveSelected() => _withSelection((ids) => messagesCubit.moveMessages(chatId, ids, ''));
+  Future<bool> deleteSelected() => _runOrderedAction((ids) => messagesCubit.deleteMessages(chatId, ids));
 
   @override
   void dispose() {
