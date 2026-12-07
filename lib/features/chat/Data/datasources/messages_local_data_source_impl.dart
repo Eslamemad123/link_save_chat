@@ -45,6 +45,9 @@ class MessagesLocalDataSourceImpl implements MessagesLocalDataSource {
   }
 
   @override
+  Future<void> copyMessages(String chatId, List<String> messageIds) async {}
+
+  @override
   Future<void> deleteMessages(String chatId, List<String> messageIds) async {
     print('LocalDataSource: deleteMessages called');
   }

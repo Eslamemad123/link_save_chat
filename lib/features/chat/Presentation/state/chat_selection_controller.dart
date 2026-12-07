@@ -65,30 +65,30 @@ class ChatSelectionController extends ChangeNotifier {
 
   void sendMessage(String text) => messagesCubit.sendMessage(chatId, text);
 
-  void toggleImportant() {
+  void _withSelection(void Function(List<String> ids) action) {
     if (_selectedIds.isEmpty) return;
-    messagesCubit.toggleImportant(chatId, _selectedIds.toList(), !allSelectedImportant);
+    action(_selectedIds.toList());
   }
 
-  void toggleCompleted() {
-    if (_selectedIds.isEmpty) return;
-    messagesCubit.toggleCompleted(chatId, _selectedIds.toList(), !allSelectedCompleted);
-  }
+  void toggleImportant() => _withSelection(
+    (ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant),
+  );
 
-  void editSelected() {
-    if (_selectedIds.isEmpty) return;
-    messagesCubit.editMessage(chatId, _selectedIds.first, '');
-  }
+  void toggleCompleted() => _withSelection(
+    (ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted),
+  );
 
-  void moveSelected() {
-    if (_selectedIds.isEmpty) return;
-    messagesCubit.moveMessages(chatId, _selectedIds.toList(), '');
-  }
+  void copySelected() =>
+      _withSelection((ids) => messagesCubit.copyMessages(chatId, ids));
 
-  void deleteSelected() {
-    if (_selectedIds.isEmpty) return;
-    messagesCubit.deleteMessages(chatId, _selectedIds.toList());
-  }
+  void editSelected() =>
+      _withSelection((ids) => messagesCubit.editMessage(chatId, ids.first, ''));
+
+  void moveSelected() =>
+      _withSelection((ids) => messagesCubit.moveMessages(chatId, ids, ''));
+
+  void deleteSelected() =>
+      _withSelection((ids) => messagesCubit.deleteMessages(chatId, ids));
 
   @override
   void dispose() {

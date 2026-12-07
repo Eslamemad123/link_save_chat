@@ -19,5 +19,6 @@ abstract class MessagesRepository {
     List<String> messageIds,
     String targetChatId,
   );
+  Future<void> copyMessages(String chatId, List<String> messageIds);
   Future<void> deleteMessages(String chatId, List<String> messageIds);
 }

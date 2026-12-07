@@ -64,6 +64,11 @@ class MessagesRepositoryImpl implements MessagesRepository {
   }
 
   @override
+  Future<void> copyMessages(String chatId, List<String> messageIds) async {
+    await firestoreDataSource.copyMessages(chatId, messageIds);
+  }
+
+  @override
   Future<void> deleteMessages(String chatId, List<String> messageIds) async {
   //  await localDataSource.deleteMessages(chatId, messageIds);
     await firestoreDataSource.deleteMessages(chatId, messageIds);

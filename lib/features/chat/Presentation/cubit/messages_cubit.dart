@@ -77,6 +77,10 @@ class MessagesCubit extends Cubit<MessagesState> {
     await repository.moveMessages(chatId, messageIds, targetChatId);
   }
 
+  Future<void> copyMessages(String chatId, List<String> messageIds) async {
+    await repository.copyMessages(chatId, messageIds);
+  }
+
   Future<void> deleteMessages(String chatId, List<String> messageIds) async {
     await repository.deleteMessages(chatId, messageIds);
   }

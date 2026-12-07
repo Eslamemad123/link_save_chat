@@ -30,6 +30,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
               onClose: controller.clearSelection,
               onToggleImportant: controller.toggleImportant,
               onToggleCompleted: controller.toggleCompleted,
+              onCopyTap: controller.copySelected,
               onEditTap: controller.editSelected,
               onMoveTap: controller.moveSelected,
               onDeleteTap: controller.deleteSelected,

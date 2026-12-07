@@ -77,5 +77,8 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   Future<void> moveMessages(String chatId, List<String> messageIds, String targetChatId) async {}
 
   @override
+  Future<void> copyMessages(String chatId, List<String> messageIds) async {}
+
+  @override
   Future<void> deleteMessages(String chatId, List<String> messageIds) async {}
 }

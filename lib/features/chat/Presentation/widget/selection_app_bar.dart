@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/colors.dart';
 import 'chat_app_bar_shell.dart';
 import 'selection_app_bar_action.dart';
+import 'selection_app_bar_actions.dart';
 
 class SelectionAppBar extends StatelessWidget {
   final int selectedCount;
@@ -12,6 +13,7 @@ class SelectionAppBar extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
+  final VoidCallback onCopyTap;
   final VoidCallback onEditTap;
   final VoidCallback onMoveTap;
   final VoidCallback onDeleteTap;
@@ -24,6 +26,7 @@ class SelectionAppBar extends StatelessWidget {
     required this.onClose,
     required this.onToggleImportant,
     required this.onToggleCompleted,
+    required this.onCopyTap,
     required this.onEditTap,
     required this.onMoveTap,
     required this.onDeleteTap,
@@ -34,14 +37,6 @@ class SelectionAppBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final defaultColor =
         isDark ? AppColors.textPrimaryDark : AppColors.textTitleLight;
-    final starColor = isDark
-        ? AppColors.messageWarningYellowDark
-        : AppColors.messageWarningYellowLight;
-    final checkColor =
-        isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
-    final editColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final deleteColor =
-        isDark ? AppColors.messageFailedRedDark : AppColors.messageFailedRedLight;
 
     return ChatAppBarShell(
       child: Row(
@@ -51,45 +46,29 @@ class SelectionAppBar extends StatelessWidget {
             color: defaultColor,
             onPressed: onClose,
           ),
-          SizedBox(width: 8.w),
-          Text(
-            '$selectedCount selected',
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w700,
-              color: defaultColor,
+          SizedBox(width: 4.w),
+          Expanded(
+            child: Text(
+              '$selectedCount selected',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w700,
+                color: defaultColor,
+              ),
             ),
           ),
-          const Spacer(),
-          SelectionAppBarAction(
-            icon: allImportant ? Icons.star_rounded : Icons.star_outline_rounded,
-            color: starColor,
-            isActive: allImportant,
-            onPressed: onToggleImportant,
-          ),
-          SelectionAppBarAction(
-            icon: allCompleted
-                ? Icons.check_circle_rounded
-                : Icons.check_circle_outline_rounded,
-            color: checkColor,
-            isActive: allCompleted,
-            onPressed: onToggleCompleted,
-          ),
-          if (selectedCount == 1)
-            SelectionAppBarAction(
-              icon: Icons.edit_outlined,
-              color: editColor,
-              onPressed: onEditTap,
-            ),
-          SelectionAppBarAction(
-            icon: Icons.create_new_folder_outlined,
-            color: defaultColor,
-            onPressed: onMoveTap,
-          ),
-          SelectionAppBarAction(
-            icon: Icons.delete_outline_rounded,
-            color: deleteColor,
-            onPressed: onDeleteTap,
+          SelectionAppBarActions(
+            selectedCount: selectedCount,
+            allImportant: allImportant,
+            allCompleted: allCompleted,
+            onToggleImportant: onToggleImportant,
+            onToggleCompleted: onToggleCompleted,
+            onCopyTap: onCopyTap,
+            onEditTap: onEditTap,
+            onMoveTap: onMoveTap,
+            onDeleteTap: onDeleteTap,
           ),
         ],
       ),
