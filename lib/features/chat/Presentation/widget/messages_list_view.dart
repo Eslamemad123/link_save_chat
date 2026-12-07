@@ -82,7 +82,11 @@ class _MessagesListViewState extends State<MessagesListView> {
           isSelectionMode: widget.isSelectionMode,
           onTap: () => widget.onMessageTap(message.id),
           onLongPress: () => widget.onMessageLongPress(message.id),
-          child: MessageBubble(message: message, isSelected: isSelected),
+          child: MessageBubble(
+            message: message,
+            isSelected: isSelected,
+            isSelectionMode: widget.isSelectionMode,
+          ),
         );
       },
     );

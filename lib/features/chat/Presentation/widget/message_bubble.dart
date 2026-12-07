@@ -7,11 +7,13 @@ import 'message_bubble_container.dart';
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
   final bool isSelected;
+  final bool isSelectionMode;
 
   const MessageBubble({
     super.key,
     required this.message,
     this.isSelected = false,
+    this.isSelectionMode = false,
   });
 
   @override
@@ -28,6 +30,7 @@ class MessageBubble extends StatelessWidget {
       textColor: colors.$2,
       pillBackgroundColor: colors.$3,
       borderColor: borderColor,
+      isSelectionMode: isSelectionMode,
     );
   }
 

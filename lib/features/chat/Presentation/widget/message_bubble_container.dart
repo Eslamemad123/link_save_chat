@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../Data/models/message_model.dart';
 import 'message_completed_pill.dart';
+import 'message_linkable_text.dart';
 import 'message_time_pill.dart';
 
 class MessageBubbleContainer extends StatelessWidget {
@@ -11,6 +12,7 @@ class MessageBubbleContainer extends StatelessWidget {
   final Color textColor;
   final Color pillBackgroundColor;
   final Color borderColor;
+  final bool isSelectionMode;
 
   const MessageBubbleContainer({
     super.key,
@@ -19,6 +21,7 @@ class MessageBubbleContainer extends StatelessWidget {
     required this.textColor,
     required this.pillBackgroundColor,
     required this.borderColor,
+    this.isSelectionMode = false,
   });
 
   @override
@@ -43,8 +46,9 @@ class MessageBubbleContainer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              message.text,
+            MessageLinkableText(
+              text: message.text,
+              isSelectionMode: isSelectionMode,
               style: TextStyle(
                 color: textColor,
                 fontSize: 14.sp,
