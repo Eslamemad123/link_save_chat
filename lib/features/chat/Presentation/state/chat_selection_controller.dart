@@ -84,8 +84,8 @@ class ChatSelectionController extends ChangeNotifier {
     return success;
   }
 
-  void toggleImportant() => _withSelection((ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant));
-  void toggleCompleted() => _withSelection((ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted));
+  Future<bool> toggleImportant() => _runOrderedAction((ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant));
+  Future<bool> toggleCompleted() => _runOrderedAction((ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted));
   Future<bool> copySelected() => _runOrderedAction((ids) => messagesCubit.copyMessages(chatId, ids));
   void moveSelected() => _withSelection((ids) => messagesCubit.moveMessages(chatId, ids, ''));
   Future<bool> deleteSelected() => _runOrderedAction((ids) => messagesCubit.deleteMessages(chatId, ids));

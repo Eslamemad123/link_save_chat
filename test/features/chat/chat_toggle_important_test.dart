@@ -11,6 +11,7 @@ import 'package:link_savw_chat/features/chat/Presentation/state/chat_selection_c
 import 'package:link_savw_chat/features/chat/Presentation/widget/chat_app_bar_switcher.dart';
 import 'package:link_savw_chat/features/chat/Presentation/widget/message_bubble_container.dart';
 import 'package:link_savw_chat/features/chat/Presentation/widget/messages_list_view.dart';
+import 'package:link_savw_chat/features/chat/Presentation/widget/selection_app_bar.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 class _FakeMessagesRepository implements MessagesRepository {
@@ -21,6 +22,10 @@ class _FakeMessagesRepository implements MessagesRepository {
   String? lastChatId;
   List<String> lastImportantIds = const [];
   bool? lastIsImportant;
+  List<String> lastCompletedIds = const [];
+  bool? lastIsCompleted;
+  bool shouldThrowOnImportant = false;
+  bool shouldThrowOnCompleted = false;
 
   void emitMessages(List<MessageModel> messages) {
     _currentMessages = messages;
@@ -36,6 +41,7 @@ class _FakeMessagesRepository implements MessagesRepository {
     List<String> messageIds,
     bool isImportant,
   ) async {
+    if (shouldThrowOnImportant) throw Exception('Important failed');
     lastChatId = chatId;
     lastImportantIds = messageIds;
     lastIsImportant = isImportant;
@@ -89,7 +95,32 @@ class _FakeMessagesRepository implements MessagesRepository {
     String chatId,
     List<String> messageIds,
     bool isCompleted,
-  ) async {}
+  ) async {
+    if (shouldThrowOnCompleted) throw Exception('Completed failed');
+    lastChatId = chatId;
+    lastCompletedIds = messageIds;
+    lastIsCompleted = isCompleted;
+    final idSet = messageIds.toSet();
+    final updated = _currentMessages
+        .map(
+          (m) => idSet.contains(m.id)
+              ? MessageModel(
+                  id: m.id,
+                  chatId: m.chatId,
+                  text: m.text,
+                  createdAt: m.createdAt,
+                  updatedAt: m.updatedAt,
+                  isImportant: m.isImportant,
+                  isCompleted: isCompleted,
+                  completedAt: isCompleted ? DateTime(2026, 1, 1, 10, 5) : null,
+                  sendStatus: m.sendStatus,
+                  isUploaded: m.isUploaded,
+                )
+              : m,
+        )
+        .toList();
+    emitMessages(updated);
+  }
 
   Future<void> dispose() => _controller.close();
 }
@@ -164,7 +195,11 @@ void main() {
                 listenable: controller,
                 builder: (_, _) => Column(
                   children: [
-                    ChatAppBarSwitcher(controller: controller, chat: testChat),
+                    ChatAppBarSwitcher(
+                      controller: controller,
+                      chat: testChat,
+                      onEditTap: () {},
+                    ),
                     Expanded(
                       child: MessagesListView(
                         messages: controller.messages,
@@ -196,21 +231,120 @@ void main() {
       expect(repo.lastChatId, 'chat_1');
       expect(repo.lastImportantIds, ['m1']);
       expect(repo.lastIsImportant, isTrue);
+      expect(controller.isSelectionMode, isFalse);
+      expect(controller.selectedIds, isEmpty);
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
       expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
       expect(bubbleColorAt(tester, 0), AppColors.amberContainerLight);
       expect(bubbleColorAt(tester, 1), AppColors.messageBubbleLight);
+
+      controller.startSelection('m1');
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
 
       await tester.tap(find.byIcon(Icons.star_rounded));
       await tester.pumpAndSettle();
 
       expect(repo.lastImportantIds, ['m1']);
       expect(repo.lastIsImportant, isFalse);
+      expect(controller.isSelectionMode, isFalse);
+      expect(controller.selectedIds, isEmpty);
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
       expect(find.byIcon(Icons.star_rounded), findsNothing);
       expect(bubbleColorAt(tester, 0), AppColors.messageBubbleLight);
+    },
+  );
+
+  testWidgets(
+    'toggles completed status and clears selection after completion',
+    (tester) async {
+      final repo = _FakeMessagesRepository();
+      final cubit = MessagesCubit(repository: repo);
+      cubit.watchMessages('chat_1');
+      repo.emitMessages(initialMessages);
+      await tester.pump();
+      final controller = ChatSelectionController(
+        messagesCubit: cubit,
+        chatId: 'chat_1',
+      );
+      addTearDown(() async {
+        controller.dispose();
+        await cubit.close();
+        await repo.dispose();
+      });
+
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => MaterialApp(
+            home: Scaffold(
+              body: ListenableBuilder(
+                listenable: controller,
+                builder: (_, _) => Column(
+                  children: [
+                    ChatAppBarSwitcher(
+                      controller: controller,
+                      chat: testChat,
+                      onEditTap: () {},
+                    ),
+                    Expanded(
+                      child: MessagesListView(
+                        messages: controller.messages,
+                        selectedIds: controller.selectedIds,
+                        isSelectionMode: controller.isSelectionMode,
+                        onMessageTap: controller.toggleSelection,
+                        onMessageLongPress: controller.startSelection,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      controller.startSelection('m1');
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.check_circle_outline_rounded));
+      await tester.pumpAndSettle();
+
+      expect(repo.lastChatId, 'chat_1');
+      expect(repo.lastCompletedIds, ['m1']);
+      expect(repo.lastIsCompleted, isTrue);
+      expect(controller.isSelectionMode, isFalse);
+      expect(controller.selectedIds, isEmpty);
+      expect(bubbleColorAt(tester, 0), AppColors.greenContainerLight);
+      expect(bubbleColorAt(tester, 1), AppColors.messageBubbleLight);
+
+      repo.shouldThrowOnCompleted = true;
+      controller.startSelection('m1');
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SelectionAppBar),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(controller.isSelectionMode, isTrue);
+      expect(controller.selectedIds, {'m1'});
     },
   );
 }
