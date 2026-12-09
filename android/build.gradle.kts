@@ -17,6 +17,15 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    if (project.name == "receive_sharing_intent") {
+        project.afterEvaluate {
+            project.plugins.withId("com.android.library") {
+                project.extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+                    compileSdk = 36
+                }
+            }
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {

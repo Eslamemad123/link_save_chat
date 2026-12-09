@@ -7,7 +7,7 @@ class Localhelper {
   static String kUserIsLogin = 'user_isLogin';
 
 
-  static init() async {
+  static Future<void> init() async {
     pref = await SharedPreferences.getInstance();
   }
   //Set

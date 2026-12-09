@@ -1,17 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:link_savw_chat/core/GetIt/gi.dart';
-import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
+import 'package:link_savw_chat/core/routes/chat_routes.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/page/forgot_password_view.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/page/login_view.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/page/sign_up_view.dart';
 import 'package:link_savw_chat/features/Splash/Presentation/page/splash_view.dart';
-import 'package:link_savw_chat/features/chat/Presentation/page/chat_info_view.dart';
-import 'package:link_savw_chat/features/chat/Presentation/page/chat_view.dart';
-import 'package:link_savw_chat/features/chat/Presentation/page/edit_chat_view.dart';
-import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/page/home_view.dart';
 import 'package:link_savw_chat/features/onBoarding/Presentation/page/on_boarding_view.dart';
 import 'package:link_savw_chat/features/setting/Presentation/page/settings_view.dart';
@@ -51,10 +45,7 @@ class Routes {
     routes: [
       GoRoute(
         path: splash,
-        builder: (context, state) => BlocProvider(
-          create: (context) => gi<AuthCubit>(),
-          child: const SplashView(),
-        ),
+        builder: (context, state) => const SplashView(),
       ),
       GoRoute(
         path: onBoarding,
@@ -80,54 +71,7 @@ class Routes {
         path: settings,
         builder: (context, state) => const SettingsView(),
       ),
-      GoRoute(
-        path: chat,
-        builder: (context, state) {
-          final chatModel = state.extra is ChatModel
-              ? state.extra as ChatModel
-              : const ChatModel(
-                  id: '',
-                  name: 'Chat',
-                  description: '',
-                  color_backgroung_icon: 0,
-                  nummessage: 0,
-                  category: 'all',
-                );
-          return ChatView(chat: chatModel);
-        },
-      ),
-      GoRoute(
-        path: chatInfo,
-        builder: (context, state) {
-          final chatModel = state.extra is ChatModel
-              ? state.extra as ChatModel
-              : const ChatModel(
-                  id: '',
-                  name: 'Chat Info',
-                  description: '',
-                  color_backgroung_icon: 0,
-                  nummessage: 0,
-                  category: 'all',
-                );
-          return ChatInfoView(chat: chatModel);
-        },
-      ),
-      GoRoute(
-        path: editChat,
-        builder: (context, state) {
-          final chatModel = state.extra is ChatModel
-              ? state.extra as ChatModel
-              : const ChatModel(
-                  id: '',
-                  name: 'Edit Chat',
-                  description: '',
-                  color_backgroung_icon: 0,
-                  nummessage: 0,
-                  category: 'all',
-                );
-          return EditChatView(chat: chatModel);
-        },
-      ),
+      ...buildChatRoutes(),
     ],
   );
 }

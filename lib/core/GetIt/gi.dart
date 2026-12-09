@@ -23,6 +23,7 @@ import '../../features/chat/Data/datasources/chat_local_data_source.dart';
 import '../../features/chat/Data/datasources/chat_local_data_source_impl.dart';
 import '../../features/chat/Data/datasources/chat_remote_data_source.dart';
 import '../../features/chat/Data/datasources/chat_remote_data_source_impl.dart';
+import '../../features/chat/Data/repositories/chat_repository_impl.dart';
 import '../../features/chat/Data/datasources/messages_firestore_data_source.dart';
 import '../../features/chat/Data/datasources/messages_firestore_data_source_impl.dart';
 import '../../features/chat/Data/datasources/messages_local_data_source.dart';
@@ -49,6 +50,7 @@ import '../../features/home/Domain/usecases/add_chat_use_case.dart';
 import '../../features/home/Domain/usecases/get_chats_use_case.dart';
 import '../../features/home/Presentation/cubit/home_cubit.dart';
 import '../services/connectivity/connectivity_service.dart';
+import '../services/share_intent/share_intent_service.dart';
 
 final gi = GetIt.instance;
 
@@ -161,7 +163,12 @@ Future<void> setupServiceLocator() async {
     ),
   );
 
-
+  gi.registerLazySingleton<ChatRepository>(
+    () => ChatRepositoryImpl(
+      chatLocalDataSource: gi<ChatLocalDataSource>(),
+      chatRemoteDataSource: gi<ChatRemoteDataSource>(),
+    ),
+  );
 
   gi.registerFactoryParam<ChatCubit, ChatModel, void>(
     (chat, _) => ChatCubit(repository: gi<ChatRepository>(), initialChat: chat),
@@ -187,6 +194,7 @@ Future<void> setupServiceLocator() async {
   );
 
   gi.registerLazySingleton<ConnectivityService>(() => ConnectivityService());
+  gi.registerLazySingleton<ShareIntentService>(() => ShareIntentService());
 
  
 

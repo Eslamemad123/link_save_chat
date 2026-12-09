@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/cache/LocalHelper.dart';
-import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
+import 'package:link_savw_chat/features/Auth/Domain/usecases/get_current_user_use_case.dart';
 import 'package:link_savw_chat/features/Splash/Presentation/widget/splash_view_body.dart';
 
 class SplashView extends StatefulWidget {
@@ -23,13 +23,11 @@ class _SplashViewState extends State<SplashView> {
     super.initState();
     _timer = Timer(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        final authCubit = context.read<AuthCubit>();
-        authCubit.getCurrentUserAuthState();
-        final user = authCubit.currentUser;
+        final user = gi<GetCurrentUserUseCase>()();
         if (user != null) {
           pushAndRemoveUntil(context, Routes.home);
         } else {
-          bool isShowOnboarding =
+          final isShowOnboarding =
               Localhelper.getBool(Localhelper.kUserShowOnBoarding) ?? false;
           if (!isShowOnboarding) {
             pushReplacement(context, Routes.onBoarding);

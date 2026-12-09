@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/GetIt/gi.dart';
 import '../../../../core/routes/navigation.dart';
 import '../../../../core/routes/routes.dart';
+import '../../../../core/services/share_intent/share_intent_service.dart';
 import '../../../../core/utils/colors.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
@@ -19,6 +21,12 @@ class HomeViewBody extends StatefulWidget {
 }
 
 class _HomeViewBodyState extends State<HomeViewBody> {
+  @override
+  void initState() {
+    super.initState();
+    gi<ShareIntentService>().tryPresentPendingShareSheet();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
