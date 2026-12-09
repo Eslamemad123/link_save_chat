@@ -69,13 +69,11 @@ class ChatSelectionController extends ChangeNotifier {
 
   void sendMessage(String text) => messagesCubit.sendMessage(chatId, text);
 
-  List<String> get _orderedSelectedIds =>
-      _messages.where((m) => _selectedIds.contains(m.id)).map((m) => m.id).toList();
+  List<MessageModel> get selectedMessages =>
+      _messages.where((m) => _selectedIds.contains(m.id)).toList();
 
-  void _withSelection(void Function(List<String> ids) action) {
-    if (_selectedIds.isEmpty) return;
-    action(_orderedSelectedIds);
-  }
+  List<String> get _orderedSelectedIds =>
+      selectedMessages.map((m) => m.id).toList();
 
   Future<bool> _runOrderedAction(Future<bool> Function(List<String> ids) action, {bool clearImmediately = false}) async {
     if (_selectedIds.isEmpty) return false;
@@ -89,7 +87,6 @@ class ChatSelectionController extends ChangeNotifier {
   Future<bool> toggleImportant() => _runOrderedAction((ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant), clearImmediately: true);
   Future<bool> toggleCompleted() => _runOrderedAction((ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted), clearImmediately: true);
   Future<bool> copySelected() => _runOrderedAction((ids) => messagesCubit.copyMessages(chatId, ids));
-  void moveSelected() => _withSelection((ids) => messagesCubit.moveMessages(chatId, ids, ''));
   Future<bool> deleteSelected() => _runOrderedAction((ids) => messagesCubit.deleteMessages(chatId, ids));
 
   @override

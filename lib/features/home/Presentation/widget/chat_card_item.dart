@@ -10,6 +10,7 @@ class ChatCardItem extends StatelessWidget {
   final ChatModel chat;
   final VoidCallback? onTap;
   final bool isSelected;
+  final bool isDisabled;
   final Widget? trailing;
 
   const ChatCardItem({
@@ -17,57 +18,65 @@ class ChatCardItem extends StatelessWidget {
     required this.chat,
     this.onTap,
     this.isSelected = false,
+    this.isDisabled = false,
     this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveSelected = isSelected && !isDisabled;
     final messagePreview = chat.lastMessage.isNotEmpty
         ? chat.lastMessage
         : chat.description;
-    final cardColor = isSelected
+    final cardColor = effectiveSelected
         ? (isDark ? AppColors.iconContainerDark : AppColors.iconContainerLight)
         : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);
-    final borderColor = isSelected
+    final borderColor = effectiveSelected
         ? AppColors.brandBlue
         : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight);
 
-    return Material(
-      color: AppColors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: cardColor,
+    return IgnorePointer(
+      ignoring: isDisabled,
+      child: Opacity(
+        opacity: isDisabled ? 0.45 : 1,
+        child: Material(
+          color: AppColors.transparent,
+          child: InkWell(
+            onTap: isDisabled ? null : onTap,
             borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: borderColor,
-              width: isSelected ? 1.5.w : 1.w,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadowLight,
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ChatIconAvatar(image: chat.displayImage, name: chat.name),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: ChatCardInfo(
-                  title: chat.name,
-                  preview: messagePreview,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(
+                  color: borderColor,
+                  width: effectiveSelected ? 1.5.w : 1.w,
                 ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.shadowLight,
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
-              SizedBox(width: 8.w),
-              trailing ?? ChatCardTrailing(chat: chat),
-            ],
+              child: Row(
+                children: [
+                  ChatIconAvatar(image: chat.displayImage, name: chat.name),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: ChatCardInfo(
+                      title: chat.name,
+                      preview: messagePreview,
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  trailing ?? ChatCardTrailing(chat: chat),
+                ],
+              ),
+            ),
           ),
         ),
       ),

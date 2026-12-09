@@ -8,12 +8,14 @@ import 'package:link_savw_chat/features/home/Presentation/widget/chat_card_item.
 class ShareLinkChatList extends StatelessWidget {
   final List<ChatModel> chats;
   final String? selectedChatId;
+  final String? disabledChatId;
   final ValueChanged<ChatModel> onSelectChat;
 
   const ShareLinkChatList({
     super.key,
     required this.chats,
     required this.selectedChatId,
+    this.disabledChatId,
     required this.onSelectChat,
   });
 
@@ -34,13 +36,15 @@ class ShareLinkChatList extends StatelessWidget {
       separatorBuilder: (_, _) => SizedBox(height: 12.h),
       itemBuilder: (context, index) {
         final chat = chats[index];
-        final isSelected = chat.id == selectedChatId;
+        final isDisabled = disabledChatId != null && chat.id == disabledChatId;
+        final isSelected = !isDisabled && chat.id == selectedChatId;
 
         return ChatCardItem(
           chat: chat,
           isSelected: isSelected,
+          isDisabled: isDisabled,
           trailing: SelectionCircleIndicator(isSelected: isSelected),
-          onTap: () => onSelectChat(chat),
+          onTap: isDisabled ? null : () => onSelectChat(chat),
         );
       },
     );

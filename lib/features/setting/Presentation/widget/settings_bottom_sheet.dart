@@ -3,15 +3,35 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
 import 'settings_bottom_sheet_body.dart';
 
-class SettingsBottomSheet extends StatelessWidget {
-  const SettingsBottomSheet({super.key});
+enum ChatSheetMode { send, move }
 
-  static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+class SettingsBottomSheet extends StatelessWidget {
+  final ChatSheetMode mode;
+  final String? sourceChatId;
+  final List<MessageModel> messagesToMove;
+  final String? initialLink;
+
+  const SettingsBottomSheet({
+    super.key,
+    this.mode = ChatSheetMode.send,
+    this.sourceChatId,
+    this.messagesToMove = const [],
+    this.initialLink,
+  });
+
+  static Future<bool?> show(
+    BuildContext context, {
+    ChatSheetMode mode = ChatSheetMode.send,
+    String? sourceChatId,
+    List<MessageModel> messagesToMove = const [],
+    String? initialLink,
+  }) {
+    return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
@@ -21,7 +41,12 @@ class SettingsBottomSheet extends StatelessWidget {
           BlocProvider(create: (_) => gi<HomeCubit>()..loadChats()),
           BlocProvider(create: (_) => gi<MessagesCubit>()),
         ],
-        child: const SettingsBottomSheet(),
+        child: SettingsBottomSheet(
+          mode: mode,
+          sourceChatId: sourceChatId,
+          messagesToMove: messagesToMove,
+          initialLink: initialLink,
+        ),
       ),
     );
   }
@@ -48,7 +73,12 @@ class SettingsBottomSheet extends StatelessWidget {
             top: false,
             child: Padding(
               padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
-              child: const SettingsBottomSheetBody(),
+              child: SettingsBottomSheetBody(
+                mode: mode,
+                sourceChatId: sourceChatId,
+                messagesToMove: messagesToMove,
+                initialLink: initialLink,
+              ),
             ),
           ),
         ),

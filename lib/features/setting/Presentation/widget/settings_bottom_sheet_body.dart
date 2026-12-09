@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/components/buttons/main_button.dart';
-import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
-import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
-import 'package:link_savw_chat/core/widgets/sheet_drag_handle.dart';
-import 'package:link_savw_chat/core/widgets/sheet_header.dart';
-import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
-import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
-import 'package:link_savw_chat/features/home/Presentation/cubit/home_state.dart';
-import 'share_link_chat_list.dart';
-import 'share_link_preview_card.dart';
+import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
+import 'chat_sheet_submit_handler.dart';
+import 'settings_bottom_sheet.dart';
+import 'share_link_chat_section.dart';
+import 'share_link_sheet_header_section.dart';
 
 class SettingsBottomSheetBody extends StatefulWidget {
-  const SettingsBottomSheetBody({super.key});
+  final ChatSheetMode mode;
+  final String? sourceChatId;
+  final List<MessageModel> messagesToMove;
+  final String? initialLink;
+
+  const SettingsBottomSheetBody({
+    super.key,
+    this.mode = ChatSheetMode.send,
+    this.sourceChatId,
+    this.messagesToMove = const [],
+    this.initialLink,
+  });
 
   @override
   State<SettingsBottomSheetBody> createState() =>
@@ -24,89 +30,69 @@ class SettingsBottomSheetBody extends StatefulWidget {
 class _SettingsBottomSheetBodyState extends State<SettingsBottomSheetBody> {
   static const String _sampleLink =
       'https://www.youtube.com/watch?v=flutter_course_1';
-
-  bool _isImportant = false;
+  late bool _isImportant;
+  bool _hasToggledImportant = false;
   bool _isSending = false;
   String? _selectedChatId;
 
-  Future<void> _onSendPressed() async {
+  bool get _isMoveMode => widget.mode == ChatSheetMode.move;
+  String get _previewText => !_isMoveMode
+      ? (widget.initialLink ?? _sampleLink)
+      : widget.messagesToMove.length == 1
+          ? widget.messagesToMove.first.text
+          : 'Moving ${widget.messagesToMove.length} messages';
+
+  @override
+  void initState() {
+    super.initState();
+    _isImportant = _isMoveMode &&
+        widget.messagesToMove.isNotEmpty &&
+        widget.messagesToMove.every((m) => m.isImportant);
+  }
+
+  Future<void> _onSubmitPressed() async {
     if (_isSending) return;
-    if (_selectedChatId == null || _selectedChatId!.isEmpty) {
-      showMyDialog(context, 'Please select a chat first');
-      return;
-    }
     setState(() => _isSending = true);
-    try {
-      await context.read<MessagesCubit>().sendMessage(
-            _selectedChatId!,
-            _sampleLink,
-            isImportant: _isImportant,
-          );
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      showMyDialog(context, 'Link sent successfully', type: DialogType.success);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isSending = false);
-      showMyDialog(context, e.toString());
-    }
+    final succeeded = await ChatSheetSubmitHandler.submit(
+      context: context,
+      mode: widget.mode,
+      targetChatId: _selectedChatId,
+      sourceChatId: widget.sourceChatId,
+      linkText: _previewText,
+      messagesToMove: widget.messagesToMove,
+      isImportant: _isImportant,
+      hasToggledImportant: _hasToggledImportant,
+    );
+    if (mounted && !succeeded) setState(() => _isSending = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Column(
       children: [
-        const SheetDragHandle(),
-        SizedBox(height: 16.h),
-        const SheetHeader(title: 'Share Link to...'),
-        SizedBox(height: 16.h),
-        ShareLinkPreviewCard(
-          url: _sampleLink,
+        ShareLinkSheetHeaderSection(
+          title: _isMoveMode ? 'Move to Chat...' : 'Share Link to...',
+          previewText: _previewText,
           isImportant: _isImportant,
-          onToggleImportant: () => setState(() => _isImportant = !_isImportant),
-        ),
-        SizedBox(height: 14.h),
-        MainTextFormField(
-          hint: 'Search chats...',
-          onChanged: (value) => context.read<HomeCubit>().searchChats(value),
-          prefixWidget: Icon(
-            Icons.search_rounded,
-            size: 20.r,
-            color: isDark
-                ? AppColors.textSecondaryDark
-                : AppColors.textSubtitleLight,
-          ),
+          onToggleImportant: () => setState(() {
+            _isImportant = !_isImportant;
+            _hasToggledImportant = true;
+          }),
         ),
         SizedBox(height: 14.h),
         Expanded(
-          child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (context, state) {
-              if (state.status == HomeStatus.loading && state.allChats.isEmpty) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.brandBlue),
-                );
-              }
-              return ShareLinkChatList(
-                chats: state.filteredChats,
-                selectedChatId: _selectedChatId,
-                onSelectChat: (chat) =>
-                    setState(() => _selectedChatId = chat.id),
-              );
-            },
+          child: ShareLinkChatSection(
+            selectedChatId: _selectedChatId,
+            disabledChatId: _isMoveMode ? widget.sourceChatId : null,
+            onSelectChat: (chat) => setState(() => _selectedChatId = chat.id),
           ),
         ),
         SizedBox(height: 14.h),
         MainButton(
-          buttonText: 'Send to Chat',
+          buttonText: _isMoveMode ? 'Move to Chat' : 'Send to Chat',
           isLoading: _isSending,
-          onPressed: _onSendPressed,
-          icon: Icon(
-            Icons.arrow_forward_rounded,
-            color: AppColors.white,
-            size: 20.r,
-          ),
+          onPressed: _onSubmitPressed,
+          icon: Icon(Icons.arrow_forward_rounded, color: AppColors.white, size: 20.r),
         ),
       ],
     );
