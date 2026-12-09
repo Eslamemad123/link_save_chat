@@ -14,10 +14,18 @@ void main() async {
   await Future.wait([
     Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     Localhelper.init(),
-    Hive.initFlutter(),
+    _initHive(),
     setupServiceLocator(),
   ]);
   runApp(const MainApp());
+}
+
+Future<void> _initHive() async {
+  await Hive.initFlutter();
+  await Future.wait([
+    Hive.openBox('chats'),
+    Hive.openBox('categories'),
+  ]);
 }
 
 class MainApp extends StatefulWidget {
