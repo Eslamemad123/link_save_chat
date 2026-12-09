@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/GetIt/gi.dart';
+import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
+import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
+import 'settings_bottom_sheet_body.dart';
+
+class SettingsBottomSheet extends StatelessWidget {
+  const SettingsBottomSheet({super.key});
+
+  static Future<void> show(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      backgroundColor: AppColors.transparent,
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => gi<HomeCubit>()..loadChats()),
+          BlocProvider(create: (_) => gi<MessagesCubit>()),
+        ],
+        child: const SettingsBottomSheet(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final sheetHeight =
+        (screenHeight * 0.9).clamp(0.0, screenHeight - keyboardHeight);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboardHeight),
+      child: SizedBox(
+        height: sheetHeight,
+        width: double.infinity,
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
+              child: const SettingsBottomSheetBody(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

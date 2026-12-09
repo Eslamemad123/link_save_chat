@@ -71,12 +71,16 @@ class MessagesFirestoreHelpers {
     });
   }
 
-  static Map<String, dynamic> buildMessagePayload(String id, String text) => {
+  static Map<String, dynamic> buildMessagePayload(
+    String id,
+    String text, {
+    bool isImportant = false,
+  }) => {
     'id': id,
     'text': text,
     'createdAt': Timestamp.now(),
     'updatedAt': null,
-    'isImportant': false,
+    'isImportant': isImportant,
     'isCompleted': false,
     'completedAt': null,
   };

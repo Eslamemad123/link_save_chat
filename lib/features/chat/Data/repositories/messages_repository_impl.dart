@@ -18,9 +18,16 @@ class MessagesRepositoryImpl implements MessagesRepository {
   }
 
   @override
-  Future<void> sendMessage(String chatId, String text) async {
-  //  await localDataSource.sendMessage(chatId, text);
-    await firestoreDataSource.sendMessage(chatId, text);
+  Future<void> sendMessage(
+    String chatId,
+    String text, {
+    bool isImportant = false,
+  }) async {
+    await firestoreDataSource.sendMessage(
+      chatId,
+      text,
+      isImportant: isImportant,
+    );
   }
 
   @override

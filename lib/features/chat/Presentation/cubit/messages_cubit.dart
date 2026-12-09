@@ -41,8 +41,12 @@ class MessagesCubit extends Cubit<MessagesState> {
     );
   }
 
-  Future<void> sendMessage(String chatId, String text) =>
-      repository.sendMessage(chatId, text);
+  Future<void> sendMessage(
+    String chatId,
+    String text, {
+    bool isImportant = false,
+  }) =>
+      repository.sendMessage(chatId, text, isImportant: isImportant);
 
   Future<bool> toggleImportant(
     String chatId,

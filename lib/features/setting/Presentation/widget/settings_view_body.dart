@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/components/buttons/main_button.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
+import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_state.dart';
+import 'settings_bottom_sheet.dart';
 import 'settings_logout_button.dart';
 
 class SettingsViewBody extends StatelessWidget {
@@ -27,9 +30,24 @@ class SettingsViewBody extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Center(
-            child: SettingsLogoutButton(
-              isLoading: isLoading,
-              onPressed: () => context.read<AuthCubit>().logout(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MainButton(
+                  buttonText: 'Open Sheet',
+                  onPressed: () => SettingsBottomSheet.show(context),
+                  icon: Icon(
+                    Icons.expand_less_rounded,
+                    color: AppColors.white,
+                    size: 20.r,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                SettingsLogoutButton(
+                  isLoading: isLoading,
+                  onPressed: () => context.read<AuthCubit>().logout(),
+                ),
+              ],
             ),
           ),
         );

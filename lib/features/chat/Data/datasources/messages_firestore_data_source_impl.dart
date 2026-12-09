@@ -41,9 +41,19 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   }
 
   @override
-  Future<void> sendMessage(String chatId, String text) async {
+  Future<void> sendMessage(
+    String chatId,
+    String text, {
+    bool isImportant = false,
+  }) async {
     final doc = _messagesCollection(chatId).doc();
-    await doc.set(MessagesFirestoreHelpers.buildMessagePayload(doc.id, text));
+    await doc.set(
+      MessagesFirestoreHelpers.buildMessagePayload(
+        doc.id,
+        text,
+        isImportant: isImportant,
+      ),
+    );
   }
 
   @override
