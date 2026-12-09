@@ -53,16 +53,16 @@ class MessagesCubit extends Cubit<MessagesState> {
         () => repository.toggleImportant(chatId, messageIds, isImportant),
       );
 
-  Future<void> toggleCompleted(
+  Future<bool> toggleCompleted(
     String chatId,
     List<String> messageIds,
     bool isCompleted,
-  ) async {
-    await repository.toggleCompleted(chatId, messageIds, isCompleted);
-  }
+  ) => _runAction(
+    () => repository.toggleCompleted(chatId, messageIds, isCompleted),
+  );
 
-  Future<void> editMessage(String chatId, String messageId, String newText) =>
-      repository.editMessage(chatId, messageId, newText);
+  Future<bool> editMessage(String chatId, String messageId, String newText) =>
+      _runAction(() => repository.editMessage(chatId, messageId, newText));
 
   Future<void> moveMessages(
     String chatId,

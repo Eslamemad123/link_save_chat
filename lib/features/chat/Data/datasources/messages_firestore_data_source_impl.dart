@@ -43,15 +43,7 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   @override
   Future<void> sendMessage(String chatId, String text) async {
     final doc = _messagesCollection(chatId).doc();
-    await doc.set({
-      'id': doc.id,
-      'text': text,
-      'createdAt': Timestamp.now(),
-      'updatedAt': null,
-      'isImportant': false,
-      'isCompleted': false,
-      'completedAt': null,
-    });
+    await doc.set(MessagesFirestoreHelpers.buildMessagePayload(doc.id, text));
   }
 
   @override
@@ -59,10 +51,16 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
       _runBatch(chatId, messageIds, (b, doc) => b.update(doc, {'isImportant': isImportant}));
 
   @override
-  Future<void> toggleCompleted(String chatId, List<String> messageIds, bool isCompleted) async {}
+  Future<void> toggleCompleted(String chatId, List<String> messageIds, bool isCompleted) =>
+      _runBatch(chatId, messageIds, (b, doc) => b.update(doc, {
+        'isCompleted': isCompleted,
+        'completedAt': isCompleted ? Timestamp.now() : null,
+      }));
 
   @override
-  Future<void> editMessage(String chatId, String messageId, String newText) async {}
+  Future<void> editMessage(String chatId, String messageId, String newText) => chatId.isEmpty
+      ? Future.value()
+      : MessagesFirestoreHelpers.updateMessageText(_messagesCollection(chatId), messageId, newText);
 
   @override
   Future<void> moveMessages(String chatId, List<String> messageIds, String targetChatId) async {}

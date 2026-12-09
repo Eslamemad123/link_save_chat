@@ -11,11 +11,13 @@ import 'selection_app_bar.dart';
 class ChatAppBarSwitcher extends StatelessWidget {
   final ChatSelectionController controller;
   final ChatModel chat;
+  final VoidCallback onEditTap;
 
   const ChatAppBarSwitcher({
     super.key,
     required this.controller,
     required this.chat,
+    required this.onEditTap,
   });
 
   @override
@@ -33,7 +35,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
               onToggleCompleted: controller.toggleCompleted,
               onCopyTap: () =>
                   ChatSelectionActionsHandler.handleCopy(context, controller),
-              onEditTap: controller.editSelected,
+              onEditTap: onEditTap,
               onMoveTap: controller.moveSelected,
               onDeleteTap: () =>
                   ChatSelectionActionsHandler.handleDelete(context, controller),

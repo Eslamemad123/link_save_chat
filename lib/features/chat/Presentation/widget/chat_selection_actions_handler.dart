@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 
+import '../state/chat_edit_controller.dart';
 import '../state/chat_selection_controller.dart';
 
 class ChatSelectionActionsHandler {
@@ -71,6 +72,20 @@ class ChatSelectionActionsHandler {
       successMessage:
           count == 1 ? 'Message deleted' : '$count messages deleted',
       fallbackError: 'Failed to delete messages',
+    );
+  }
+
+  static Future<void> handleEditConfirm(
+    BuildContext context,
+    ChatEditController editController,
+    String newText,
+  ) async {
+    final success = await editController.confirmEdit(newText);
+    if (success || !context.mounted) return;
+    showMyDialog(
+      context,
+      editController.messagesCubit.state.errorMessage ?? 'Failed to edit message',
+      type: DialogType.error,
     );
   }
 }

@@ -163,4 +163,6 @@ class AppColors {
   static const Color messageStatusHintLight = Color(0xFF667085);
   static const Color messageStatusHintDark = Color(0xFF94A3B8);
   static const Color messageTimePillBackground = Color(0x33000000);
+  static const Color chatEditOverlayLight = Color(0x40000000);
+  static const Color chatEditOverlayDark = Color(0x73000000);
 }

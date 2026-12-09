@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../cubit/messages_cubit.dart';
+import '../state/chat_edit_controller.dart';
 import '../state/chat_selection_controller.dart';
-import 'chat_app_bar_switcher.dart';
 import 'chat_background_wallpaper.dart';
-import 'chat_empty_content.dart';
 import 'chat_input_bar.dart';
-import 'messages_list_view.dart';
+import 'chat_messages_stage.dart';
+import 'chat_selection_actions_handler.dart';
 
 class ChatViewBody extends StatefulWidget {
   final ChatModel chat;
@@ -22,36 +21,45 @@ class ChatViewBody extends StatefulWidget {
 
 class _ChatViewBodyState extends State<ChatViewBody> {
   late final ChatSelectionController _controller;
+  late final ChatEditController _editController;
 
   @override
   void initState() {
     super.initState();
-    _controller = ChatSelectionController(
-      messagesCubit: context.read<MessagesCubit>(),
-      chatId: widget.chat.id,
-    );
+    final cubit = context.read<MessagesCubit>();
+    _controller = ChatSelectionController(messagesCubit: cubit, chatId: widget.chat.id);
+    _editController = ChatEditController(messagesCubit: cubit, chatId: widget.chat.id);
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _editController.dispose();
     super.dispose();
+  }
+
+  void _startEditing() {
+    final selected = _controller.singleSelectedMessage;
+    if (selected == null) return;
+    _controller.clearSelection();
+    _editController.startEditing(selected);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final loaderColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: Listenable.merge([_controller, _editController]),
       builder: (context, _) {
         final isSelecting = _controller.isSelectionMode;
+        final isEditing = _editController.isEditing;
 
         return PopScope(
-          canPop: !isSelecting,
+          canPop: !isSelecting && !isEditing,
           onPopInvokedWithResult: (didPop, result) {
-            if (!didPop && isSelecting) {
+            if (didPop) return;
+            if (isEditing) {
+              _editController.cancelEditing();
+            } else if (isSelecting) {
               _controller.clearSelection();
             }
           },
@@ -60,28 +68,25 @@ class _ChatViewBodyState extends State<ChatViewBody> {
               const ChatBackgroundWallpaper(),
               Column(
                 children: [
-                  ChatAppBarSwitcher(
-                    controller: _controller,
-                    chat: widget.chat,
-                  ),
                   Expanded(
-                    child: _controller.isLoading
-                        ? Center(
-                            child: CircularProgressIndicator(
-                              color: loaderColor,
-                            ),
-                          )
-                        : _controller.messages.isEmpty
-                        ? const ChatEmptyContent()
-                        : MessagesListView(
-                            messages: _controller.messages,
-                            selectedIds: _controller.selectedIds,
-                            isSelectionMode: isSelecting,
-                            onMessageTap: _controller.toggleSelection,
-                            onMessageLongPress: _controller.startSelection,
-                          ),
+                    child: ChatMessagesStage(
+                      controller: _controller,
+                      chat: widget.chat,
+                      isEditing: isEditing,
+                      onEditTap: _startEditing,
+                      onCancelEdit: _editController.cancelEditing,
+                    ),
                   ),
-                  ChatInputBar(onSendMessage: _controller.sendMessage),
+                  ChatInputBar(
+                    onSendMessage: _controller.sendMessage,
+                    editingMessage: _editController.editingMessage,
+                    onConfirmEdit: (text) => ChatSelectionActionsHandler.handleEditConfirm(
+                      context,
+                      _editController,
+                      text,
+                    ),
+                    onCancelEdit: _editController.cancelEditing,
+                  ),
                 ],
               ),
             ],

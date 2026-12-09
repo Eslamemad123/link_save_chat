@@ -57,4 +57,27 @@ class MessagesFirestoreHelpers {
     if (texts.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: texts.join('\n\n')));
   }
+
+  static Future<void> updateMessageText(
+    CollectionReference<Map<String, dynamic>> collection,
+    String messageId,
+    String newText,
+  ) async {
+    final trimmed = newText.trim();
+    if (messageId.isEmpty || trimmed.isEmpty) return;
+    await collection.doc(messageId).update({
+      'text': trimmed,
+      'updatedAt': Timestamp.now(),
+    });
+  }
+
+  static Map<String, dynamic> buildMessagePayload(String id, String text) => {
+    'id': id,
+    'text': text,
+    'createdAt': Timestamp.now(),
+    'updatedAt': null,
+    'isImportant': false,
+    'isCompleted': false,
+    'completedAt': null,
+  };
 }
