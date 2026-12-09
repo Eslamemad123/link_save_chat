@@ -77,15 +77,17 @@ class ChatSelectionController extends ChangeNotifier {
     action(_orderedSelectedIds);
   }
 
-  Future<bool> _runOrderedAction(Future<bool> Function(List<String> ids) action) async {
+  Future<bool> _runOrderedAction(Future<bool> Function(List<String> ids) action, {bool clearImmediately = false}) async {
     if (_selectedIds.isEmpty) return false;
-    final success = await action(_orderedSelectedIds);
-    if (success) clearSelection();
+    final future = action(_orderedSelectedIds);
+    if (clearImmediately) clearSelection();
+    final success = await future;
+    if (success && !clearImmediately) clearSelection();
     return success;
   }
 
-  Future<bool> toggleImportant() => _runOrderedAction((ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant));
-  Future<bool> toggleCompleted() => _runOrderedAction((ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted));
+  Future<bool> toggleImportant() => _runOrderedAction((ids) => messagesCubit.toggleImportant(chatId, ids, !allSelectedImportant), clearImmediately: true);
+  Future<bool> toggleCompleted() => _runOrderedAction((ids) => messagesCubit.toggleCompleted(chatId, ids, !allSelectedCompleted), clearImmediately: true);
   Future<bool> copySelected() => _runOrderedAction((ids) => messagesCubit.copyMessages(chatId, ids));
   void moveSelected() => _withSelection((ids) => messagesCubit.moveMessages(chatId, ids, ''));
   Future<bool> deleteSelected() => _runOrderedAction((ids) => messagesCubit.deleteMessages(chatId, ids));

@@ -26,6 +26,7 @@ class _FakeMessagesRepository implements MessagesRepository {
   bool? lastIsCompleted;
   bool shouldThrowOnImportant = false;
   bool shouldThrowOnCompleted = false;
+  Completer<void>? pendingCompleter;
 
   void emitMessages(List<MessageModel> messages) {
     _currentMessages = messages;
@@ -41,6 +42,7 @@ class _FakeMessagesRepository implements MessagesRepository {
     List<String> messageIds,
     bool isImportant,
   ) async {
+    if (pendingCompleter != null) await pendingCompleter!.future;
     if (shouldThrowOnImportant) throw Exception('Important failed');
     lastChatId = chatId;
     lastImportantIds = messageIds;
@@ -96,6 +98,7 @@ class _FakeMessagesRepository implements MessagesRepository {
     List<String> messageIds,
     bool isCompleted,
   ) async {
+    if (pendingCompleter != null) await pendingCompleter!.future;
     if (shouldThrowOnCompleted) throw Exception('Completed failed');
     lastChatId = chatId;
     lastCompletedIds = messageIds;
@@ -331,7 +334,8 @@ void main() {
       expect(bubbleColorAt(tester, 0), AppColors.greenContainerLight);
       expect(bubbleColorAt(tester, 1), AppColors.messageBubbleLight);
 
-      repo.shouldThrowOnCompleted = true;
+      final completer = Completer<void>();
+      repo.pendingCompleter = completer;
       controller.startSelection('m1');
       await tester.pumpAndSettle();
 
@@ -341,10 +345,84 @@ void main() {
           matching: find.byIcon(Icons.check_circle_rounded),
         ),
       );
+      await tester.pump();
+
+      expect(controller.isSelectionMode, isFalse);
+      expect(controller.selectedIds, isEmpty);
+
+      completer.complete();
       await tester.pumpAndSettle();
 
-      expect(controller.isSelectionMode, isTrue);
-      expect(controller.selectedIds, {'m1'});
+      expect(repo.lastCompletedIds, ['m1']);
+      expect(repo.lastIsCompleted, isFalse);
+      expect(bubbleColorAt(tester, 0), AppColors.messageBubbleLight);
+    },
+  );
+
+  testWidgets(
+    'slides SelectionAppBar down on enter and up on exit',
+    (tester) async {
+      final repo = _FakeMessagesRepository();
+      final cubit = MessagesCubit(repository: repo);
+      cubit.watchMessages('chat_1');
+      repo.emitMessages(initialMessages);
+      await tester.pump();
+      final controller = ChatSelectionController(
+        messagesCubit: cubit,
+        chatId: 'chat_1',
+      );
+      addTearDown(() async {
+        controller.dispose();
+        await cubit.close();
+        await repo.dispose();
+      });
+
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => MaterialApp(
+            home: Scaffold(
+              body: ListenableBuilder(
+                listenable: controller,
+                builder: (_, _) => ChatAppBarSwitcher(
+                  controller: controller,
+                  chat: testChat,
+                  onEditTap: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      controller.startSelection('m1');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(find.byType(SelectionAppBar), findsOneWidget);
+      final enteringY = tester.getTopLeft(find.byType(SelectionAppBar)).dy;
+      expect(enteringY, lessThan(0));
+
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(SelectionAppBar)).dy, 0);
+
+      controller.clearSelection();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(find.byType(SelectionAppBar), findsOneWidget);
+      final exitingY = tester.getTopLeft(find.byType(SelectionAppBar)).dy;
+      expect(exitingY, lessThan(0));
+
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectionAppBar), findsNothing);
     },
   );
 }

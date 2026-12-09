@@ -49,25 +49,36 @@ class MessageBubbleWrapper extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               child,
-              if (isSelected)
-                PositionedDirectional(
-                  top: -5.h,
-                  start: -5.w,
-                  child: Container(
-                    width: 20.r,
-                    height: 20.r,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: badgeRing, width: 1.5.w),
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      size: 13.r,
-                      color: AppColors.white,
-                    ),
+              PositionedDirectional(
+                top: -5.h,
+                start: -5.w,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (badge, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: badge),
                   ),
+                  child: isSelected
+                      ? Container(
+                          key: const ValueKey('selected_badge'),
+                          width: 20.r,
+                          height: 20.r,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: badgeRing, width: 1.5.w),
+                          ),
+                          child: Icon(
+                            Icons.check_rounded,
+                            size: 13.r,
+                            color: AppColors.white,
+                          ),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('empty_badge')),
                 ),
+              ),
             ],
           ),
         ),
