@@ -1,0 +1,1 @@
+enum ChatSheetMode { send, move }

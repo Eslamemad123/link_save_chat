@@ -9,8 +9,8 @@ import 'package:link_savw_chat/features/home/Data/datasources/home_data_source.d
 import 'package:link_savw_chat/features/home/Data/models/category_model.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
-import 'package:link_savw_chat/features/setting/Presentation/widget/settings_bottom_sheet.dart';
-import 'package:link_savw_chat/features/setting/Presentation/widget/settings_bottom_sheet_body.dart';
+import 'package:link_savw_chat/features/shareIntent/Presentation/models/chat_sheet_mode.dart';
+import 'package:link_savw_chat/features/shareIntent/Presentation/widget/share_intent_bottom_sheet_body.dart';
 
 class _FakeHomeDataSource implements HomeDataSource {
   final List<ChatModel> chats;
@@ -121,7 +121,7 @@ List<ChatModel> _sampleChats() => [
 Widget _buildTestApp({
   required HomeCubit homeCubit,
   required MessagesCubit messagesCubit,
-  required SettingsBottomSheetBody child,
+  required ShareIntentBottomSheetBody child,
 }) {
   return ScreenUtilInit(
     designSize: const Size(390, 844),
@@ -152,7 +152,7 @@ void main() {
       _buildTestApp(
         homeCubit: homeCubit,
         messagesCubit: messagesCubit,
-        child: const SettingsBottomSheetBody(
+        child: const ShareIntentBottomSheetBody(
           mode: ChatSheetMode.send,
           initialLink: 'https://example.com',
         ),
@@ -191,7 +191,7 @@ void main() {
         _buildTestApp(
           homeCubit: homeCubit,
           messagesCubit: messagesCubit,
-          child: SettingsBottomSheetBody(
+          child: ShareIntentBottomSheetBody(
             mode: ChatSheetMode.move,
             sourceChatId: 'chat_1',
             messagesToMove: [msg],

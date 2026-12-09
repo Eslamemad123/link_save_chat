@@ -3,18 +3,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/components/buttons/main_button.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
-import 'chat_sheet_submit_handler.dart';
-import 'settings_bottom_sheet.dart';
+import '../models/chat_sheet_mode.dart';
+import '../utils/chat_sheet_submit_handler.dart';
 import 'share_link_chat_section.dart';
 import 'share_link_sheet_header_section.dart';
 
-class SettingsBottomSheetBody extends StatefulWidget {
+class ShareIntentBottomSheetBody extends StatefulWidget {
   final ChatSheetMode mode;
   final String? sourceChatId;
   final List<MessageModel> messagesToMove;
   final String? initialLink;
 
-  const SettingsBottomSheetBody({
+  const ShareIntentBottomSheetBody({
     super.key,
     this.mode = ChatSheetMode.send,
     this.sourceChatId,
@@ -23,11 +23,10 @@ class SettingsBottomSheetBody extends StatefulWidget {
   });
 
   @override
-  State<SettingsBottomSheetBody> createState() =>
-      _SettingsBottomSheetBodyState();
+  State<ShareIntentBottomSheetBody> createState() => _ShareIntentBottomSheetBodyState();
 }
 
-class _SettingsBottomSheetBodyState extends State<SettingsBottomSheetBody> {
+class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody> {
   static const String _sampleLink =
       'https://www.youtube.com/watch?v=flutter_course_1';
   late bool _isImportant;

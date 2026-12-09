@@ -6,17 +6,16 @@ import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
-import 'settings_bottom_sheet_body.dart';
+import '../models/chat_sheet_mode.dart';
+import 'share_intent_bottom_sheet_body.dart';
 
-enum ChatSheetMode { send, move }
-
-class SettingsBottomSheet extends StatelessWidget {
+class ShareIntentBottomSheet extends StatelessWidget {
   final ChatSheetMode mode;
   final String? sourceChatId;
   final List<MessageModel> messagesToMove;
   final String? initialLink;
 
-  const SettingsBottomSheet({
+  const ShareIntentBottomSheet({
     super.key,
     this.mode = ChatSheetMode.send,
     this.sourceChatId,
@@ -41,7 +40,7 @@ class SettingsBottomSheet extends StatelessWidget {
           BlocProvider(create: (_) => gi<HomeCubit>()..loadChats()),
           BlocProvider(create: (_) => gi<MessagesCubit>()),
         ],
-        child: SettingsBottomSheet(
+        child: ShareIntentBottomSheet(
           mode: mode,
           sourceChatId: sourceChatId,
           messagesToMove: messagesToMove,
@@ -73,7 +72,7 @@ class SettingsBottomSheet extends StatelessWidget {
             top: false,
             child: Padding(
               padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
-              child: SettingsBottomSheetBody(
+              child: ShareIntentBottomSheetBody(
                 mode: mode,
                 sourceChatId: sourceChatId,
                 messagesToMove: messagesToMove,

@@ -8,7 +8,7 @@ import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_state.dart';
-import 'settings_bottom_sheet.dart';
+import 'package:link_savw_chat/features/shareIntent/Presentation/widget/share_intent_bottom_sheet.dart';
 import 'settings_logout_button.dart';
 
 class SettingsViewBody extends StatelessWidget {
@@ -35,7 +35,7 @@ class SettingsViewBody extends StatelessWidget {
               children: [
                 MainButton(
                   buttonText: 'Open Sheet',
-                  onPressed: () => SettingsBottomSheet.show(context),
+                  onPressed: () => ShareIntentBottomSheet.show(context),
                   icon: Icon(
                     Icons.expand_less_rounded,
                     color: AppColors.white,
