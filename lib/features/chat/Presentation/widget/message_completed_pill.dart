@@ -4,16 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/colors.dart';
 
 class MessageCompletedPill extends StatelessWidget {
-  final DateTime? completedAt;
-
-  const MessageCompletedPill({super.key, this.completedAt});
+  const MessageCompletedPill({super.key});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color =
         isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
-    final timeText = _formatTime(completedAt);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
@@ -27,7 +24,7 @@ class MessageCompletedPill extends StatelessWidget {
           Icon(Icons.check_circle_rounded, size: 12.r, color: color),
           SizedBox(width: 4.w),
           Text(
-            timeText == null ? 'Completed' : 'Completed • $timeText',
+            'Completed',
             style: TextStyle(
               color: color,
               fontSize: 10.sp,
@@ -37,13 +34,5 @@ class MessageCompletedPill extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String? _formatTime(DateTime? dateTime) {
-    if (dateTime == null) return null;
-    final hourInt = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-    return '$hourInt:$minute $period';
   }
 }

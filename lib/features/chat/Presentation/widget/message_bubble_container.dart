@@ -70,8 +70,7 @@ class MessageBubbleContainer extends StatelessWidget {
                   textColor: textColor,
                   backgroundColor: pillBackgroundColor,
                 ),
-                if (message.isCompleted)
-                  MessageCompletedPill(completedAt: message.completedAt),
+                if (message.isCompleted) const MessageCompletedPill(),
               ],
             ),
           ],

@@ -10,7 +10,6 @@ class MessageModel {
   final DateTime? updatedAt;
   final bool isImportant;
   final bool isCompleted;
-  final DateTime? completedAt;
   final String sendStatus;
   final bool isUploaded;
 
@@ -22,7 +21,6 @@ class MessageModel {
     this.updatedAt,
     this.isImportant = false,
     this.isCompleted = false,
-    this.completedAt,
     this.sendStatus = 'sending',
     this.isUploaded = false,
   });
@@ -40,7 +38,6 @@ class MessageModel {
       updatedAt: _parseDateTime(data['updatedAt']),
       isImportant: data['isImportant'] == true,
       isCompleted: data['isCompleted'] == true,
-      completedAt: _parseDateTime(data['completedAt']),
       sendStatus: 'sent',
       isUploaded: true,
     );
@@ -65,7 +62,6 @@ class MessageModel {
           updatedAt == other.updatedAt &&
           isImportant == other.isImportant &&
           isCompleted == other.isCompleted &&
-          completedAt == other.completedAt &&
           sendStatus == other.sendStatus &&
           isUploaded == other.isUploaded;
 
@@ -78,7 +74,6 @@ class MessageModel {
         updatedAt,
         isImportant,
         isCompleted,
-        completedAt,
         sendStatus,
         isUploaded,
       );

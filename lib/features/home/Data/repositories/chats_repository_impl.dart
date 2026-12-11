@@ -41,8 +41,9 @@ class ChatsRepositoryImpl implements ChatsRepository {
 
   @override
   Future<void> createChat(ChatModel chat, {File? imageFile}) async {
-    final chatId =
-        chat.id.isNotEmpty ? chat.id : chatsRemoteDataSource.generateChatId();
+    final chatId = chat.id.isNotEmpty
+        ? chat.id
+        : chatsRemoteDataSource.generateChatId();
     final now = DateTime.now();
 
     final localChat = chat.copyWith(
@@ -64,24 +65,26 @@ class ChatsRepositoryImpl implements ChatsRepository {
   }
 
   void _uploadAndSyncChatImage(String chatId, File file) {
-    uploadChatImageBackground(file).then((secureUrl) async {
-      if (secureUrl != null && secureUrl.isNotEmpty) {
-        final current = chatsLocalDataSource.getChat(chatId);
-        if (current != null) {
-          final updated = current.copyWith(
-            image: secureUrl,
-            clearPendingImage: true,
-            updatedAt: DateTime.now(),
-          );
-          await chatsLocalDataSource.saveChat(updated);
-        }
+    uploadChatImageBackground(file)
+        .then((secureUrl) async {
+          if (secureUrl != null && secureUrl.isNotEmpty) {
+            final current = chatsLocalDataSource.getChat(chatId);
+            if (current != null) {
+              final updated = current.copyWith(
+                image: secureUrl,
+                clearPendingImage: true,
+                updatedAt: DateTime.now(),
+              );
+              await chatsLocalDataSource.saveChat(updated);
+            }
 
-        chatsRemoteDataSource.updateChatFields(chatId, {
-          'image': secureUrl,
-          'iconUrl': secureUrl,
-        });
-      }
-    }).catchError((_) {});
+            chatsRemoteDataSource.updateChatFields(chatId, {
+              'image': secureUrl,
+              'iconUrl': secureUrl,
+            });
+          }
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -99,7 +102,9 @@ class ChatsRepositoryImpl implements ChatsRepository {
 
     await categoriesLocalDataSource.saveCategory(category);
 
-    chatsRemoteDataSource.pushCategory(category.toFirestoreJson(isCreate: true));
+    chatsRemoteDataSource.pushCategory(
+      category.toFirestoreJson(isCreate: true),
+    );
 
     return category;
   }

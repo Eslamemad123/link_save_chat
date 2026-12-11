@@ -9,21 +9,14 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
 
-  MessagesFirestoreDataSourceImpl({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  }) : firestore = firestore ?? FirebaseFirestore.instance,
-       auth = auth ?? FirebaseAuth.instance;
+  MessagesFirestoreDataSourceImpl({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : firestore = firestore ?? FirebaseFirestore.instance,
+      auth = auth ?? FirebaseAuth.instance;
 
   CollectionReference<Map<String, dynamic>> _messagesCollection(String chatId) {
     final uid = auth.currentUser?.uid;
     if (uid == null) throw Exception('User not authenticated');
-    return firestore
-        .collection('users')
-        .doc(uid)
-        .collection('chats')
-        .doc(chatId)
-        .collection('messages');
+    return firestore.collection('users').doc(uid).collection('chats').doc(chatId).collection('messages');
   }
 
   @override
@@ -41,18 +34,10 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   }
 
   @override
-  Future<void> sendMessage(
-    String chatId,
-    String text, {
-    bool isImportant = false,
-  }) async {
+  Future<void> sendMessage(String chatId, String text, {bool isImportant = false}) async {
     final doc = _messagesCollection(chatId).doc();
     await doc.set(
-      MessagesFirestoreHelpers.buildMessagePayload(
-        doc.id,
-        text,
-        isImportant: isImportant,
-      ),
+      MessagesFirestoreHelpers.buildMessagePayload(doc.id, text, isImportant: isImportant),
     );
   }
 
@@ -62,10 +47,7 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
 
   @override
   Future<void> toggleCompleted(String chatId, List<String> messageIds, bool isCompleted) =>
-      _runBatch(chatId, messageIds, (b, doc) => b.update(doc, {
-        'isCompleted': isCompleted,
-        'completedAt': isCompleted ? Timestamp.now() : null,
-      }));
+      _runBatch(chatId, messageIds, (b, doc) => b.update(doc, {'isCompleted': isCompleted}));
 
   @override
   Future<void> editMessage(String chatId, String messageId, String newText) => chatId.isEmpty
@@ -79,11 +61,7 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   Future<void> copyMessages(String chatId, List<String> messageIds) async {
     final uniqueIds = MessagesFirestoreHelpers.cleanMessageIds(messageIds);
     if (chatId.isEmpty || uniqueIds.isEmpty) return;
-    await MessagesFirestoreHelpers.copyDocsToClipboard(
-      _messagesCollection(chatId),
-      chatId,
-      uniqueIds,
-    );
+    await MessagesFirestoreHelpers.copyDocsToClipboard(_messagesCollection(chatId), chatId, uniqueIds);
   }
 
   @override

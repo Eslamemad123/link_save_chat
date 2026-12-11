@@ -82,6 +82,5 @@ class MessagesFirestoreHelpers {
     'updatedAt': null,
     'isImportant': isImportant,
     'isCompleted': false,
-    'completedAt': null,
   };
 }

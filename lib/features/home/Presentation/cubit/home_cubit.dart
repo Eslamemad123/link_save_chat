@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/features/chat/Domain/repositories/chat_repository.dart';
@@ -20,94 +19,6 @@ class HomeCubit extends Cubit<HomeState> {
   StreamSubscription<List<ChatModel>>? _chatsSubscription;
   StreamSubscription<List<CategoryModel>>? _categoriesSubscription;
 
-  @visibleForTesting
-  static final List<ChatModel> mockChats = [
-    ChatModel(
-      id: '1',
-      name: 'Coding Links',
-      description: 'Complete Flutter Course',
-      lastMessage: 'Complete Flutter Course',
-      color_backgroung_icon: 0xFF0B42EE,
-      nummessage: 5,
-      date: DateTime.now().subtract(const Duration(minutes: 30)),
-      time: '7:29 PM',
-      category: 'all',
-      datecreateChat: DateTime.now().subtract(const Duration(days: 10)),
-      boolNotification: true,
-      boolIsPin: false,
-    ),
-    ChatModel(
-      id: '2',
-      name: 'Important Tasks',
-      description: 'Firebase Project Integration',
-      lastMessage:
-          'https://testiqx.web.app/?fbclid=IwZXh0bgNhZW0CMTEAcGRvZgVzcnRjBmFwcF9pZAwzNTA2ODU1MzE3MjgAAR-XhgXp1KNiMhKRKURhLSdRF_N8fgfodceTFjA0yVko_Nw_QRK8fVAr1tXcYw_aem_vElDeNon_Lbf14SJodOO5Q',
-      color_backgroung_icon: 0xFFF57F17,
-      nummessage: 3,
-      date: DateTime.now().subtract(const Duration(hours: 2)),
-      time: '6:05 PM',
-      category: 'important',
-      datecreateChat: DateTime.now().subtract(const Duration(days: 8)),
-      boolNotification: true,
-      boolIsPin: true,
-    ),
-    ChatModel(
-      id: '3',
-      name: 'Articles to Read',
-      description: 'Clean Architecture in Flutter',
-      lastMessage: 'Clean Architecture in Flutter',
-      color_backgroung_icon: 0xFF2E7D32,
-      nummessage: 2,
-      date: DateTime.now().subtract(const Duration(days: 1)),
-      time: 'Yesterday',
-      category: 'all',
-      datecreateChat: DateTime.now().subtract(const Duration(days: 7)),
-      boolNotification: true,
-      boolIsPin: false,
-    ),
-    ChatModel(
-      id: '4',
-      name: 'Project Ideas',
-      description: 'Links & Tasks Sync App',
-      lastMessage: 'Links & Tasks Sync App',
-      color_backgroung_icon: 0xFF7C3AED,
-      nummessage: 0,
-      date: DateTime.now().subtract(const Duration(days: 3)),
-      time: 'Sunday',
-      category: 'overdue',
-      datecreateChat: DateTime.now().subtract(const Duration(days: 6)),
-      boolNotification: true,
-      boolIsPin: false,
-    ),
-    ChatModel(
-      id: '5',
-      name: 'Study Tasks',
-      description: 'Electric Circuits Summary',
-      lastMessage: 'Electric Circuits Summary',
-      color_backgroung_icon: 0xFF0D9488,
-      nummessage: 1,
-      date: DateTime.now().subtract(const Duration(days: 4)),
-      time: 'Thursday',
-      category: 'overdue',
-      datecreateChat: DateTime.now().subtract(const Duration(days: 5)),
-      boolNotification: true,
-      boolIsPin: false,
-    ),
-    ChatModel(
-      id: '6',
-      name: 'Tutorial Videos',
-      description: 'Cubit and Bloc in detail',
-      lastMessage: 'Cubit and Bloc in detail',
-      color_backgroung_icon: 0xFFC62828,
-      nummessage: 0,
-      date: DateTime.now().subtract(const Duration(days: 10)),
-      time: 'Oct 12',
-      category: 'overdue',
-      datecreateChat: DateTime.now().subtract(const Duration(days: 20)),
-      boolNotification: true,
-      boolIsPin: false,
-    ),
-  ];
 
   HomeCubit({
     this.repository,
