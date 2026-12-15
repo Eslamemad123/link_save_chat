@@ -7,6 +7,7 @@ class ChatTextFormField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onEditingComplete;
   final FocusNode? focusNode;
 
   const ChatTextFormField({
@@ -14,6 +15,7 @@ class ChatTextFormField extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.onSubmitted,
+    this.onEditingComplete,
     this.focusNode,
   });
 
@@ -26,9 +28,10 @@ class ChatTextFormField extends StatelessWidget {
       focusNode: focusNode,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
+      onEditingComplete: onEditingComplete,
       maxLines: 5,
       minLines: 1,
-      textInputAction: TextInputAction.newline,
+      textInputAction: TextInputAction.send,
       keyboardType: TextInputType.multiline,
       style: TextStyle(
         fontSize: 14.sp,

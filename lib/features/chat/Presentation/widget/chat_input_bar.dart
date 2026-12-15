@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../Data/models/message_model.dart';
 import 'chat_edit_blur_overlay.dart';
@@ -31,7 +30,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
   void initState() {
     super.initState();
     _controller = TextEditingController();
-    _focusNode = FocusNode(onKeyEvent: _handleKeyEvent);
+    _focusNode = FocusNode();
   }
 
   @override
@@ -56,17 +55,6 @@ class _ChatInputBarState extends State<ChatInputBar> {
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
-  }
-
-  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
-    if (event is KeyDownEvent &&
-        (event.logicalKey == LogicalKeyboardKey.enter ||
-            event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
-      if (HardwareKeyboard.instance.isShiftPressed) return KeyEventResult.ignored;
-      _handleSend();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
   }
 
   void _handleSend() {

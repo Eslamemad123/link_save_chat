@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/colors.dart';
@@ -19,6 +20,22 @@ class ChatInputContainer extends StatelessWidget {
     required this.onSubmit,
     this.isEditing = false,
   });
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    final isEnter = event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!isEnter || HardwareKeyboard.instance.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) {
+      onSubmit();
+      return KeyEventResult.handled;
+    }
+    if (event is KeyRepeatEvent) {
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,9 +64,16 @@ class ChatInputContainer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: ChatTextFormField(
-                controller: controller,
-                focusNode: focusNode,
+              child: Focus(
+                skipTraversal: true,
+                canRequestFocus: false,
+                onKeyEvent: _handleKeyEvent,
+                child: ChatTextFormField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  onEditingComplete: () {},
+                  onSubmitted: (_) => onSubmit(),
+                ),
               ),
             ),
             Padding(
