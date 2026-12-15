@@ -1,18 +1,17 @@
-import '../models/remote_category_change.dart';
-import '../models/remote_chat_change.dart';
+import '../models/category_model.dart';
+import '../models/chat_model.dart';
 
 abstract class ChatsRemoteDataSource {
   String generateChatId();
-  Future<List<Map<String, dynamic>>> fetchAllChats();
-  Stream<List<RemoteChatChange>> watchChatChanges({required int sinceEpochMs});
+  Future<List<ChatModel>> fetchAllChats();
+  Stream<List<ChatModel>> watchChats();
   void pushChat(Map<String, dynamic> data);
   void updateChatFields(String chatId, Map<String, dynamic> fields);
   void softDeleteChat(String chatId);
 
   String generateCategoryId();
-  Future<List<Map<String, dynamic>>> fetchAllCategories();
-  Stream<List<RemoteCategoryChange>> watchCategoryChanges({required int sinceEpochMs});
+  Future<List<CategoryModel>> fetchAllCategories();
+  Stream<List<CategoryModel>> watchCategories();
   void pushCategory(Map<String, dynamic> data);
   void softDeleteCategory(String categoryId);
 }
-

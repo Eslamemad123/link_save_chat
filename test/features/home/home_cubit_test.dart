@@ -1,40 +1,41 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:link_savw_chat/features/home/Data/datasources/home_data_source.dart';
+import 'package:link_savw_chat/features/chat/Domain/repositories/chat_repository.dart';
 import 'package:link_savw_chat/features/home/Data/models/category_model.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
+import 'package:link_savw_chat/features/home/Domain/repositories/chats_repository.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_state.dart';
 
-class MockHomeDataSource implements HomeDataSource {
+class MockChatsRepository implements ChatsRepository {
   final List<ChatModel> _chats;
   final List<CategoryModel> _categories;
 
-  MockHomeDataSource({List<ChatModel>? chats, List<CategoryModel>? categories})
-    : _chats = chats ?? [],
-      _categories = categories ?? [];
+  MockChatsRepository({
+    List<ChatModel>? chats,
+    List<CategoryModel>? categories,
+  })  : _chats = chats ?? [],
+        _categories = categories ?? [];
 
   @override
-  Future<List<ChatModel>> getChats() async => _chats;
+  Stream<List<ChatModel>> watchChats() => const Stream.empty();
 
   @override
-  Future<void> addChat(ChatModel chat) async {
-    _chats.add(chat);
-  }
+  Stream<List<CategoryModel>> watchCategories() => const Stream.empty();
 
   @override
-  Future<void> updateChat(ChatModel chat) async {
-    final index = _chats.indexWhere((c) => c.id == chat.id);
-    if (index != -1) {
-      _chats[index] = chat;
-    } else {
-      _chats.add(chat);
-    }
-  }
+  Future<List<ChatModel>> getChats() async => List<ChatModel>.from(_chats);
 
   @override
   Future<List<CategoryModel>> getCategories() async =>
       List<CategoryModel>.from(_categories);
+
+  @override
+  Future<void> createChat(ChatModel chat, {File? imageFile}) async {
+    _chats.add(chat);
+  }
 
   @override
   Future<CategoryModel> addCategory(String name) async {
@@ -42,27 +43,82 @@ class MockHomeDataSource implements HomeDataSource {
     _categories.add(cat);
     return cat;
   }
+
+  void updateStoredChat(ChatModel chat) {
+    final index = _chats.indexWhere((c) => c.id == chat.id);
+    if (index != -1) {
+      _chats[index] = chat;
+    } else {
+      _chats.add(chat);
+    }
+  }
 }
 
-class FailingHomeDataSource implements HomeDataSource {
+class MockChatRepository implements ChatRepository {
+  final MockChatsRepository chatsRepo;
+
+  MockChatRepository(this.chatsRepo);
+
+  @override
+  ChatModel? getChat(String chatId) => null;
+
+  @override
+  Stream<ChatModel?> watchChat(String chatId) => const Stream.empty();
+
+  @override
+  Future<void> updateChat(ChatModel chat, {File? newImageFile}) async {
+    chatsRepo.updateStoredChat(chat);
+  }
+
+  @override
+  Future<void> togglePin(String chatId, bool isPinned) async {}
+
+  @override
+  Future<void> toggleMute(String chatId, bool isMuted) async {}
+
+  @override
+  Future<void> updateWallpaper(String chatId, String? wallpaper) async {}
+
+  @override
+  Future<void> clearChatMessages(String chatId) async {}
+
+  @override
+  Future<void> deleteChat(String chatId) async {}
+}
+
+class FailingChatsRepository implements ChatsRepository {
   final Object error;
 
-  FailingHomeDataSource(this.error);
+  FailingChatsRepository(this.error);
+
+  @override
+  Stream<List<ChatModel>> watchChats() => const Stream.empty();
+
+  @override
+  Stream<List<CategoryModel>> watchCategories() => const Stream.empty();
 
   @override
   Future<List<ChatModel>> getChats() async => throw error;
 
   @override
-  Future<void> addChat(ChatModel chat) async => throw error;
-
-  @override
-  Future<void> updateChat(ChatModel chat) async => throw error;
-
-  @override
   Future<List<CategoryModel>> getCategories() async => throw error;
 
   @override
+  Future<void> createChat(ChatModel chat, {File? imageFile}) async =>
+      throw error;
+
+  @override
   Future<CategoryModel> addCategory(String name) async => throw error;
+}
+
+class FailingChatRepository extends MockChatRepository {
+  final Object error;
+
+  FailingChatRepository(this.error, super.chatsRepo);
+
+  @override
+  Future<void> updateChat(ChatModel chat, {File? newImageFile}) async =>
+      throw error;
 }
 
 const List<ChatModel> _sampleChats = [
@@ -125,15 +181,15 @@ const List<ChatModel> _sampleChats = [
 void main() {
   group('HomeCubit Tests', () {
     test('initial state has default values', () {
-      final cubit = HomeCubit(dataSource: MockHomeDataSource());
+      final cubit = HomeCubit(repository: MockChatsRepository());
       expect(cubit.state.status, HomeStatus.initial);
       expect(cubit.state.selectedFilter, HomeState.filterAll);
       expect(cubit.state.allChats, isEmpty);
       expect(cubit.state.categories, isEmpty);
     });
 
-    test('loadChats returns empty list when data source is empty', () async {
-      final cubit = HomeCubit(dataSource: MockHomeDataSource(chats: []));
+    test('loadChats returns empty list when repository is empty', () async {
+      final cubit = HomeCubit(repository: MockChatsRepository(chats: []));
       await cubit.loadChats();
 
       expect(cubit.state.status, HomeStatus.success);
@@ -142,9 +198,9 @@ void main() {
       expect(cubit.state.totalUnreadChatCount, 0);
     });
 
-    test('loadChats populates real chats from data source', () async {
+    test('loadChats populates real chats from repository', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
+        repository: MockChatsRepository(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
 
@@ -156,13 +212,13 @@ void main() {
 
     test('loadChats preserves existing chats on refresh failure', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
+        repository: MockChatsRepository(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
       expect(cubit.state.allChats.length, 6);
 
       final failingCubit = HomeCubit(
-        dataSource: FailingHomeDataSource(
+        repository: FailingChatsRepository(
           FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
         ),
       );
@@ -176,7 +232,7 @@ void main() {
 
     test('changeFilter filters chats correctly', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
+        repository: MockChatsRepository(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
 
@@ -191,7 +247,7 @@ void main() {
     });
 
     test('addCategory adds category and updates state on success', () async {
-      final cubit = HomeCubit(dataSource: MockHomeDataSource());
+      final cubit = HomeCubit(repository: MockChatsRepository());
       await cubit.loadChats();
 
       final result = await cubit.addCategory('Work');
@@ -202,7 +258,7 @@ void main() {
 
     test('addCategory returns false and emits failure on error', () async {
       final cubit = HomeCubit(
-        dataSource: FailingHomeDataSource(
+        repository: FailingChatsRepository(
           FirebaseException(
             plugin: 'cloud_firestore',
             code: 'permission-denied',
@@ -220,7 +276,7 @@ void main() {
     });
 
     test('addChat returns true and reloads chats on success', () async {
-      final cubit = HomeCubit(dataSource: MockHomeDataSource());
+      final cubit = HomeCubit(repository: MockChatsRepository());
       final newChat = ChatModel(
         id: 'new_1',
         name: 'New Chat',
@@ -241,7 +297,7 @@ void main() {
 
     test('addChat returns false and emits failure on error', () async {
       final cubit = HomeCubit(
-        dataSource: FailingHomeDataSource(
+        repository: FailingChatsRepository(
           FirebaseException(
             plugin: 'cloud_firestore',
             code: 'deadline-exceeded',
@@ -275,8 +331,10 @@ void main() {
         nummessage: 0,
         category: 'all',
       );
+      final chatsRepo = MockChatsRepository(chats: [initialChat]);
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: [initialChat]),
+        repository: chatsRepo,
+        chatRepository: MockChatRepository(chatsRepo),
       );
       await cubit.loadChats();
 
@@ -287,9 +345,12 @@ void main() {
     });
 
     test('updateChat returns false on error', () async {
+      final chatsRepo = MockChatsRepository();
       final cubit = HomeCubit(
-        dataSource: FailingHomeDataSource(
+        repository: chatsRepo,
+        chatRepository: FailingChatRepository(
           FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+          chatsRepo,
         ),
       );
       final chat = ChatModel(
@@ -307,7 +368,7 @@ void main() {
 
     test('searchChats filters by query', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
+        repository: MockChatsRepository(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
 

@@ -241,7 +241,7 @@ void main() {
       await tester.pumpWidget(
         buildTestableWidget(
           BlocProvider(
-            create: (_) => HomeCubit(dataSource: MockHomeDataSource()),
+            create: (_) => HomeCubit(repository: MockChatsRepository()),
             child: const HomeHeaderSearchBar(),
           ),
         ),
@@ -266,7 +266,7 @@ void main() {
                 body: SizedBox(
                   width: width,
                   child: BlocProvider(
-                    create: (_) => HomeCubit(dataSource: MockHomeDataSource()),
+                    create: (_) => HomeCubit(repository: MockChatsRepository()),
                     child: const HomeHeader(),
                   ),
                 ),

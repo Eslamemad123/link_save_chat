@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,29 +7,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'package:link_savw_chat/features/chat/Domain/repositories/messages_repository.dart';
 import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
-import 'package:link_savw_chat/features/home/Data/datasources/home_data_source.dart';
 import 'package:link_savw_chat/features/home/Data/models/category_model.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
+import 'package:link_savw_chat/features/home/Domain/repositories/chats_repository.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
 import 'package:link_savw_chat/features/shareIntent/Presentation/models/chat_sheet_mode.dart';
 import 'package:link_savw_chat/features/shareIntent/Presentation/widget/share_intent_bottom_sheet_body.dart';
 
-class _FakeHomeDataSource implements HomeDataSource {
+class _FakeChatsRepository implements ChatsRepository {
   final List<ChatModel> chats;
 
-  _FakeHomeDataSource(this.chats);
+  _FakeChatsRepository(this.chats);
+
+  @override
+  Stream<List<ChatModel>> watchChats() => const Stream.empty();
+
+  @override
+  Stream<List<CategoryModel>> watchCategories() => const Stream.empty();
 
   @override
   Future<List<ChatModel>> getChats() async => chats;
 
   @override
-  Future<void> addChat(ChatModel chat) async {}
-
-  @override
-  Future<void> updateChat(ChatModel chat) async {}
-
-  @override
   Future<List<CategoryModel>> getCategories() async => const [];
+
+  @override
+  Future<void> createChat(ChatModel chat, {File? imageFile}) async {}
 
   @override
   Future<CategoryModel> addCategory(String name) async =>
@@ -144,7 +149,7 @@ void main() {
     tester,
   ) async {
     final repo = _SpyMessagesRepository();
-    final homeCubit = HomeCubit(dataSource: _FakeHomeDataSource(_sampleChats()))
+    final homeCubit = HomeCubit(repository: _FakeChatsRepository(_sampleChats()))
       ..loadChats();
     final messagesCubit = MessagesCubit(repository: repo);
 
@@ -176,7 +181,7 @@ void main() {
     (tester) async {
       final repo = _SpyMessagesRepository();
       final homeCubit = HomeCubit(
-        dataSource: _FakeHomeDataSource(_sampleChats()),
+        repository: _FakeChatsRepository(_sampleChats()),
       )..loadChats();
       final messagesCubit = MessagesCubit(repository: repo);
       final msg = MessageModel(
