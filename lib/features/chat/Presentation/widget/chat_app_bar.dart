@@ -28,7 +28,11 @@ class ChatAppBar extends StatelessWidget {
         children: [
           const ChatBackButton(),
           SizedBox(width: 15.w),
-          ChatIconAvatar(image: chat.displayImage, name: chat.name),
+          ChatIconAvatar(
+            image: chat.displayImage,
+            name: chat.name,
+            heroTag: ChatIconAvatar.tagFor(chat.id),
+          ),
           SizedBox(width: 12.w),
           Expanded(
             child: ChatHeaderInfo(

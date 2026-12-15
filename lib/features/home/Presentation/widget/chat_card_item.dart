@@ -11,6 +11,7 @@ class ChatCardItem extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isSelected;
   final bool isDisabled;
+  final bool enableHero;
   final Widget? trailing;
 
   const ChatCardItem({
@@ -19,6 +20,7 @@ class ChatCardItem extends StatelessWidget {
     this.onTap,
     this.isSelected = false,
     this.isDisabled = false,
+    this.enableHero = false,
     this.trailing,
   });
 
@@ -64,7 +66,11 @@ class ChatCardItem extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  ChatIconAvatar(image: chat.displayImage, name: chat.name),
+                  ChatIconAvatar(
+                    image: chat.displayImage,
+                    name: chat.name,
+                    heroTag: enableHero ? ChatIconAvatar.tagFor(chat.id) : null,
+                  ),
                   SizedBox(width: 12.w),
                   Expanded(
                     child: ChatCardInfo(

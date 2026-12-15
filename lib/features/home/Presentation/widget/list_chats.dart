@@ -37,6 +37,7 @@ class ListChats extends StatelessWidget {
           final chat = chats[index];
           return ChatCardItem(
             chat: chat,
+            enableHero: true,
             onTap: onChatTap != null ? () => onChatTap!(chat) : null,
           );
         },
