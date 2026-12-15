@@ -20,78 +20,61 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Stream<ChatModel?> watchChat(String chatId) =>
-      chatLocalDataSource.watchChat(chatId);
+      chatRemoteDataSource.watchChat(chatId);
 
   @override
   Future<void> updateChat(ChatModel chat, {File? newImageFile}) async {
-    final localChat = chat.copyWith(
-      updatedAt: DateTime.now(),
-      image: newImageFile?.path ?? chat.image,
-      pendingImagePath: newImageFile?.path ?? chat.pendingImagePath,
-    );
-    await chatLocalDataSource.saveChat(localChat);
+    final updatedChat = chat.copyWith(updatedAt: DateTime.now());
     chatRemoteDataSource.updateChatFields(
       chat.id,
-      localChat.toFirestoreJson(isCreate: false),
+      updatedChat.toFirestoreJson(isCreate: false),
     );
     if (newImageFile != null) _uploadAndSyncChatImage(chat.id, newImageFile);
   }
 
   void _uploadAndSyncChatImage(String chatId, File file) {
-    uploadChatImageBackground(file).then((secureUrl) async {
-      if (secureUrl == null || secureUrl.isEmpty) return;
-      final current = chatLocalDataSource.getChat(chatId);
-      if (current != null) {
-        final updated = current.copyWith(
-          image: secureUrl,
-          clearPendingImage: true,
-          updatedAt: DateTime.now(),
-        );
-        await chatLocalDataSource.saveChat(updated);
-      }
-      chatRemoteDataSource.updateChatFields(
-        chatId,
-        {'image': secureUrl, 'iconUrl': secureUrl},
-      );
-    }).catchError((_) {});
-  }
-
-  Future<void> _updateField(
-    String chatId,
-    ChatModel Function(ChatModel existing) updateLocal,
-    Map<String, dynamic> remoteFields,
-  ) async {
-    final existing = chatLocalDataSource.getChat(chatId);
-    if (existing != null) {
-      await chatLocalDataSource.saveChat(
-        updateLocal(existing).copyWith(updatedAt: DateTime.now()),
-      );
-    }
-    chatRemoteDataSource.updateChatFields(chatId, remoteFields);
+    uploadChatImageBackground(file)
+        .then((secureUrl) {
+          if (secureUrl == null || secureUrl.isEmpty) return;
+          chatRemoteDataSource.updateChatFields(chatId, {
+            'image': secureUrl,
+            'iconUrl': secureUrl,
+          });
+        })
+        .catchError((_) {});
   }
 
   @override
-  Future<void> togglePin(String chatId, bool isPinned) => _updateField(chatId,
-      (c) => c.copyWith(boolIsPin: isPinned), {'boolIsPin': isPinned, 'isPinned': isPinned});
+  Future<void> togglePin(String chatId, bool isPinned) async {
+    chatRemoteDataSource.updateChatFields(chatId, {
+      'boolIsPin': isPinned,
+      'isPinned': isPinned,
+    });
+  }
+
   @override
-  Future<void> toggleMute(String chatId, bool isMuted) => _updateField(chatId,
-      (c) => c.copyWith(boolNotification: !isMuted), {'boolNotification': !isMuted});
+  Future<void> toggleMute(String chatId, bool isMuted) async {
+    chatRemoteDataSource.updateChatFields(chatId, {
+      'boolNotification': !isMuted,
+    });
+  }
+
   @override
-  Future<void> updateWallpaper(String chatId, String? wallpaper) => _updateField(
-      chatId, (c) => c.copyWith(wallpaper: wallpaper), {'wallpaper': wallpaper});
+  Future<void> updateWallpaper(String chatId, String? wallpaper) async {
+    chatRemoteDataSource.updateChatFields(chatId, {'wallpaper': wallpaper});
+  }
 
   @override
   Future<void> clearChatMessages(String chatId) async {
-    await chatLocalDataSource.clearChatMessages(chatId);
-    chatRemoteDataSource.updateChatFields(
-      chatId,
-      {'nummessage': 0, 'uncompletedCount': 0, 'lastMessage': ''},
-    );
+    chatRemoteDataSource.updateChatFields(chatId, {
+      'nummessage': 0,
+      'uncompletedCount': 0,
+      'lastMessage': '',
+    });
   }
 
   @override
   Future<void> deleteChat(String chatId) async {
-    await chatLocalDataSource.markDeleted(chatId);
     chatRemoteDataSource.softDeleteChat(chatId);
   }
 }
