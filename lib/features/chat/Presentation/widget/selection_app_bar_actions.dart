@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 
 import '../../../../core/utils/colors.dart';
 import 'selection_app_bar_action.dart';
@@ -25,57 +26,58 @@ class SelectionAppBarActions extends StatelessWidget {
     required this.onEditTap,
     required this.onMoveTap,
     required this.onDeleteTap,
-  });
+  }); 
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final defaultColor =
-        isDark ? AppColors.textPrimaryDark : AppColors.textTitleLight;
+    final defaultColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textTitleLight;
     final starColor = isDark
         ? AppColors.messageWarningYellowDark
         : AppColors.messageWarningYellowLight;
-    final checkColor =
-        isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
+    final checkColor = isDark
+        ? AppColors.taskCompletedDark
+        : AppColors.taskCompletedLight;
     final editColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final deleteColor =
-        isDark ? AppColors.messageFailedRedDark : AppColors.messageFailedRedLight;
+    final deleteColor = isDark
+        ? AppColors.messageFailedRedDark
+        : AppColors.messageFailedRedLight;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         SelectionAppBarAction(
-          icon: allImportant ? Icons.star_rounded : Icons.star_outline_rounded,
+          icon: allImportant ? AppIcons.StarSlash : AppIcons.Star,
           color: starColor,
           isActive: allImportant,
           onPressed: onToggleImportant,
         ),
         SelectionAppBarAction(
-          icon: allCompleted
-              ? Icons.check_circle_rounded
-              : Icons.check_circle_outline_rounded,
+          icon: allCompleted ? AppIcons.CheckboxSpalsh : AppIcons.checkbox,
           color: checkColor,
           isActive: allCompleted,
           onPressed: onToggleCompleted,
         ),
         SelectionAppBarAction(
-          icon: Icons.copy_rounded,
+          icon: AppIcons.copy,
           color: defaultColor,
           onPressed: onCopyTap,
         ),
         if (selectedCount == 1)
           SelectionAppBarAction(
-            icon: Icons.edit_outlined,
+            icon: AppIcons.EditLine,
             color: editColor,
             onPressed: onEditTap,
           ),
         SelectionAppBarAction(
-          icon: Icons.create_new_folder_outlined,
+          icon: AppIcons.folderMove,
           color: defaultColor,
           onPressed: onMoveTap,
         ),
         SelectionAppBarAction(
-          icon: Icons.delete_outline_rounded,
+          icon: AppIcons.deleteLine,
           color: deleteColor,
           onPressed: onDeleteTap,
         ),

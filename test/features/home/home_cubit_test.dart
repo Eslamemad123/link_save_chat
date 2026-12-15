@@ -65,6 +65,63 @@ class FailingHomeDataSource implements HomeDataSource {
   Future<CategoryModel> addCategory(String name) async => throw error;
 }
 
+const List<ChatModel> _sampleChats = [
+  ChatModel(
+    id: 'chat_1',
+    name: 'Coding Links',
+    description: 'Programming resources',
+    lastMessage: 'Flutter docs',
+    color_backgroung_icon: 0xFF2196F3,
+    nummessage: 2,
+    category: 'tech',
+  ),
+  ChatModel(
+    id: 'chat_2',
+    name: 'Urgent Tasks',
+    description: 'High priority',
+    lastMessage: 'Submit report',
+    color_backgroung_icon: 0xFFFFC107,
+    nummessage: 1,
+    category: 'important',
+  ),
+  ChatModel(
+    id: 'chat_3',
+    name: 'Design Inspiration',
+    description: 'UI references',
+    lastMessage: 'Figma link',
+    color_backgroung_icon: 0xFF9C27B0,
+    nummessage: 0,
+    category: 'design',
+  ),
+  ChatModel(
+    id: 'chat_4',
+    name: 'Articles',
+    description: 'Reading list',
+    lastMessage: 'Medium post',
+    color_backgroung_icon: 0xFF4CAF50,
+    nummessage: 3,
+    category: 'reading',
+  ),
+  ChatModel(
+    id: 'chat_5',
+    name: 'Videos',
+    description: 'Watch later',
+    lastMessage: 'YouTube tutorial',
+    color_backgroung_icon: 0xFFF44336,
+    nummessage: 0,
+    category: 'media',
+  ),
+  ChatModel(
+    id: 'chat_6',
+    name: 'Work Notes',
+    description: 'Office tasks',
+    lastMessage: 'Meeting notes',
+    color_backgroung_icon: 0xFF009688,
+    nummessage: 1,
+    category: 'work',
+  ),
+];
+
 void main() {
   group('HomeCubit Tests', () {
     test('initial state has default values', () {
@@ -87,7 +144,7 @@ void main() {
 
     test('loadChats populates real chats from data source', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(HomeCubit.mockChats)),
+        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
 
@@ -99,7 +156,7 @@ void main() {
 
     test('loadChats preserves existing chats on refresh failure', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(HomeCubit.mockChats)),
+        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
       expect(cubit.state.allChats.length, 6);
@@ -119,7 +176,7 @@ void main() {
 
     test('changeFilter filters chats correctly', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(HomeCubit.mockChats)),
+        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
 
@@ -250,7 +307,7 @@ void main() {
 
     test('searchChats filters by query', () async {
       final cubit = HomeCubit(
-        dataSource: MockHomeDataSource(chats: List.of(HomeCubit.mockChats)),
+        dataSource: MockHomeDataSource(chats: List.of(_sampleChats)),
       );
       await cubit.loadChats();
 

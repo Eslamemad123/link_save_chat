@@ -59,7 +59,6 @@ class _FakeMessagesRepository implements MessagesRepository {
                   updatedAt: m.updatedAt,
                   isImportant: isImportant,
                   isCompleted: m.isCompleted,
-                  completedAt: m.completedAt,
                   sendStatus: m.sendStatus,
                   isUploaded: m.isUploaded,
                 )
@@ -90,7 +89,11 @@ class _FakeMessagesRepository implements MessagesRepository {
   ) async {}
 
   @override
-  Future<void> sendMessage(String chatId, String text) async {}
+  Future<void> sendMessage(
+    String chatId,
+    String text, {
+    bool isImportant = false,
+  }) async {}
 
   @override
   Future<void> toggleCompleted(
@@ -115,7 +118,6 @@ class _FakeMessagesRepository implements MessagesRepository {
                   updatedAt: m.updatedAt,
                   isImportant: m.isImportant,
                   isCompleted: isCompleted,
-                  completedAt: isCompleted ? DateTime(2026, 1, 1, 10, 5) : null,
                   sendStatus: m.sendStatus,
                   isUploaded: m.isUploaded,
                 )

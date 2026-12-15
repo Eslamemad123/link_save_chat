@@ -41,4 +41,14 @@ class AppIcons {
   static const String deleteFill = 'assets/icons/deleteFiled.svg';
   static const String camera = 'assets/icons/camera.svg';
   static const String camera2 = 'assets/icons/camera2.svg';
+  static const String StarSlash = 'assets/icons/star-slash.svg';
+  static const String Star = 'assets/icons/star.svg';
+  static const String folderMove = 'assets/icons/folder-move-message.svg';
+  static const String copy = 'assets/icons/copy.svg';
+  static const String checkbox = 'assets/icons/checkbox-svgrepo-com.svg';
+  static const String checkboxFilled = 'assets/icons/checkbox-filled.svg';
+  static const String CloseLine = 'assets/icons/closeLine.svg';
+  static const String EditLine = 'assets/icons/edit-2.svg';
+  static const String InComplete = 'assets/icons/incomplete-icon.svg';
+  static const String CheckboxSpalsh = 'assets/icons/checkbox-filled-slash.svg';
 }

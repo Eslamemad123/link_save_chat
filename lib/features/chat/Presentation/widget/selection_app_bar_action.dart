@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
 import '../../../../core/utils/colors.dart';
 
 class SelectionAppBarAction extends StatelessWidget {
-  final IconData icon;
+  final String icon;
   final Color color;
   final bool isActive;
   final VoidCallback onPressed;
@@ -27,7 +28,13 @@ class SelectionAppBarAction extends StatelessWidget {
         customBorder: const CircleBorder(),
         child: Padding(
           padding: EdgeInsets.all(7.r),
-          child: Icon(icon, size: 22.r, color: color),
+          child: SvgPicture.asset(
+            icon,
+            width: 20.w,
+            height: 20.h,
+            fit: BoxFit.scaleDown,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          ),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 
 import '../../../../core/utils/colors.dart';
 import 'chat_app_bar_shell.dart';
@@ -34,7 +35,7 @@ class ChatEditingBanner extends StatelessWidget {
             ),
           ),
           SelectionAppBarAction(
-            icon: Icons.close_rounded,
+            icon: AppIcons.CloseLine,
             color: textColor,
             onPressed: onCancel ?? () {},
           ),
