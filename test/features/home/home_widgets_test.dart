@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:link_savw_chat/core/utils/date_formatter.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
+import 'package:link_savw_chat/features/home/Presentation/widget/chat_card_trailing.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_empty.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_icon_avatar.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_list_view.dart';
@@ -164,6 +165,48 @@ void main() {
         expect(find.text('150'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'ChatCardTrailing displays uncompletedCount instead of nummessage',
+      (tester) async {
+        const chat = ChatModel(
+          id: 'c1',
+          name: 'Tasks',
+          description: '',
+          color_backgroung_icon: 0,
+          nummessage: 10,
+          uncompletedCount: 3,
+          category: 'all',
+        );
+
+        await tester.pumpWidget(
+          buildTestableWidget(const ChatCardTrailing(chat: chat)),
+        );
+        await tester.pump();
+
+        expect(find.text('3'), findsOneWidget);
+        expect(find.text('10'), findsNothing);
+      },
+    );
+
+    test('ChatModel parses and serializes uncompletedCount separately from nummessage', () {
+      final parsed = ChatModel.fromJson({
+        'id': 'c1',
+        'name': 'Tasks',
+        'description': '',
+        'color_backgroung_icon': 0,
+        'nummessage': 12,
+        'uncompletedCount': 4,
+        'category': 'all',
+      });
+
+      expect(parsed.nummessage, 12);
+      expect(parsed.uncompletedCount, 4);
+
+      final firestoreMap = parsed.toFirestoreJson();
+      expect(firestoreMap['nummessage'], 12);
+      expect(firestoreMap['uncompletedCount'], 4);
+    });
 
     testWidgets('ChatIconAvatar generates initials when image is null', (
       tester,

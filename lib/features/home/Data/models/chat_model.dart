@@ -8,6 +8,7 @@ class ChatModel {
   final String? image;
   final int color_backgroung_icon;
   final int nummessage;
+  final int uncompletedCount;
   final DateTime? date;
   final String? time;
   final String category;
@@ -28,6 +29,7 @@ class ChatModel {
     this.image,
     required this.color_backgroung_icon,
     required this.nummessage,
+    this.uncompletedCount = 0,
     this.date,
     this.time,
     required this.category,
@@ -60,6 +62,7 @@ class ChatModel {
 
     int parseInt(dynamic value, [int fallback = 0]) {
       if (value is int) return value;
+      if (value is num) return value.toInt();
       if (value is String) return int.tryParse(value) ?? fallback;
       return fallback;
     }
@@ -78,6 +81,7 @@ class ChatModel {
     final chatName = json['name'] as String? ?? json['title'] as String? ?? '';
     final isPinned = parseBool(json['boolIsPin'] ?? json['isPinned'], false);
     final numMsg = parseInt(json['nummessage'] ?? json['uncompletedCount']);
+    final uncompleted = parseInt(json['uncompletedCount'] ?? json['nummessage']);
     final createdDate = parseDate(
       json['datecreateChat'] ?? json['createdAt'] ?? json['updatedAt'],
     );
@@ -91,6 +95,7 @@ class ChatModel {
       image: rawImage,
       color_backgroung_icon: parseInt(json['color_backgroung_icon']),
       nummessage: numMsg,
+      uncompletedCount: uncompleted,
       date: parseDate(json['date']),
       time: json['time'] as String?,
       category: json['category'] as String? ?? 'all',
@@ -119,6 +124,7 @@ class ChatModel {
 
     int parseInt(dynamic value, [int fallback = 0]) {
       if (value is int) return value;
+      if (value is num) return value.toInt();
       if (value is String) return int.tryParse(value) ?? fallback;
       return fallback;
     }
@@ -137,6 +143,7 @@ class ChatModel {
         map['lastMessage']?.toString() ?? map['description']?.toString() ?? '';
     final isPinned = parseBool(map['boolIsPin'] ?? map['isPinned'], false);
     final numMsg = parseInt(map['nummessage'] ?? map['uncompletedCount']);
+    final uncompleted = parseInt(map['uncompletedCount'] ?? map['nummessage']);
 
     final createdDate = parseMillis(map['createdAt']) ??
         parseMillis(map['datecreateChat']) ??
@@ -150,6 +157,7 @@ class ChatModel {
       image: rawImage,
       color_backgroung_icon: parseInt(map['color_backgroung_icon']),
       nummessage: numMsg,
+      uncompletedCount: uncompleted,
       date: parseMillis(map['date']),
       time: map['time']?.toString(),
       category: map['category']?.toString() ?? 'all',
@@ -176,7 +184,7 @@ class ChatModel {
       'image_or_icon': image,
       'color_backgroung_icon': color_backgroung_icon,
       'nummessage': nummessage,
-      'uncompletedCount': nummessage,
+      'uncompletedCount': uncompletedCount,
       'date': date?.millisecondsSinceEpoch,
       'time': time,
       'category': category,
@@ -204,7 +212,7 @@ class ChatModel {
       'iconUrl': image,
       'color_backgroung_icon': color_backgroung_icon,
       'nummessage': nummessage,
-      'uncompletedCount': nummessage,
+      'uncompletedCount': uncompletedCount,
       'date': date != null ? Timestamp.fromDate(date!) : null,
       'time': time,
       'category': category,
@@ -237,7 +245,7 @@ class ChatModel {
       'iconUrl': isOnlineUrl ? image : null,
       'color_backgroung_icon': color_backgroung_icon,
       'nummessage': nummessage,
-      'uncompletedCount': nummessage,
+      'uncompletedCount': uncompletedCount,
       'date': date != null ? Timestamp.fromDate(date!) : null,
       'time': time,
       'category': category,
@@ -266,6 +274,7 @@ class ChatModel {
     String? image,
     int? color_backgroung_icon,
     int? nummessage,
+    int? uncompletedCount,
     DateTime? date,
     String? time,
     String? category,
@@ -289,6 +298,7 @@ class ChatModel {
       color_backgroung_icon:
           color_backgroung_icon ?? this.color_backgroung_icon,
       nummessage: nummessage ?? this.nummessage,
+      uncompletedCount: uncompletedCount ?? this.uncompletedCount,
       date: date ?? this.date,
       time: time ?? this.time,
       category: category ?? this.category,
@@ -317,6 +327,7 @@ class ChatModel {
           image == other.image &&
           color_backgroung_icon == other.color_backgroung_icon &&
           nummessage == other.nummessage &&
+          uncompletedCount == other.uncompletedCount &&
           date == other.date &&
           time == other.time &&
           category == other.category &&
@@ -338,6 +349,7 @@ class ChatModel {
         image,
         color_backgroung_icon,
         nummessage,
+        uncompletedCount,
         date,
         time,
         category,

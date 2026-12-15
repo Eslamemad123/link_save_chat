@@ -23,10 +23,10 @@ class ChatCardTrailing extends StatelessWidget {
           children: [
             if (chat.boolIsPin) ...[
               const ChatPinIcon(),
-              if (chat.nummessage > 0) SizedBox(width: 6.w),
+              if (chat.uncompletedCount > 0) SizedBox(width: 6.w),
             ],
-            if (chat.nummessage > 0)
-              ChatUnreadBadge(count: chat.nummessage)
+            if (chat.uncompletedCount > 0)
+              ChatUnreadBadge(count: chat.uncompletedCount)
             else if (!chat.boolIsPin)
               SizedBox(height: 22.h),
           ],

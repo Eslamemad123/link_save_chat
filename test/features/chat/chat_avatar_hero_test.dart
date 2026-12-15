@@ -19,6 +19,10 @@ void main() {
   testWidgets('Hero animates chat avatar from ChatCardItem to ChatAppBar', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(375, 812),

@@ -58,7 +58,11 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future<void> clearChatMessages() async {
-    final updated = state.chat.copyWith(nummessage: 0, lastMessage: '');
+    final updated = state.chat.copyWith(
+      nummessage: 0,
+      uncompletedCount: 0,
+      lastMessage: '',
+    );
     emit(state.copyWith(chat: updated));
     try {
       await repository.clearChatMessages(state.chat.id);
