@@ -6,7 +6,14 @@ import 'package:link_savw_chat/core/constatnts/icons.dart';
 import '../../../../core/utils/colors.dart';
 
 class ChatPinIcon extends StatelessWidget {
-  const ChatPinIcon({super.key});
+  final String icon;
+  final double? size;
+
+  const ChatPinIcon({
+    super.key,
+    this.icon = AppIcons.pin,
+    this.size,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +23,9 @@ class ChatPinIcon extends StatelessWidget {
       height: 22.h,
       child: Center(
         child: SvgPicture.asset(
-          AppIcons.pin,
+          icon,
+          width: size,
+          height: size,
           colorFilter: ColorFilter.mode(
             isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight,
             BlendMode.srcIn,

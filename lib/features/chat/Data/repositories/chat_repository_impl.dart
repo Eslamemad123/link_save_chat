@@ -27,7 +27,7 @@ class ChatRepositoryImpl implements ChatRepository {
     final updatedChat = chat.copyWith(updatedAt: DateTime.now());
     chatRemoteDataSource.updateChatFields(
       chat.id,
-      updatedChat.toFirestoreJson(isCreate: false),
+      updatedChat.toJson(isCreate: false),
     );
     if (newImageFile != null) _uploadAndSyncChatImage(chat.id, newImageFile);
   }
@@ -56,6 +56,13 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<void> toggleMute(String chatId, bool isMuted) async {
     chatRemoteDataSource.updateChatFields(chatId, {
       'boolNotification': !isMuted,
+    });
+  }
+
+  @override
+  Future<void> toggleLock(String chatId, bool isLocked) async {
+    chatRemoteDataSource.updateChatFields(chatId, {
+      'isLocked': isLocked,
     });
   }
 

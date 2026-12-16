@@ -27,49 +27,42 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  Future<void> togglePin(bool isPinned) async {
-    final updated = state.chat.copyWith(boolIsPin: isPinned);
+  Future<void> _applyUpdate(
+    ChatModel updated,
+    Future<void> Function() action,
+  ) async {
     emit(state.copyWith(chat: updated));
     try {
-      await repository.togglePin(state.chat.id, isPinned);
+      await action();
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
   }
 
-  Future<void> toggleMute(bool isMuted) async {
-    final updated = state.chat.copyWith(boolNotification: !isMuted);
-    emit(state.copyWith(chat: updated));
-    try {
-      await repository.toggleMute(state.chat.id, isMuted);
-    } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
-    }
-  }
+  Future<void> togglePin(bool isPinned) => _applyUpdate(
+    state.chat.copyWith(boolIsPin: isPinned),
+    () => repository.togglePin(state.chat.id, isPinned),
+  );
 
-  Future<void> updateWallpaper(String? wallpaper) async {
-    final updated = state.chat.copyWith(wallpaper: wallpaper);
-    emit(state.copyWith(chat: updated));
-    try {
-      await repository.updateWallpaper(state.chat.id, wallpaper);
-    } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
-    }
-  }
+  Future<void> toggleMute(bool isMuted) => _applyUpdate(
+    state.chat.copyWith(boolNotification: !isMuted),
+    () => repository.toggleMute(state.chat.id, isMuted),
+  );
 
-  Future<void> clearChatMessages() async {
-    final updated = state.chat.copyWith(
-      nummessage: 0,
-      uncompletedCount: 0,
-      lastMessage: '',
-    );
-    emit(state.copyWith(chat: updated));
-    try {
-      await repository.clearChatMessages(state.chat.id);
-    } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
-    }
-  }
+  Future<void> toggleLock(bool isLocked) => _applyUpdate(
+    state.chat.copyWith(isLocked: isLocked),
+    () => repository.toggleLock(state.chat.id, isLocked),
+  );
+
+  Future<void> updateWallpaper(String? wallpaper) => _applyUpdate(
+    state.chat.copyWith(wallpaper: wallpaper),
+    () => repository.updateWallpaper(state.chat.id, wallpaper),
+  );
+
+  Future<void> clearChatMessages() => _applyUpdate(
+    state.chat.copyWith(nummessage: 0, uncompletedCount: 0, lastMessage: ''),
+    () => repository.clearChatMessages(state.chat.id),
+  );
 
   Future<void> deleteChat() async {
     emit(state.copyWith(isDeleted: true));
@@ -97,4 +90,3 @@ class ChatCubit extends Cubit<ChatState> {
     return super.close();
   }
 }
-

@@ -13,8 +13,9 @@ class ChatInfoActionsContainer extends StatelessWidget {
   final ValueChanged<bool> onPinChanged;
   final bool isMuted;
   final ValueChanged<bool> onMuteChanged;
+  final bool isLocked;
+  final ValueChanged<bool> onLockChanged;
   final VoidCallback? onWallpaperTap;
-  final VoidCallback? onLockChatTap;
   final VoidCallback? onSearchTap;
   final VoidCallback? onExportTap;
   final VoidCallback? onClearMessagesTap;
@@ -26,8 +27,9 @@ class ChatInfoActionsContainer extends StatelessWidget {
     required this.onPinChanged,
     required this.isMuted,
     required this.onMuteChanged,
+    required this.isLocked,
+    required this.onLockChanged,
     this.onWallpaperTap,
-    this.onLockChatTap,
     this.onSearchTap,
     this.onExportTap,
     this.onClearMessagesTap,
@@ -60,10 +62,11 @@ class ChatInfoActionsContainer extends StatelessWidget {
             onChanged: onMuteChanged,
           ),
           const ChatInfoDivider(),
-          ChatInfoActionTile(
+          ChatInfoSwitchTile(
             icon: AppIcons.lock2,
             title: 'Lock Chat',
-            onTap: onLockChatTap,
+            value: isLocked,
+            onChanged: onLockChanged,
           ),
           const ChatInfoDivider(),
           ChatInfoActionTile(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/utils/colors.dart';
 import '../../Data/models/chat_model.dart';
 import 'chat_card_info.dart';
@@ -28,9 +29,10 @@ class ChatCardItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveSelected = isSelected && !isDisabled;
-    final messagePreview = chat.lastMessage.isNotEmpty
+    final rawPreview = chat.lastMessage.isNotEmpty
         ? chat.lastMessage
         : chat.description;
+    final messagePreview = chat.isLocked ? 'Locked chat' : rawPreview;
     final cardColor = effectiveSelected
         ? (isDark ? AppColors.iconContainerDark : AppColors.iconContainerLight)
         : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);

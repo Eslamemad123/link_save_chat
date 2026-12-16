@@ -47,7 +47,7 @@ class ChatsRepositoryImpl implements ChatsRepository {
       deleted: false,
     );
 
-    chatsRemoteDataSource.pushChat(createdChat.toFirestoreJson(isCreate: true));
+    chatsRemoteDataSource.pushChat(createdChat.toJson(isCreate: true));
 
     if (imageFile != null) {
       _uploadAndSyncChatImage(chatId, imageFile);

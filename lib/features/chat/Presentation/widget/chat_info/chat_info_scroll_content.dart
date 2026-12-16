@@ -23,8 +23,6 @@ class ChatInfoScrollContent extends StatelessWidget {
     required this.onEditTap,
   });
 
-  void _onLockChatTap() {}
-
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -50,6 +48,9 @@ class ChatInfoScrollContent extends StatelessWidget {
             onPinChanged: (val) => context.read<ChatCubit>().togglePin(val),
             isMuted: state.isMuted,
             onMuteChanged: (val) => context.read<ChatCubit>().toggleMute(val),
+            isLocked: state.isLocked,
+            onLockChanged: (val) =>
+                ChatInfoDialogs.handleLockToggle(context, val),
             onWallpaperTap: () {
               context.read<ChatCubit>().updateWallpaper('default');
               showMyDialog(
@@ -58,13 +59,8 @@ class ChatInfoScrollContent extends StatelessWidget {
                 type: DialogType.warning,
               );
             },
-            onLockChatTap: _onLockChatTap,
             onSearchTap: () {
-              showMyDialog(
-                context,
-                'Search in chat',
-                type: DialogType.warning,
-              );
+              showMyDialog(context, 'Search in chat', type: DialogType.warning);
             },
             onExportTap: () {
               showMyDialog(
