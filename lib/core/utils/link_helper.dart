@@ -85,4 +85,10 @@ class LinkHelper {
       return false;
     }
   }
+
+  static String combineWithNote(String linkText, String note) {
+    final trimmedNote = note.trim();
+    if (trimmedNote.isEmpty) return linkText;
+    return '${linkText.trim()}\n\n$trimmedNote';
+  }
 }

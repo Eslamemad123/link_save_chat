@@ -7,6 +7,7 @@ import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'package:link_savw_chat/features/chat/Presentation/cubit/messages_cubit.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
 import '../models/chat_sheet_mode.dart';
+import '../utils/link_preview_fetcher.dart';
 import 'share_intent_bottom_sheet_body.dart';
 
 class ShareIntentBottomSheet extends StatelessWidget {
@@ -30,6 +31,7 @@ class ShareIntentBottomSheet extends StatelessWidget {
     List<MessageModel> messagesToMove = const [],
     String? initialLink,
   }) {
+    LinkPreviewFetcher.prefetch(initialLink, context);
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,

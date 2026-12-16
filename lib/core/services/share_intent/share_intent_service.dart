@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/features/shareIntent/Presentation/models/chat_sheet_mode.dart';
+import 'package:link_savw_chat/features/shareIntent/Presentation/utils/link_preview_fetcher.dart';
 import 'package:link_savw_chat/features/shareIntent/Presentation/widget/share_intent_bottom_sheet.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
@@ -51,6 +52,7 @@ class ShareIntentService {
   void _onMediaReceived(List<SharedMediaFile> files) {
     final text = _extractSharedText(files);
     if (text == null) return;
+    LinkPreviewFetcher.warmUp(text);
     _pendingText = text;
     tryPresentPendingShareSheet();
   }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
-import 'package:link_savw_chat/core/utils/textStyles.dart';
+import '../models/link_preview_data.dart';
+import '../utils/link_preview_fetcher.dart';
+import '../utils/youtube_link_parser.dart';
+import 'share_link_preview_card_content.dart';
 
-class ShareLinkPreviewCard extends StatelessWidget {
+class ShareLinkPreviewCard extends StatefulWidget {
   final String url;
   final bool isImportant;
   final VoidCallback onToggleImportant;
@@ -16,68 +17,67 @@ class ShareLinkPreviewCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final starColor = isImportant
-        ? (isDark ? AppColors.taskImportantDark : AppColors.taskImportantLight)
-        : (isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight);
-    final starBgColor = isImportant
-        ? (isDark ? AppColors.amberContainerDark : AppColors.amberContainerLight)
-        : (isDark
-            ? AppColors.closeButtonBackgroundDark
-            : AppColors.closeButtonBackgroundLight);
+  State<ShareLinkPreviewCard> createState() => _ShareLinkPreviewCardState();
+}
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.descriptionFillDark
-            : AppColors.descriptionFillLight,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight,
-          width: 1.w,
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              url,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFontStyles.font14RegularInput(context),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          InkWell(
-            onTap: onToggleImportant,
-            borderRadius: BorderRadius.circular(12.r),
-            child: Container(
-              width: 38.r,
-              height: 38.r,
-              decoration: BoxDecoration(
-                color: starBgColor,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: isImportant
-                      ? starColor
-                      : (isDark
-                          ? AppColors.cardBorderDark
-                          : AppColors.cardBorderLight),
-                  width: 1.w,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                isImportant ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: starColor,
-                size: 22.r,
-              ),
-            ),
-          ),
-        ],
-      ),
+class _ShareLinkPreviewCardState extends State<ShareLinkPreviewCard> {
+  String? _extractedUrl;
+  LinkPreviewData? _previewData;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreview();
+  }
+
+  @override
+  void didUpdateWidget(covariant ShareLinkPreviewCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _loadPreview();
+    }
+  }
+
+  void _loadPreview() {
+    final targetUrl = LinkPreviewFetcher.extractFirstUrl(widget.url);
+    _extractedUrl = targetUrl;
+    if (targetUrl == null) {
+      _previewData = null;
+      _isLoading = false;
+      return;
+    }
+
+    final cached = LinkPreviewFetcher.getCached(targetUrl);
+    if (cached != null) {
+      _previewData = cached;
+      _isLoading = false;
+      return;
+    }
+
+    _previewData = LinkPreviewData(
+      imageUrl: YouTubeLinkParser.instantThumbnailForUrl(targetUrl),
+      link: targetUrl,
+    );
+    _isLoading = true;
+    LinkPreviewFetcher.fetch(targetUrl).then((data) {
+      if (!mounted || _extractedUrl != targetUrl) return;
+      setState(() {
+        _previewData = data;
+        _isLoading = false;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ShareLinkPreviewCardContent(
+      rawText: widget.url,
+      extractedUrl: _extractedUrl,
+      previewData: _previewData,
+      isLoading: _isLoading,
+      isImportant: widget.isImportant,
+      onToggleImportant: widget.onToggleImportant,
     );
   }
 }

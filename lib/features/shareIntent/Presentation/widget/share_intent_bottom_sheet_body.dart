@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/components/buttons/main_button.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/core/utils/link_helper.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import '../models/chat_sheet_mode.dart';
 import '../utils/chat_sheet_submit_handler.dart';
 import 'share_link_chat_section.dart';
 import 'share_link_sheet_header_section.dart';
+import 'share_link_submit_button.dart';
 
 class ShareIntentBottomSheetBody extends StatefulWidget {
   final ChatSheetMode mode;
@@ -27,12 +27,12 @@ class ShareIntentBottomSheetBody extends StatefulWidget {
 }
 
 class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody> {
-  static const String _sampleLink =
-      'https://www.youtube.com/watch?v=flutter_course_1';
+  static const String _sampleLink = 'https://www.youtube.com/watch?v=flutter_course_1';
   late bool _isImportant;
   bool _hasToggledImportant = false;
   bool _isSending = false;
   String? _selectedChatId;
+  String _note = '';
 
   bool get _isMoveMode => widget.mode == ChatSheetMode.move;
   String get _previewText => !_isMoveMode
@@ -44,20 +44,19 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
   @override
   void initState() {
     super.initState();
-    _isImportant = _isMoveMode &&
-        widget.messagesToMove.isNotEmpty &&
-        widget.messagesToMove.every((m) => m.isImportant);
+    _isImportant = _isMoveMode && widget.messagesToMove.isNotEmpty && widget.messagesToMove.every((m) => m.isImportant);
   }
 
   Future<void> _onSubmitPressed() async {
     if (_isSending) return;
     setState(() => _isSending = true);
+    final linkText = _isMoveMode ? _previewText : LinkHelper.combineWithNote(_previewText, _note);
     final succeeded = await ChatSheetSubmitHandler.submit(
       context: context,
       mode: widget.mode,
       targetChatId: _selectedChatId,
       sourceChatId: widget.sourceChatId,
-      linkText: _previewText,
+      linkText: linkText,
       messagesToMove: widget.messagesToMove,
       isImportant: _isImportant,
       hasToggledImportant: _hasToggledImportant,
@@ -77,6 +76,7 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
             _isImportant = !_isImportant;
             _hasToggledImportant = true;
           }),
+          onNoteChanged: _isMoveMode ? null : (value) => _note = value,
         ),
         SizedBox(height: 14.h),
         Expanded(
@@ -87,11 +87,10 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
           ),
         ),
         SizedBox(height: 14.h),
-        MainButton(
-          buttonText: _isMoveMode ? 'Move to Chat' : 'Send to Chat',
+        ShareLinkSubmitButton(
+          isMoveMode: _isMoveMode,
           isLoading: _isSending,
           onPressed: _onSubmitPressed,
-          icon: Icon(Icons.arrow_forward_rounded, color: AppColors.white, size: 20.r),
         ),
       ],
     );
