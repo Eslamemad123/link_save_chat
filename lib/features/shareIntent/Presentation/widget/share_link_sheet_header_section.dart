@@ -13,6 +13,7 @@ class ShareLinkSheetHeaderSection extends StatelessWidget {
   final String previewText;
   final bool isImportant;
   final VoidCallback onToggleImportant;
+  final ValueChanged<String>? onNoteChanged;
 
   const ShareLinkSheetHeaderSection({
     super.key,
@@ -20,12 +21,13 @@ class ShareLinkSheetHeaderSection extends StatelessWidget {
     required this.previewText,
     required this.isImportant,
     required this.onToggleImportant,
+    this.onNoteChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final searchColor =
+    final iconColor =
         isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight;
 
     return Column(
@@ -39,11 +41,21 @@ class ShareLinkSheetHeaderSection extends StatelessWidget {
           isImportant: isImportant,
           onToggleImportant: onToggleImportant,
         ),
-        SizedBox(height: 14.h),
+        if (onNoteChanged != null) ...[
+          SizedBox(height: 12.h),
+          MainTextFormField(
+            hint: 'Add a note (optional)...',
+            maxTextLines: 2,
+            textInputNext: TextInputAction.done,
+            onChanged: onNoteChanged,
+            prefixWidget: Icon(Icons.edit_note_rounded, size: 20.r, color: iconColor),
+          ),
+        ],
+        SizedBox(height: 12.h),
         MainTextFormField(
           hint: 'Search chats...',
           onChanged: (value) => context.read<HomeCubit>().searchChats(value),
-          prefixWidget: Icon(Icons.search_rounded, size: 20.r, color: searchColor),
+          prefixWidget: Icon(Icons.search_rounded, size: 20.r, color: iconColor),
         ),
       ],
     );

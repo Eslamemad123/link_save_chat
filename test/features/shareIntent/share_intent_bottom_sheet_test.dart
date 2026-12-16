@@ -176,6 +176,42 @@ void main() {
     expect(repo.deletedCalls, isEmpty);
   });
 
+  testWidgets('send mode appends note after an empty line when provided', (
+    tester,
+  ) async {
+    final repo = _SpyMessagesRepository();
+    final homeCubit = HomeCubit(repository: _FakeChatsRepository(_sampleChats()))
+      ..loadChats();
+    final messagesCubit = MessagesCubit(repository: repo);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        homeCubit: homeCubit,
+        messagesCubit: messagesCubit,
+        child: const ShareIntentBottomSheetBody(
+          mode: ChatSheetMode.send,
+          initialLink: 'https://example.com',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Add a note (optional)...'),
+      'Watch this later',
+    );
+    await tester.tap(find.text('Source Chat'));
+    await tester.pump();
+    await tester.tap(find.text('Send to Chat'));
+    await tester.pumpAndSettle();
+
+    expect(repo.sentMessages.length, 1);
+    expect(
+      repo.sentMessages.first.text,
+      'https://example.com\n\nWatch this later',
+    );
+  });
+
   testWidgets(
     'move mode disables source chat, sends to target chat, and deletes from old chat',
     (tester) async {
