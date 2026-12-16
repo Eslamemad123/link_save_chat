@@ -23,6 +23,8 @@ class ChatInfoScrollContent extends StatelessWidget {
     required this.onEditTap,
   });
 
+  void _onLockChatTap() {}
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -56,6 +58,7 @@ class ChatInfoScrollContent extends StatelessWidget {
                 type: DialogType.warning,
               );
             },
+            onLockChatTap: _onLockChatTap,
             onSearchTap: () {
               showMyDialog(
                 context,
