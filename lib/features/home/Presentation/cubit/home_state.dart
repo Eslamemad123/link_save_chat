@@ -25,15 +25,17 @@ class HomeState {
   });
 
   int get totalUnreadChatCount =>
-      allChats.where((c) => c.nummessage > 0).length;
+      allChats.where((c) => c.uncompletedCount > 0).length;
 
   int categoryUnreadChatCount(String categoryId, String categoryName) {
-    final lowerId = categoryId.toLowerCase();
-    final lowerName = categoryName.toLowerCase();
+    final lowerId = categoryId.trim().toLowerCase();
+    final lowerName = categoryName.trim().toLowerCase();
     return allChats.where((c) {
-      final chatCat = c.category.toLowerCase();
-      final matchesCategory = chatCat == lowerId || chatCat == lowerName;
-      return matchesCategory && c.nummessage > 0;
+      if (c.uncompletedCount <= 0) return false;
+      final chatCat = c.category.trim().toLowerCase();
+      if (chatCat.isEmpty) return false;
+      return (lowerId.isNotEmpty && chatCat == lowerId) ||
+          (lowerName.isNotEmpty && chatCat == lowerName);
     }).length;
   }
 

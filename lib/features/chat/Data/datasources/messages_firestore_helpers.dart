@@ -40,14 +40,17 @@ class MessagesFirestoreHelpers {
     }
   }
 
+  static Future<List<DocumentSnapshot<Map<String, dynamic>>>> fetchDocs(
+    CollectionReference<Map<String, dynamic>> collection,
+    List<String> uniqueIds,
+  ) => Future.wait(uniqueIds.map((id) => getDocWithCacheFallback(collection.doc(id))));
+
   static Future<void> copyDocsToClipboard(
     CollectionReference<Map<String, dynamic>> collection,
     String chatId,
     List<String> uniqueIds,
   ) async {
-    final docs = await Future.wait(
-      uniqueIds.map((id) => getDocWithCacheFallback(collection.doc(id))),
-    );
+    final docs = await fetchDocs(collection, uniqueIds);
     final messages = docs
         .where((doc) => doc.exists)
         .map((doc) => MessageModel.fromFirestore(doc, chatId))

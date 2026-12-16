@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/message_model.dart';
+import 'messages_count_sync_helper.dart';
 import 'messages_firestore_data_source.dart';
 import 'messages_firestore_helpers.dart';
 
@@ -22,21 +23,6 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   CollectionReference<Map<String, dynamic>> _messagesCollection(String chatId) =>
       _chatDoc(chatId).collection('messages');
 
-  int _nextCount(Map<String, dynamic>? data, String key, int delta) {
-    final current = (data?[key] as num?)?.toInt() ?? 0;
-    return (current + delta) < 0 ? 0 : current + delta;
-  }
-
-  Future<void> _updateChatCounts(String chatId, {int totalDelta = 0, int uncompletedDelta = 0}) async {
-    if (chatId.isEmpty || (totalDelta == 0 && uncompletedDelta == 0)) return;
-    final chatRef = _chatDoc(chatId);
-    final data = (await MessagesFirestoreHelpers.getDocWithCacheFallback(chatRef)).data();
-    await chatRef.update({
-      if (totalDelta != 0) 'nummessage': _nextCount(data, 'nummessage', totalDelta),
-      if (uncompletedDelta != 0) 'uncompletedCount': _nextCount(data, 'uncompletedCount', uncompletedDelta),
-    });
-  }
-
   @override
   Stream<List<MessageModel>> watchMessages(String chatId) {
     final uid = auth.currentUser?.uid;
@@ -53,7 +39,7 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   Future<void> sendMessage(String chatId, String text, {bool isImportant = false}) async {
     final doc = _messagesCollection(chatId).doc();
     await doc.set(MessagesFirestoreHelpers.buildMessagePayload(doc.id, text, isImportant: isImportant));
-    await _updateChatCounts(chatId, totalDelta: 1, uncompletedDelta: 1);
+    await MessagesCountSyncHelper.updateChatCounts(_chatDoc(chatId), totalDelta: 1, uncompletedDelta: 1);
   }
 
   @override
@@ -62,9 +48,13 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
 
   @override
   Future<void> toggleCompleted(String chatId, List<String> messageIds, bool isCompleted) async {
-    await _runBatch(chatId, messageIds, (b, doc) => b.update(doc, {'isCompleted': isCompleted}));
-    final count = MessagesFirestoreHelpers.cleanMessageIds(messageIds).length;
-    await _updateChatCounts(chatId, uncompletedDelta: isCompleted ? -count : count);
+    final uniqueIds = MessagesFirestoreHelpers.cleanMessageIds(messageIds);
+    if (chatId.isEmpty || uniqueIds.isEmpty) return;
+    final changed = await MessagesCountSyncHelper.countChangedCompletion(_messagesCollection(chatId), uniqueIds, isCompleted);
+    await _runBatch(chatId, uniqueIds, (b, doc) => b.update(doc, {'isCompleted': isCompleted}));
+    if (changed > 0) {
+      await MessagesCountSyncHelper.updateChatCounts(_chatDoc(chatId), uncompletedDelta: isCompleted ? -changed : changed);
+    }
   }
 
   @override
@@ -83,8 +73,13 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   }
 
   @override
-  Future<void> deleteMessages(String chatId, List<String> messageIds) =>
-      _runBatch(chatId, messageIds, (b, doc) => b.delete(doc));
+  Future<void> deleteMessages(String chatId, List<String> messageIds) async {
+    final uniqueIds = MessagesFirestoreHelpers.cleanMessageIds(messageIds);
+    if (chatId.isEmpty || uniqueIds.isEmpty) return;
+    final deltas = await MessagesCountSyncHelper.countDeletionDeltas(_messagesCollection(chatId), uniqueIds);
+    await _runBatch(chatId, uniqueIds, (b, doc) => b.delete(doc));
+    await MessagesCountSyncHelper.updateChatCounts(_chatDoc(chatId), totalDelta: -deltas.total, uncompletedDelta: -deltas.uncompleted);
+  }
 
   Future<void> _runBatch(
     String chatId,

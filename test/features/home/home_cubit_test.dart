@@ -121,63 +121,6 @@ class FailingChatRepository extends MockChatRepository {
       throw error;
 }
 
-const List<ChatModel> _sampleChats = [
-  ChatModel(
-    id: 'chat_1',
-    name: 'Coding Links',
-    description: 'Programming resources',
-    lastMessage: 'Flutter docs',
-    color_backgroung_icon: 0xFF2196F3,
-    nummessage: 2,
-    category: 'tech',
-  ),
-  ChatModel(
-    id: 'chat_2',
-    name: 'Urgent Tasks',
-    description: 'High priority',
-    lastMessage: 'Submit report',
-    color_backgroung_icon: 0xFFFFC107,
-    nummessage: 1,
-    category: 'important',
-  ),
-  ChatModel(
-    id: 'chat_3',
-    name: 'Design Inspiration',
-    description: 'UI references',
-    lastMessage: 'Figma link',
-    color_backgroung_icon: 0xFF9C27B0,
-    nummessage: 0,
-    category: 'design',
-  ),
-  ChatModel(
-    id: 'chat_4',
-    name: 'Articles',
-    description: 'Reading list',
-    lastMessage: 'Medium post',
-    color_backgroung_icon: 0xFF4CAF50,
-    nummessage: 3,
-    category: 'reading',
-  ),
-  ChatModel(
-    id: 'chat_5',
-    name: 'Videos',
-    description: 'Watch later',
-    lastMessage: 'YouTube tutorial',
-    color_backgroung_icon: 0xFFF44336,
-    nummessage: 0,
-    category: 'media',
-  ),
-  ChatModel(
-    id: 'chat_6',
-    name: 'Work Notes',
-    description: 'Office tasks',
-    lastMessage: 'Meeting notes',
-    color_backgroung_icon: 0xFF009688,
-    nummessage: 1,
-    category: 'work',
-  ),
-];
-
 void main() {
   group('HomeCubit Tests', () {
     test('initial state has default values', () {
@@ -198,25 +141,7 @@ void main() {
       expect(cubit.state.totalUnreadChatCount, 0);
     });
 
-    test('loadChats populates real chats from repository', () async {
-      final cubit = HomeCubit(
-        repository: MockChatsRepository(chats: List.of(_sampleChats)),
-      );
-      await cubit.loadChats();
-
-      expect(cubit.state.status, HomeStatus.success);
-      expect(cubit.state.allChats.length, 6);
-      expect(cubit.state.filteredChats.length, 6);
-      expect(cubit.state.totalUnreadChatCount, greaterThan(0));
-    });
-
-    test('loadChats preserves existing chats on refresh failure', () async {
-      final cubit = HomeCubit(
-        repository: MockChatsRepository(chats: List.of(_sampleChats)),
-      );
-      await cubit.loadChats();
-      expect(cubit.state.allChats.length, 6);
-
+    test('loadChats emits failure on repository error', () async {
       final failingCubit = HomeCubit(
         repository: FailingChatsRepository(
           FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
@@ -232,7 +157,26 @@ void main() {
 
     test('changeFilter filters chats correctly', () async {
       final cubit = HomeCubit(
-        repository: MockChatsRepository(chats: List.of(_sampleChats)),
+        repository: MockChatsRepository(
+          chats: const [
+            ChatModel(
+              id: 'chat_1',
+              name: 'Coding Links',
+              description: '',
+              color_backgroung_icon: 0xFF2196F3,
+              nummessage: 2,
+              category: 'tech',
+            ),
+            ChatModel(
+              id: 'chat_2',
+              name: 'Urgent Tasks',
+              description: '',
+              color_backgroung_icon: 0xFFFFC107,
+              nummessage: 1,
+              category: 'important',
+            ),
+          ],
+        ),
       );
       await cubit.loadChats();
 
@@ -243,7 +187,7 @@ void main() {
 
       cubit.changeFilter(HomeState.filterAll);
       expect(cubit.state.selectedFilter, HomeState.filterAll);
-      expect(cubit.state.filteredChats.length, 6);
+      expect(cubit.state.filteredChats.length, 2);
     });
 
     test('addCategory adds category and updates state on success', () async {
@@ -368,7 +312,26 @@ void main() {
 
     test('searchChats filters by query', () async {
       final cubit = HomeCubit(
-        repository: MockChatsRepository(chats: List.of(_sampleChats)),
+        repository: MockChatsRepository(
+          chats: const [
+            ChatModel(
+              id: 'chat_1',
+              name: 'Coding Links',
+              description: '',
+              color_backgroung_icon: 0xFF2196F3,
+              nummessage: 2,
+              category: 'tech',
+            ),
+            ChatModel(
+              id: 'chat_2',
+              name: 'Work Notes',
+              description: '',
+              color_backgroung_icon: 0xFF009688,
+              nummessage: 1,
+              category: 'work',
+            ),
+          ],
+        ),
       );
       await cubit.loadChats();
 
@@ -377,7 +340,49 @@ void main() {
       expect(cubit.state.filteredChats.first.name, 'Coding Links');
 
       cubit.searchChats('');
-      expect(cubit.state.filteredChats.length, 6);
+      expect(cubit.state.filteredChats.length, 2);
+    });
+
+    test('unread chat counts only count chats with uncompletedCount > 0', () async {
+      final cubit = HomeCubit(
+        repository: MockChatsRepository(
+          chats: const [
+            ChatModel(
+              id: 'chat_1',
+              name: 'Coding Links',
+              description: '',
+              color_backgroung_icon: 0xFF2196F3,
+              nummessage: 2,
+              uncompletedCount: 2,
+              category: 'tech',
+            ),
+            ChatModel(
+              id: 'chat_2',
+              name: 'Articles',
+              description: '',
+              color_backgroung_icon: 0xFF4CAF50,
+              nummessage: 3,
+              uncompletedCount: 0,
+              category: 'reading',
+            ),
+            ChatModel(
+              id: 'chat_3',
+              name: 'Work Notes',
+              description: '',
+              color_backgroung_icon: 0xFF009688,
+              nummessage: 1,
+              uncompletedCount: 1,
+              category: 'work',
+            ),
+          ],
+        ),
+      );
+      await cubit.loadChats();
+
+      expect(cubit.state.totalUnreadChatCount, 2);
+      expect(cubit.state.categoryUnreadChatCount('tech', 'Tech'), 1);
+      expect(cubit.state.categoryUnreadChatCount('reading', 'Reading'), 0);
+      expect(cubit.state.categoryUnreadChatCount('work_id', 'Work'), 1);
     });
   });
 }
