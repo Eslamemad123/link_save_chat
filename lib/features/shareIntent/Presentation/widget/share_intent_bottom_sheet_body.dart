@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/utils/link_helper.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
+import 'package:link_savw_chat/features/home/Presentation/widget/create_chat/create_chat_bottom_sheet.dart';
 import '../models/chat_sheet_mode.dart';
 import '../utils/chat_sheet_submit_handler.dart';
 import 'share_link_chat_section.dart';
@@ -84,6 +85,7 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
             selectedChatId: _selectedChatId,
             disabledChatId: _isMoveMode ? widget.sourceChatId : null,
             onSelectChat: (chat) => setState(() => _selectedChatId = chat.id),
+            onAddChat: _isMoveMode ? null : () => CreateChatBottomSheet.show(context),
           ),
         ),
         SizedBox(height: 14.h),

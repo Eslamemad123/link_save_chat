@@ -18,6 +18,11 @@ class ChatCardTrailing extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasLeadingIcon = chat.isLocked || chat.boolIsPin;
+    final timestampText = chat.hasSentMessages
+        ? (chat.date != null
+              ? DateFormatter.formatChatTimestamp(chat.date)
+              : (chat.time ?? ''))
+        : '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -41,9 +46,7 @@ class ChatCardTrailing extends StatelessWidget {
         ),
         Gap(8.h),
         Text(
-          (chat.time != null && chat.time!.isNotEmpty)
-              ? chat.time!
-              : DateFormatter.formatChatTimestamp(chat.date),
+          timestampText,
           style: TextStyle(
             fontSize: 12.sp,
             color: isDark

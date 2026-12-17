@@ -77,6 +77,8 @@ class ChatRepositoryImpl implements ChatRepository {
       'nummessage': 0,
       'uncompletedCount': 0,
       'lastMessage': '',
+      'date': null,
+      'time': null,
     });
   }
 

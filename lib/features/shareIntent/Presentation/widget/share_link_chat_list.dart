@@ -10,6 +10,7 @@ class ShareLinkChatList extends StatelessWidget {
   final String? selectedChatId;
   final String? disabledChatId;
   final ValueChanged<ChatModel> onSelectChat;
+  final double bottomPadding;
 
   const ShareLinkChatList({
     super.key,
@@ -17,6 +18,7 @@ class ShareLinkChatList extends StatelessWidget {
     required this.selectedChatId,
     this.disabledChatId,
     required this.onSelectChat,
+    this.bottomPadding = 0,
   });
 
   @override
@@ -32,6 +34,7 @@ class ShareLinkChatList extends StatelessWidget {
 
     return ListView.separated(
       physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.only(bottom: bottomPadding),
       itemCount: chats.length,
       separatorBuilder: (_, _) => SizedBox(height: 12.h),
       itemBuilder: (context, index) {

@@ -16,8 +16,10 @@ class MessagesCountSyncHelper {
     DocumentReference<Map<String, dynamic>> chatRef, {
     int totalDelta = 0,
     int uncompletedDelta = 0,
+    Map<String, dynamic>? extraFields,
   }) async {
-    if (totalDelta == 0 && uncompletedDelta == 0) return;
+    final hasExtras = extraFields != null && extraFields.isNotEmpty;
+    if (totalDelta == 0 && uncompletedDelta == 0 && !hasExtras) return;
     final data =
         (await MessagesFirestoreHelpers.getDocWithCacheFallback(chatRef))
             .data();
@@ -26,6 +28,7 @@ class MessagesCountSyncHelper {
         'nummessage': nextCount(data, 'nummessage', totalDelta),
       if (uncompletedDelta != 0)
         'uncompletedCount': nextCount(data, 'uncompletedCount', uncompletedDelta),
+      ...?extraFields,
     });
   }
 

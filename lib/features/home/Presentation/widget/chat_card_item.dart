@@ -29,9 +29,9 @@ class ChatCardItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveSelected = isSelected && !isDisabled;
-    final rawPreview = chat.lastMessage.isNotEmpty
-        ? chat.lastMessage
-        : chat.description;
+    final rawPreview = chat.hasSentMessages && chat.lastMessage.isNotEmpty
+        ? chat.lastMessage.replaceAll(RegExp(r'\s+'), ' ').trim()
+        : 'No messages yet';
     final messagePreview = chat.isLocked ? 'Locked chat' : rawPreview;
     final cardColor = effectiveSelected
         ? (isDark ? AppColors.iconContainerDark : AppColors.iconContainerLight)

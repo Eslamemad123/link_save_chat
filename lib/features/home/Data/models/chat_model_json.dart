@@ -28,7 +28,7 @@ ChatModel chatModelFromJson(Map<String, dynamic> json) {
     id: (json['id'] ?? '').toString(),
     name: (json['name'] ?? json['title'] ?? '').toString(),
     description: (json['description'] ?? '').toString(),
-    lastMessage: (json['lastMessage'] ?? json['description'] ?? '').toString(),
+    lastMessage: (json['lastMessage'] ?? '').toString(),
     image: rawImage,
     color_backgroung_icon: _parseInt(json['color_backgroung_icon']),
     nummessage: _parseInt(json['nummessage'] ?? json['uncompletedCount']),

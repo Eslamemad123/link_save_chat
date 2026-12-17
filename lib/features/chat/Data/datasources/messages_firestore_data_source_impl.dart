@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/message_model.dart';
+import 'messages_chat_meta_sync_helper.dart';
 import 'messages_count_sync_helper.dart';
 import 'messages_firestore_data_source.dart';
 import 'messages_firestore_helpers.dart';
@@ -29,17 +30,19 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
     if (uid == null) return Stream.error(Exception('User not authenticated'));
     if (chatId.isEmpty) return Stream.value(const <MessageModel>[]);
 
-    return _messagesCollection(chatId)
-        .orderBy('createdAt', descending: false)
-        .snapshots()
-        .map((s) => s.docs.map((d) => MessageModel.fromFirestore(d, chatId)).toList());
+    return _messagesCollection(chatId).orderBy('createdAt', descending: false).snapshots().map((s) {
+      final list = s.docs.map((d) => MessageModel.fromFirestore(d, chatId)).toList();
+      if (!s.metadata.hasPendingWrites) MessagesChatMetaSyncHelper.syncIfNeeded(_chatDoc(chatId), list);
+      return list;
+    });
   }
 
   @override
   Future<void> sendMessage(String chatId, String text, {bool isImportant = false}) async {
     final doc = _messagesCollection(chatId).doc();
-    await doc.set(MessagesFirestoreHelpers.buildMessagePayload(doc.id, text, isImportant: isImportant));
-    await MessagesCountSyncHelper.updateChatCounts(_chatDoc(chatId), totalDelta: 1, uncompletedDelta: 1);
+    final payload = MessagesFirestoreHelpers.buildMessagePayload(doc.id, text, isImportant: isImportant);
+    await doc.set(payload);
+    await MessagesChatMetaSyncHelper.syncAfterSend(_chatDoc(chatId), text, payload['createdAt']);
   }
 
   @override
@@ -58,9 +61,12 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   }
 
   @override
-  Future<void> editMessage(String chatId, String messageId, String newText) => chatId.isEmpty
-      ? Future.value()
-      : MessagesFirestoreHelpers.updateMessageText(_messagesCollection(chatId), messageId, newText);
+  Future<void> editMessage(String chatId, String messageId, String newText) async {
+    if (chatId.isEmpty) return;
+    final col = _messagesCollection(chatId);
+    await MessagesFirestoreHelpers.updateMessageText(col, messageId, newText);
+    await MessagesChatMetaSyncHelper.syncLatestFromCollection(_chatDoc(chatId), col);
+  }
 
   @override
   Future<void> moveMessages(String chatId, List<String> messageIds, String targetChatId) async {}
@@ -78,17 +84,13 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
     if (chatId.isEmpty || uniqueIds.isEmpty) return;
     final deltas = await MessagesCountSyncHelper.countDeletionDeltas(_messagesCollection(chatId), uniqueIds);
     await _runBatch(chatId, uniqueIds, (b, doc) => b.delete(doc));
-    await MessagesCountSyncHelper.updateChatCounts(_chatDoc(chatId), totalDelta: -deltas.total, uncompletedDelta: -deltas.uncompleted);
+    await MessagesChatMetaSyncHelper.syncAfterDelete(_chatDoc(chatId), _messagesCollection(chatId), -deltas.total, -deltas.uncompleted);
   }
 
-  Future<void> _runBatch(
-    String chatId,
-    List<String> messageIds,
-    void Function(WriteBatch batch, DocumentReference<Map<String, dynamic>> doc) operation,
-  ) async {
+  Future<void> _runBatch(String chatId, List<String> messageIds, void Function(WriteBatch b, DocumentReference<Map<String, dynamic>> doc) op) async {
     final uniqueIds = MessagesFirestoreHelpers.cleanMessageIds(messageIds);
     if (chatId.isEmpty || uniqueIds.isEmpty) return;
     final col = _messagesCollection(chatId);
-    await MessagesFirestoreHelpers.commitInBatches(firestore, uniqueIds, (b, id) => operation(b, col.doc(id)));
+    await MessagesFirestoreHelpers.commitInBatches(firestore, uniqueIds, (b, id) => op(b, col.doc(id)));
   }
 }

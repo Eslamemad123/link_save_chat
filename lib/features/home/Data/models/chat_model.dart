@@ -52,6 +52,10 @@ class ChatModel {
       ? pendingImagePath
       : image;
 
+  bool get hasSentMessages =>
+      nummessage > 0 ||
+      (lastMessage.isNotEmpty && lastMessage != description);
+
   factory ChatModel.fromJson(Map<String, dynamic> json) =>
       chatModelFromJson(json);
 
