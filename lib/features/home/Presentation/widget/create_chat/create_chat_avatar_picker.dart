@@ -4,12 +4,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'create_chat_avatar_badge.dart';
 
 class CreateChatAvatarPicker extends StatelessWidget {
-  final IconData icon;
+  final String icon;
   final Color? iconColor;
   final Color? backgroundColor;
   final File? imageFile;
@@ -45,7 +46,7 @@ class CreateChatAvatarPicker extends StatelessWidget {
         width: 96.w,
         height: 96.h,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Icon(icon, size: 42.r, color: ic),
+        errorBuilder: (_, _, _) => SvgPicture.asset(icon),
       );
     } else if (imageFile != null && !kIsWeb) {
       displayImage = Image.file(
@@ -53,7 +54,7 @@ class CreateChatAvatarPicker extends StatelessWidget {
         width: 96.w,
         height: 96.h,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Icon(icon, size: 42.r, color: ic),
+        errorBuilder: (_, _, _) => SvgPicture.asset(icon),
       );
     } else if (imageUrl != null && imageUrl!.trim().isNotEmpty) {
       final isOnline =
@@ -68,13 +69,10 @@ class CreateChatAvatarPicker extends StatelessWidget {
             child: SizedBox(
               width: 24.w,
               height: 24.h,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.w,
-                color: ic,
-              ),
+              child: CircularProgressIndicator(strokeWidth: 2.w, color: ic),
             ),
           ),
-          errorWidget: (_, _, _) => Icon(icon, size: 42.r, color: ic),
+          errorWidget: (_, _, _) => SvgPicture.asset(icon),
         );
       } else if (!kIsWeb) {
         final file = File(imageUrl!);
@@ -84,7 +82,7 @@ class CreateChatAvatarPicker extends StatelessWidget {
             width: 96.w,
             height: 96.h,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Icon(icon, size: 42.r, color: ic),
+            errorBuilder: (_, _, _) => SvgPicture.asset(icon),
           );
         }
       }
@@ -105,7 +103,7 @@ class CreateChatAvatarPicker extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: displayImage ?? Icon(icon, size: 42.r, color: ic),
+                child: displayImage ?? SvgPicture.asset(icon),
               ),
             ),
             Positioned(

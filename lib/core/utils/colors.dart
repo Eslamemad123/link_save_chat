@@ -57,6 +57,11 @@ class AppColors {
   static const Color warning = Color(0xFFFFC107);
   static const Color error = Color(0xFFF44336);
 
+  static const Color passwordWeak = Color(0xFFFF1744);
+  static const Color passwordMedium = Color(0xFFFF9100);
+  static const Color passwordGood = Color(0xFFFFD600);
+  static const Color passwordStrong = Color(0xFF04CC3D);
+
   static const Color amberContainerLight = Color(0xFFFEF3C7);
   static const Color amberContainerDark = Color(0xFF3E2723);
 
@@ -162,4 +167,20 @@ class AppColors {
   static const Color colorOptionPurple = Color(0xFF8E24AA);
   static const Color colorOptionGreen = Color(0xFF059669);
   static const Color colorOptionBlue = Color(0xFF1E88E5);
+
+  static const Color messageBubbleLight = Color(0xFF0B42EE);
+  static const Color messageBubbleDark = Color(0xFF1D4ED8);
+  static const Color messageBubbleFailedLight = Color(0xFFFEE2E2);
+  static const Color messageBubbleFailedDark = Color(0xFF3B1E1E);
+  static const Color messageFailedTextLight = Color(0xFF991B1B);
+  static const Color messageFailedTextDark = Color(0xFFFEE2E2);
+  static const Color messageFailedRedLight = Color(0xFFDC2626);
+  static const Color messageFailedRedDark = Color(0xFFF87171);
+  static const Color messageWarningYellowLight = Color(0xFFF59E0B);
+  static const Color messageWarningYellowDark = Color(0xFFFBBF24);
+  static const Color messageStatusHintLight = Color(0xFF667085);
+  static const Color messageStatusHintDark = Color(0xFF94A3B8);
+  static const Color messageTimePillBackground = Color(0x33000000);
+  static const Color chatEditOverlayLight = Color(0x40000000);
+  static const Color chatEditOverlayDark = Color(0x73000000);
 }

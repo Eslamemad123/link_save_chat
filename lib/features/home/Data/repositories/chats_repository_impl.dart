@@ -20,43 +20,34 @@ class ChatsRepositoryImpl implements ChatsRepository {
   });
 
   @override
-  Stream<List<ChatModel>> watchChats() {
-    return chatsLocalDataSource.watchChats();
-  }
+  Stream<List<ChatModel>> watchChats() => chatsRemoteDataSource.watchChats();
 
   @override
-  Stream<List<CategoryModel>> watchCategories() {
-    return categoriesLocalDataSource.watchCategories();
-  }
+  Stream<List<CategoryModel>> watchCategories() =>
+      chatsRemoteDataSource.watchCategories();
 
   @override
-  List<ChatModel> getCachedChats() {
-    return chatsLocalDataSource.getAllChats();
-  }
+  Future<List<ChatModel>> getChats() => chatsRemoteDataSource.fetchAllChats();
 
   @override
-  List<CategoryModel> getCachedCategories() {
-    return categoriesLocalDataSource.getAllCategories();
-  }
+  Future<List<CategoryModel>> getCategories() =>
+      chatsRemoteDataSource.fetchAllCategories();
 
   @override
   Future<void> createChat(ChatModel chat, {File? imageFile}) async {
-    final chatId =
-        chat.id.isNotEmpty ? chat.id : chatsRemoteDataSource.generateChatId();
+    final chatId = chat.id.isNotEmpty
+        ? chat.id
+        : chatsRemoteDataSource.generateChatId();
     final now = DateTime.now();
 
-    final localChat = chat.copyWith(
+    final createdChat = chat.copyWith(
       id: chatId,
       createdAt: now,
       updatedAt: now,
       deleted: false,
-      image: imageFile != null ? imageFile.path : chat.image,
-      pendingImagePath: imageFile?.path,
     );
 
-    await chatsLocalDataSource.saveChat(localChat);
-
-    chatsRemoteDataSource.pushChat(localChat.toFirestoreJson(isCreate: true));
+    chatsRemoteDataSource.pushChat(createdChat.toJson(isCreate: true));
 
     if (imageFile != null) {
       _uploadAndSyncChatImage(chatId, imageFile);
@@ -64,24 +55,16 @@ class ChatsRepositoryImpl implements ChatsRepository {
   }
 
   void _uploadAndSyncChatImage(String chatId, File file) {
-    uploadChatImageBackground(file).then((secureUrl) async {
-      if (secureUrl != null && secureUrl.isNotEmpty) {
-        final current = chatsLocalDataSource.getChat(chatId);
-        if (current != null) {
-          final updated = current.copyWith(
-            image: secureUrl,
-            clearPendingImage: true,
-            updatedAt: DateTime.now(),
-          );
-          await chatsLocalDataSource.saveChat(updated);
-        }
-
-        chatsRemoteDataSource.updateChatFields(chatId, {
-          'image': secureUrl,
-          'iconUrl': secureUrl,
-        });
-      }
-    }).catchError((_) {});
+    uploadChatImageBackground(file)
+        .then((secureUrl) {
+          if (secureUrl != null && secureUrl.isNotEmpty) {
+            chatsRemoteDataSource.updateChatFields(chatId, {
+              'image': secureUrl,
+              'iconUrl': secureUrl,
+            });
+          }
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -97,27 +80,10 @@ class ChatsRepositoryImpl implements ChatsRepository {
       deleted: false,
     );
 
-    await categoriesLocalDataSource.saveCategory(category);
-
-    chatsRemoteDataSource.pushCategory(category.toFirestoreJson(isCreate: true));
+    chatsRemoteDataSource.pushCategory(
+      category.toFirestoreJson(isCreate: true),
+    );
 
     return category;
-  }
-
-  @override
-  Future<void> retryPendingUpload(String chatId) async {
-    final chat = chatsLocalDataSource.getChat(chatId);
-    if (chat != null &&
-        chat.pendingImagePath != null &&
-        chat.pendingImagePath!.isNotEmpty) {
-      final file = File(chat.pendingImagePath!);
-      if (file.existsSync()) {
-        _uploadAndSyncChatImage(chatId, file);
-      } else {
-        await chatsLocalDataSource.saveChat(
-          chat.copyWith(clearPendingImage: true),
-        );
-      }
-    }
   }
 }

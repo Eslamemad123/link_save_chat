@@ -3,6 +3,7 @@ class AppIcons {
   static const String facebookLogo = 'assets/icons/facebook_logo.svg';
   static const String email = 'assets/icons/email.svg';
   static const String lock = 'assets/icons/lock.svg';
+  static const String lock2 = 'assets/icons/lock2.svg';
   static const String user = 'assets/icons/userFiled.svg';
   static const String verify = 'assets/icons/verify.svg';
   static const String setting = 'assets/icons/settingLine.svg';
@@ -28,4 +29,27 @@ class AppIcons {
   static const String property = 'assets/icons/Property.svg';
   static const String send = 'assets/icons/send.svg';
   static const String shieldSecurity = 'assets/icons/shield-security.svg';
+  static const String pin = 'assets/icons/pin.svg';
+  static const String pinCircler = 'assets/icons/pinCirclercom.svg';
+  static const String addChat = 'assets/icons/addChat.svg';
+  static const String addChatColor = 'assets/icons/addChatColor.svg';
+  static const String infoChat = 'assets/icons/infoChat.svg';
+  static const String info = 'assets/icons/info.svg';
+  static const String link2 = 'assets/icons/link.svg';
+  static const String doneLine = 'assets/icons/doneLine.svg';
+  static const String clear = 'assets/icons/clear.svg';
+  static const String deleteLine = 'assets/icons/deleteLine.svg';
+  static const String deleteFill = 'assets/icons/deleteFiled.svg';
+  static const String camera = 'assets/icons/camera.svg';
+  static const String camera2 = 'assets/icons/camera2.svg';
+  static const String StarSlash = 'assets/icons/star-slash.svg';
+  static const String Star = 'assets/icons/star.svg';
+  static const String folderMove = 'assets/icons/folder-move-message.svg';
+  static const String copy = 'assets/icons/copy.svg';
+  static const String checkbox = 'assets/icons/checkbox-svgrepo-com.svg';
+  static const String checkboxFilled = 'assets/icons/checkbox-filled.svg';
+  static const String CloseLine = 'assets/icons/closeLine.svg';
+  static const String EditLine = 'assets/icons/edit-2.svg';
+  static const String InComplete = 'assets/icons/incomplete-icon.svg';
+  static const String CheckboxSpalsh = 'assets/icons/checkbox-filled-slash.svg';
 }

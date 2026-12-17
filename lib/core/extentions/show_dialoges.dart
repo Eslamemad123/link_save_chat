@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 enum DialogType { error, success, warning }
@@ -20,36 +21,54 @@ void showMyDialog(
     DialogType.success => AppColors.success,
   };
 
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      duration: const Duration(seconds: 3),
-      behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.all(20),
-      backgroundColor: bgColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      content: Row(
-        children: [
-          Icon(icon, color: AppColors.white),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                color: (type == DialogType.warning)
-                    ? AppColors.white
-                    : AppColors.white,
-              ),
-            ),
-          ),
-        ],
+  final messenger = ScaffoldMessenger.of(context);
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 3),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(20),
+        backgroundColor: bgColor,
+        showCloseIcon: true,
+        closeIconColor: AppColors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        content: Row(
+          children: [
+            Icon(icon, color: AppColors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message, style: const TextStyle(color: AppColors.white))),
+          ],
+        ),
       ),
-      action: SnackBarAction(
-        label: '✕',
-        textColor: AppColors.white,
-        onPressed: () {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        },
-      ),
+    );
+}
+
+Future<void> showConfirmationDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String cancelLabel = 'Cancel',
+  Color? confirmColor,
+  required VoidCallback onConfirm,
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final textColor = isDark ? AppColors.textPrimaryDark : AppColors.textTitleLight;
+  final subColor = isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight;
+  final actionColor = confirmColor ??
+      (isDark ? AppColors.chatInfoDestructiveTextDark : AppColors.chatInfoDestructiveTextLight);
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
+      title: Text(title, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: textColor)),
+      content: Text(message, style: TextStyle(fontSize: 14.sp, color: subColor)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(cancelLabel, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: subColor))),
+        TextButton(onPressed: () { Navigator.of(dialogContext).pop(); onConfirm(); }, child: Text(confirmLabel, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: actionColor))),
+      ],
     ),
   );
 }

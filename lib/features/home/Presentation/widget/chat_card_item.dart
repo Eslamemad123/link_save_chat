@@ -1,187 +1,93 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
 
 import '../../../../core/utils/colors.dart';
 import '../../Data/models/chat_model.dart';
+import 'chat_card_info.dart';
+import 'chat_card_trailing.dart';
 import 'chat_icon_avatar.dart';
-import 'chat_pin_icon.dart';
-import 'chat_unread_badge.dart';
 
 class ChatCardItem extends StatelessWidget {
   final ChatModel chat;
   final VoidCallback? onTap;
+  final bool isSelected;
+  final bool isDisabled;
+  final bool enableHero;
+  final Widget? trailing;
 
-  const ChatCardItem({super.key, required this.chat, this.onTap});
+  const ChatCardItem({
+    super.key,
+    required this.chat,
+    this.onTap,
+    this.isSelected = false,
+    this.isDisabled = false,
+    this.enableHero = false,
+    this.trailing,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final messagePreview = chat.lastMessage.isNotEmpty
+    final effectiveSelected = isSelected && !isDisabled;
+    final rawPreview = chat.lastMessage.isNotEmpty
         ? chat.lastMessage
         : chat.description;
+    final messagePreview = chat.isLocked ? 'Locked chat' : rawPreview;
+    final cardColor = effectiveSelected
+        ? (isDark ? AppColors.iconContainerDark : AppColors.iconContainerLight)
+        : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);
+    final borderColor = effectiveSelected
+        ? AppColors.brandBlue
+        : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight);
 
-    return Material(
-      color: AppColors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+    return IgnorePointer(
+      ignoring: isDisabled,
+      child: Opacity(
+        opacity: isDisabled ? 0.45 : 1,
+        child: Material(
+          color: AppColors.transparent,
+          child: InkWell(
+            onTap: isDisabled ? null : onTap,
             borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: isDark
-                  ? AppColors.cardBorderDark
-                  : AppColors.cardBorderLight,
-              width: 1.w,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadowLight,
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ChatIconAvatar(image: chat.displayImage, name: chat.name),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      chat.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.bold,
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : AppColors.textTitleLight,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.link_rounded,
-                          size: 16.r,
-                          color: isDark
-                              ? AppColors.textSecondaryDark
-                              : AppColors.textSubtitleLight,
-                        ),
-                        SizedBox(width: 4.w),
-                        Expanded(
-                          child: Text(
-                            messagePreview,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: isDark
-                                  ? AppColors.textSecondaryDark
-                                  : AppColors.textSubtitleLight,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(
+                  color: borderColor,
+                  width: effectiveSelected ? 1.5.w : 1.w,
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    children: [
-                      if (chat.boolIsPin) ...[
-                        const ChatPinIcon(),
-                        if (chat.nummessage > 0) SizedBox(width: 6.w),
-                      ],
-                      if (chat.nummessage > 0)
-                        ChatUnreadBadge(count: chat.nummessage)
-                      else if (!chat.boolIsPin)
-                        SizedBox(height: 22.h),
-                    ],
-                  ),
-                  Gap(8),
-                  Text(
-                    (chat.time != null && chat.time!.isNotEmpty)
-                        ? chat.time!
-                        : formatTimestamp(chat.date),
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSubtitleLight,
-                    ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.shadowLight,
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
                   ),
                 ],
               ),
-            ],
+              child: Row(
+                children: [
+                  ChatIconAvatar(
+                    image: chat.displayImage,
+                    name: chat.name,
+                    heroTag: enableHero ? ChatIconAvatar.tagFor(chat.id) : null,
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: ChatCardInfo(
+                      title: chat.name,
+                      preview: messagePreview,
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  trailing ?? ChatCardTrailing(chat: chat),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
-  }
-
-  static String formatTimestamp(DateTime? dateTime) {
-    if (dateTime == null) return '';
-    final now = DateTime.now();
-
-    final todayUtc = DateTime.utc(now.year, now.month, now.day);
-    final dateUtc = DateTime.utc(dateTime.year, dateTime.month, dateTime.day);
-    final differenceInCalendarDays = todayUtc.difference(dateUtc).inDays;
-
-    if (differenceInCalendarDays <= 0) {
-      final hourInt = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-      final hour = hourInt.toString().padLeft(2, '0');
-      final minute = dateTime.minute.toString().padLeft(2, '0');
-      final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-      return '$hour:$minute $period';
-    } else if (differenceInCalendarDays == 1) {
-      return 'Yesterday';
-    } else if (differenceInCalendarDays < 7) {
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      return days[dateTime.weekday - 1];
-    } else if (now.year == dateTime.year) {
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[dateTime.month - 1]} ${dateTime.day}';
-    } else {
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[dateTime.month - 1]} ${dateTime.day}, ${dateTime.year}';
-    }
   }
 }

@@ -11,59 +11,63 @@ import 'chat_avatar_initials.dart';
 class ChatIconAvatar extends StatelessWidget {
   final String? image;
   final String name;
+  final Object? heroTag;
 
-  const ChatIconAvatar({super.key, this.image, required this.name});
+  const ChatIconAvatar({
+    super.key,
+    this.image,
+    required this.name,
+    this.heroTag,
+  });
+
+  static Object? tagFor(String chatId) =>
+      chatId.isEmpty ? null : 'chat_avatar_$chatId';
 
   @override
   Widget build(BuildContext context) {
     final img = image?.trim();
     final bgColor = _colorFromName(name);
+    Widget avatarChild = ChatAvatarInitials(name: name);
 
     if (img != null && img.isNotEmpty) {
       final isOnline = img.startsWith('http://') || img.startsWith('https://');
 
       if (isOnline) {
-        return CircleAvatar(
-          radius: 24.r,
-          backgroundColor: bgColor,
-          child: ClipOval(
-            child: CachedNetworkImage(
-              imageUrl: img,
-              width: 48.r,
-              height: 48.r,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => ChatAvatarInitials(name: name),
-              errorWidget: (context, url, error) =>
-                  ChatAvatarInitials(name: name),
-            ),
+        avatarChild = ClipOval(
+          child: CachedNetworkImage(
+            imageUrl: img,
+            width: 48.r,
+            height: 48.r,
+            fit: BoxFit.cover,
+            placeholder: (context, url) => ChatAvatarInitials(name: name),
+            errorWidget: (context, url, error) => ChatAvatarInitials(name: name),
           ),
         );
       } else if (!kIsWeb) {
         final file = File(img);
         if (file.existsSync()) {
-          return CircleAvatar(
-            radius: 24.r,
-            backgroundColor: bgColor,
-            child: ClipOval(
-              child: Image.file(
-                file,
-                width: 48.r,
-                height: 48.r,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    ChatAvatarInitials(name: name),
-              ),
+          avatarChild = ClipOval(
+            child: Image.file(
+              file,
+              width: 48.r,
+              height: 48.r,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  ChatAvatarInitials(name: name),
             ),
           );
         }
       }
     }
 
-    return CircleAvatar(
+    final avatar = CircleAvatar(
       radius: 24.r,
       backgroundColor: bgColor,
-      child: ChatAvatarInitials(name: name),
+      child: avatarChild,
     );
+
+    if (heroTag == null) return avatar;
+    return Hero(tag: heroTag!, child: avatar);
   }
 
   Color _colorFromName(String name) {

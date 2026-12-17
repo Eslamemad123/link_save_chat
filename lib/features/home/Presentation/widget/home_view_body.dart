@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/GetIt/gi.dart';
+import '../../../../core/extentions/show_dialoges.dart';
 import '../../../../core/routes/navigation.dart';
 import '../../../../core/routes/routes.dart';
+import '../../../../core/services/auth/biometric_service.dart';
+import '../../../../core/services/share_intent/share_intent_service.dart';
 import '../../../../core/utils/colors.dart';
+import '../../../home/Data/models/chat_model.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import 'chat_list_view.dart';
@@ -20,8 +25,37 @@ class HomeViewBody extends StatefulWidget {
 
 class _HomeViewBodyState extends State<HomeViewBody> {
   @override
+  void initState() {
+    super.initState();
+    gi<ShareIntentService>().tryPresentPendingShareSheet();
+  }
+
+  Future<void> _openChat(ChatModel chat) async {
+    if (!chat.isLocked) {
+      pushTo(context, Routes.chat, chat);
+      return;
+    }
+
+    final result = await gi<BiometricService>().authenticate(
+      localizedReason: 'Authenticate to open "${chat.name}"',
+    );
+    if (!mounted) return;
+
+    if (result == BiometricAuthResult.authenticated) {
+      pushTo(context, Routes.chat, chat);
+    } else if (result == BiometricAuthResult.notAvailable) {
+      showMyDialog(
+        context,
+        'Set up a device PIN, pattern, or biometric lock first',
+        type: DialogType.warning,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         const HomeHeader(),
         SizedBox(height: 8.h),
@@ -40,7 +74,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
               return ChatListView(
                 chats: state.filteredChats,
                 onRefresh: () => context.read<HomeCubit>().loadChats(),
-                onChatTap: (chat) => pushTo(context, Routes.chat, chat),
+                onChatTap: _openChat,
               );
             },
           ),

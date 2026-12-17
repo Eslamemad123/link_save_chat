@@ -1,36 +1,98 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:link_savw_chat/core/routes/routes.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
-import 'chat_app_bar.dart';
+import '../cubit/messages_cubit.dart';
+import '../state/chat_edit_controller.dart';
+import '../state/chat_selection_controller.dart';
 import 'chat_background_wallpaper.dart';
-import 'chat_empty_content.dart';
 import 'chat_input_bar.dart';
+import 'chat_messages_stage.dart';
+import 'chat_selection_actions_handler.dart';
 
-class ChatViewBody extends StatelessWidget {
+class ChatViewBody extends StatefulWidget {
   final ChatModel chat;
 
   const ChatViewBody({super.key, required this.chat});
 
   @override
+  State<ChatViewBody> createState() => _ChatViewBodyState();
+}
+
+class _ChatViewBodyState extends State<ChatViewBody> {
+  late final ChatSelectionController _controller;
+  late final ChatEditController _editController;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<MessagesCubit>();
+    _controller = ChatSelectionController(messagesCubit: cubit, chatId: widget.chat.id);
+    _editController = ChatEditController(messagesCubit: cubit, chatId: widget.chat.id);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _editController.dispose();
+    super.dispose();
+  }
+
+  void _startEditing() {
+    final selected = _controller.singleSelectedMessage;
+    if (selected == null) return;
+    _controller.clearSelection();
+    _editController.startEditing(selected);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const ChatBackgroundWallpaper(),
-        Column(
-          children: [
-            ChatAppBar(
-              chat: chat,
-              onInfoTap: () {
-                context.push(Routes.chatInfo, extra: chat);
-              },
-            ),
-            const Expanded(child: ChatEmptyContent()),
-            ChatInputBar(onSendMessage: (message) {}),
-          ],
-        ),
-      ],
+    return ListenableBuilder(
+      listenable: Listenable.merge([_controller, _editController]),
+      builder: (context, _) {
+        final isSelecting = _controller.isSelectionMode;
+        final isEditing = _editController.isEditing;
+
+        return PopScope(
+          canPop: !isSelecting && !isEditing,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            if (isEditing) {
+              _editController.cancelEditing();
+            } else if (isSelecting) {
+              _controller.clearSelection();
+            }
+          },
+          child: Stack(
+            children: [
+              const ChatBackgroundWallpaper(),
+              Column(
+                children: [
+                  Expanded(
+                    child: ChatMessagesStage(
+                      controller: _controller,
+                      chat: widget.chat,
+                      isEditing: isEditing,
+                      onEditTap: _startEditing,
+                      onCancelEdit: _editController.cancelEditing,
+                    ),
+                  ),
+                  ChatInputBar(
+                    onSendMessage: _controller.sendMessage,
+                    editingMessage: _editController.editingMessage,
+                    onConfirmEdit: (text) => ChatSelectionActionsHandler.handleEditConfirm(
+                      context,
+                      _editController,
+                      text,
+                    ),
+                    onCancelEdit: _editController.cancelEditing,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

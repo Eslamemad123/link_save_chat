@@ -4,26 +4,49 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
-import 'package:link_savw_chat/core/services/sync/sync_service.dart';
+import 'package:link_savw_chat/core/services/cache/LocalHelper.dart';
+import 'package:link_savw_chat/core/services/share_intent/share_intent_service.dart';
 import 'package:link_savw_chat/core/utils/theme.dart';
 import 'package:link_savw_chat/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  await Hive.initFlutter();
-  await Hive.openBox('chats');
-  await Hive.openBox('categories');
-  await Hive.openBox('meta');
-  await setupServiceLocator();
-  gi<SyncService>().start();
+  await Future.wait([
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+    Localhelper.init(),
+    _initHive(),
+    setupServiceLocator(),
+  ]);
   runApp(const MainApp());
 }
 
-class MainApp extends StatelessWidget {
+Future<void> _initHive() async {
+  await Hive.initFlutter();
+  await Future.wait([
+    Hive.openBox('chats'),
+    Hive.openBox('categories'),
+  ]);
+}
+
+class MainApp extends StatefulWidget {
   const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
+  @override
+  void initState() {
+    super.initState();
+    gi<ShareIntentService>().init();
+  }
+
+  @override
+  void dispose() {
+    gi<ShareIntentService>().dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

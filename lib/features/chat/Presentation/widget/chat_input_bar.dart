@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/utils/colors.dart';
-import 'chat_input_divider.dart';
-import 'chat_send_button.dart';
-import 'chat_text_form_field.dart';
+import '../../Data/models/message_model.dart';
+import 'chat_edit_blur_overlay.dart';
+import 'chat_input_container.dart';
 
 class ChatInputBar extends StatefulWidget {
   final ValueChanged<String>? onSendMessage;
+  final MessageModel? editingMessage;
+  final ValueChanged<String>? onConfirmEdit;
+  final VoidCallback? onCancelEdit;
 
-  const ChatInputBar({super.key, this.onSendMessage});
+  const ChatInputBar({
+    super.key,
+    this.onSendMessage,
+    this.editingMessage,
+    this.onConfirmEdit,
+    this.onCancelEdit,
+  });
 
   @override
   State<ChatInputBar> createState() => _ChatInputBarState();
@@ -17,76 +24,63 @@ class ChatInputBar extends StatefulWidget {
 
 class _ChatInputBarState extends State<ChatInputBar> {
   late final TextEditingController _controller;
+  late final FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController();
+    _focusNode = FocusNode();
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatInputBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.editingMessage?.id == widget.editingMessage?.id) return;
+    final editing = widget.editingMessage;
+    if (editing == null) {
+      _controller.clear();
+      _focusNode.unfocus();
+      return;
+    }
+    _controller.text = editing.text;
+    _controller.selection = TextSelection.collapsed(offset: editing.text.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
   void _handleSend() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+    if (widget.editingMessage != null) {
+      widget.onConfirmEdit?.call(text);
+      return;
+    }
     widget.onSendMessage?.call(text);
     _controller.clear();
+    _focusNode.requestFocus();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return SafeArea(
+    final isEditing = widget.editingMessage != null;
+    final content = SafeArea(
       top: false,
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 16.w,
-          right: 16.w,
-          bottom: 12.h,
-          top: 6.h,
-        ),
-        child: Container(
-          padding: EdgeInsets.only(
-            left: 14.w,
-            right: 6.w,
-            top: 4.h,
-            bottom: 4.h,
-          ),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(30.r),
-            border: Border.all(
-              color: isDark
-                  ? AppColors.cardBorderDark
-                  : AppColors.cardBorderLight,
-              width: 1.w,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadowLight,
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: ChatTextFormField(controller: _controller)),
-              Padding(
-                padding: EdgeInsets.only(bottom: 9.h),
-                child: const ChatInputDivider(),
-              ),
-              ChatSendButton(onPressed: _handleSend),
-            ],
-          ),
-        ),
+      child: ChatInputContainer(
+        controller: _controller,
+        focusNode: _focusNode,
+        onSubmit: _handleSend,
+        isEditing: isEditing,
       ),
     );
+    return isEditing ? ChatEditBlurOverlay(child: content) : content;
   }
 }

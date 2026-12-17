@@ -16,8 +16,8 @@ class ChatInfoBackButton extends StatelessWidget {
         onTap: () => pop(context),
         borderRadius: BorderRadius.circular(14.r),
         child: Container(
-          width: 44.w,
-          height: 44.h,
+          width: 38.w,
+          height: 38.h,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
@@ -48,4 +48,3 @@ class ChatInfoBackButton extends StatelessWidget {
     );
   }
 }
-

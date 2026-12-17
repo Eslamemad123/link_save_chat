@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class CreateChatAvatarBadge extends StatelessWidget {
@@ -27,11 +29,7 @@ class CreateChatAvatarBadge extends StatelessWidget {
           ],
         ),
         alignment: Alignment.center,
-        child: Icon(
-          Icons.camera_alt_rounded,
-          size: 15.r,
-          color: AppColors.white,
-        ),
+        child: SvgPicture.asset(AppIcons.camera)
       ),
     );
   }

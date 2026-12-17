@@ -13,6 +13,7 @@ class ChatState {
 
   bool get isPinned => chat.boolIsPin;
   bool get isMuted => !chat.boolNotification;
+  bool get isLocked => chat.isLocked;
 
   ChatState copyWith({
     ChatModel? chat,

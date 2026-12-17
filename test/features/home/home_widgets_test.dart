@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:link_savw_chat/core/utils/date_formatter.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
-import 'package:link_savw_chat/features/home/Presentation/widget/chat_card_item.dart';
+import 'package:link_savw_chat/features/home/Presentation/widget/chat_card_trailing.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_empty.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_icon_avatar.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_list_view.dart';
@@ -113,32 +114,35 @@ void main() {
       expect(tappedChat, equals(testChat));
     });
 
-    test('ChatCardItem.formatTimestamp formats calendar dates correctly', () {
+    test('DateFormatter.formatChatTimestamp formats calendar dates correctly', () {
       final now = DateTime.now();
 
-      final todayTime = ChatCardItem.formatTimestamp(now);
+      final todayTime = DateFormatter.formatChatTimestamp(now);
       expect(todayTime, matches(RegExp(r'^\d{2}:\d{2} (AM|PM)$')));
 
       final yesterday = DateTime(now.year, now.month, now.day - 1, 15, 0);
-      expect(ChatCardItem.formatTimestamp(yesterday), 'Yesterday');
+      expect(DateFormatter.formatChatTimestamp(yesterday), 'Yesterday');
 
       final threeDaysAgo = DateTime(now.year, now.month, now.day - 3, 10, 0);
       const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       expect(
-        ChatCardItem.formatTimestamp(threeDaysAgo),
+        DateFormatter.formatChatTimestamp(threeDaysAgo),
         days[threeDaysAgo.weekday - 1],
       );
 
       final lastYear = DateTime(now.year - 1, 3, 15);
-      expect(ChatCardItem.formatTimestamp(lastYear), 'Mar 15, ${now.year - 1}');
+      expect(
+        DateFormatter.formatChatTimestamp(lastYear),
+        'Mar 15, ${now.year - 1}',
+      );
 
       final futureDate = now.add(const Duration(minutes: 30));
       expect(
-        ChatCardItem.formatTimestamp(futureDate),
+        DateFormatter.formatChatTimestamp(futureDate),
         matches(RegExp(r'^\d{2}:\d{2} (AM|PM)$')),
       );
 
-      expect(ChatCardItem.formatTimestamp(null), '');
+      expect(DateFormatter.formatChatTimestamp(null), '');
     });
 
     testWidgets('ChatUnreadBadge renders count correctly', (tester) async {
@@ -161,6 +165,48 @@ void main() {
         expect(find.text('150'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'ChatCardTrailing displays uncompletedCount instead of nummessage',
+      (tester) async {
+        const chat = ChatModel(
+          id: 'c1',
+          name: 'Tasks',
+          description: '',
+          color_backgroung_icon: 0,
+          nummessage: 10,
+          uncompletedCount: 3,
+          category: 'all',
+        );
+
+        await tester.pumpWidget(
+          buildTestableWidget(const ChatCardTrailing(chat: chat)),
+        );
+        await tester.pump();
+
+        expect(find.text('3'), findsOneWidget);
+        expect(find.text('10'), findsNothing);
+      },
+    );
+
+    test('ChatModel parses and serializes uncompletedCount separately from nummessage', () {
+      final parsed = ChatModel.fromJson({
+        'id': 'c1',
+        'name': 'Tasks',
+        'description': '',
+        'color_backgroung_icon': 0,
+        'nummessage': 12,
+        'uncompletedCount': 4,
+        'category': 'all',
+      });
+
+      expect(parsed.nummessage, 12);
+      expect(parsed.uncompletedCount, 4);
+
+      final firestoreMap = parsed.toFirestoreJson();
+      expect(firestoreMap['nummessage'], 12);
+      expect(firestoreMap['uncompletedCount'], 4);
+    });
 
     testWidgets('ChatIconAvatar generates initials when image is null', (
       tester,
@@ -238,7 +284,7 @@ void main() {
       await tester.pumpWidget(
         buildTestableWidget(
           BlocProvider(
-            create: (_) => HomeCubit(dataSource: MockHomeDataSource()),
+            create: (_) => HomeCubit(repository: MockChatsRepository()),
             child: const HomeHeaderSearchBar(),
           ),
         ),
@@ -263,7 +309,7 @@ void main() {
                 body: SizedBox(
                   width: width,
                   child: BlocProvider(
-                    create: (_) => HomeCubit(dataSource: MockHomeDataSource()),
+                    create: (_) => HomeCubit(repository: MockChatsRepository()),
                     child: const HomeHeader(),
                   ),
                 ),

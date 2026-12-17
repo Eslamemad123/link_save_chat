@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'chat_empty_title_text.dart';
 import 'chat_lottie_animation.dart';
 
 class ChatEmptyContent extends StatelessWidget {
@@ -15,8 +13,8 @@ class ChatEmptyContent extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const ChatLottieAnimation(),
-          SizedBox(height: 16.h),
-          const ChatEmptyTitleText(),
+          //SizedBox(height: 16.h),
+          //const ChatEmptyTitleText(),
         ],
       ),
     );
