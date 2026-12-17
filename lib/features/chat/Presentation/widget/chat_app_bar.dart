@@ -1,51 +1,96 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
+import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/core/widgets/animated_search_bar.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
-import 'package:link_savw_chat/features/home/Presentation/widget/chat_icon_avatar.dart';
 
 import 'chat_action_button.dart';
+import 'chat_app_bar_leading.dart';
 import 'chat_app_bar_shell.dart';
-import 'chat_back_button.dart';
-import 'chat_header_info.dart';
 
-class ChatAppBar extends StatelessWidget {
+class ChatAppBar extends StatefulWidget {
   final ChatModel chat;
-  final VoidCallback? onSearchTap;
+  final ValueChanged<String> onSearchChanged;
   final VoidCallback? onInfoTap;
 
   const ChatAppBar({
     super.key,
     required this.chat,
-    this.onSearchTap,
+    required this.onSearchChanged,
     this.onInfoTap,
   });
 
   @override
+  State<ChatAppBar> createState() => _ChatAppBarState();
+}
+
+class _ChatAppBarState extends State<ChatAppBar> {
+  bool _isSearchOpen = false;
+
+  @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final iconColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textSubtitleLight;
+
     return ChatAppBarShell(
-      child: Row(
-        children: [
-          const ChatBackButton(),
-          SizedBox(width: 15.w),
-          ChatIconAvatar(
-            image: chat.displayImage,
-            name: chat.name,
-            heroTag: ChatIconAvatar.tagFor(chat.id),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: ChatHeaderInfo(
-              name: chat.name,
-              subtitle: chat.description.isNotEmpty
-                  ? chat.description
-                  : 'New Chat',
-            ),
-          ),
-          ChatActionButton(icon: AppIcons.search2, onTap: onSearchTap),
-          SizedBox(width: 16.w),
-          ChatActionButton(icon: AppIcons.info, onTap: onInfoTap),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final infoButtonWidth = 28.w.clamp(24.0, 36.0);
+          final spacingWidth = 8.w.clamp(6.0, 14.0);
+          final reservedWidth = 48.0 + spacingWidth + infoButtonWidth + 4.0;
+          final availableWidth =
+              constraints.maxWidth - infoButtonWidth - spacingWidth - 4.0;
+          final maxSearchWidth = availableWidth > 420.0
+              ? 420.0
+              : availableWidth.clamp(0.0, availableWidth);
+          final shouldHideHeader = _isSearchOpen && constraints.maxWidth < 720;
+
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ChatAppBarLeading(
+                  chat: widget.chat,
+                  isHidden: shouldHideHeader,
+                  rightPadding: reservedWidth,
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: AnimatedSearchBar(
+                        searchBoxWidth: maxSearchWidth,
+                        hintText: 'Search in chat...',
+                        iconAsset: AppIcons.search2,
+                        iconSize: 23.r,
+                        buttonColor: AppColors.transparent,
+                        iconColor: iconColor,
+                        enableButtonBorder: false,
+                        enableButtonShadow: false,
+                        onSearchChanged: widget.onSearchChanged,
+                        onToggle: (isOpen) {
+                          if (_isSearchOpen == isOpen) return;
+                          setState(() => _isSearchOpen = isOpen);
+                        },
+                      ),
+                    ),
+                    SizedBox(width: spacingWidth),
+                    ChatActionButton(
+                      icon: AppIcons.info,
+                      onTap: widget.onInfoTap,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

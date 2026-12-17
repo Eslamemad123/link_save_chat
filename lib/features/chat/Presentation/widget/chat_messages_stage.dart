@@ -7,6 +7,7 @@ import 'chat_app_bar_switcher.dart';
 import 'chat_edit_blur_overlay.dart';
 import 'chat_editing_banner.dart';
 import 'chat_empty_content.dart';
+import 'chat_search_empty_content.dart';
 import 'messages_list_view.dart';
 
 class ChatMessagesStage extends StatelessWidget {
@@ -29,6 +30,7 @@ class ChatMessagesStage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final loaderColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final visibleMessages = controller.filteredMessages;
 
     return Stack(
       children: [
@@ -42,15 +44,17 @@ class ChatMessagesStage extends StatelessWidget {
             Expanded(
               child: controller.isLoading
                   ? Center(child: CircularProgressIndicator(color: loaderColor))
-                  : controller.messages.isEmpty
-                  ? const ChatEmptyContent()
-                  : MessagesListView(
-                      messages: controller.messages,
-                      selectedIds: controller.selectedIds,
-                      isSelectionMode: controller.isSelectionMode,
-                      onMessageTap: controller.toggleSelection,
-                      onMessageLongPress: controller.startSelection,
-                    ),
+                  : visibleMessages.isEmpty
+                      ? (controller.isSearching
+                          ? const ChatSearchEmptyContent()
+                          : const ChatEmptyContent())
+                      : MessagesListView(
+                          messages: visibleMessages,
+                          selectedIds: controller.selectedIds,
+                          isSelectionMode: controller.isSelectionMode,
+                          onMessageTap: controller.toggleSelection,
+                          onMessageLongPress: controller.startSelection,
+                        ),
             ),
           ],
         ),

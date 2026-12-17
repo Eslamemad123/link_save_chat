@@ -22,23 +22,17 @@ class MessagesCubit extends Cubit<MessagesState> {
     emit(state.copyWith(isLoading: true, clearError: true));
     _messagesSubscription = repository.watchMessages(chatId).listen(
       (messages) {
-        emit(
-          state.copyWith(
-            messages: messages,
-            isLoading: false,
-            clearError: true,
-          ),
-        );
+        emit(state.copyWith(messages: messages, isLoading: false, clearError: true));
       },
       onError: (Object error) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            errorMessage: error.toString(),
-          ),
-        );
+        emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
       },
     );
+  }
+
+  void searchMessages(String query) {
+    if (state.searchQuery == query) return;
+    emit(state.copyWith(searchQuery: query));
   }
 
   Future<void> sendMessage(
@@ -48,31 +42,16 @@ class MessagesCubit extends Cubit<MessagesState> {
   }) =>
       repository.sendMessage(chatId, text, isImportant: isImportant);
 
-  Future<bool> toggleImportant(
-    String chatId,
-    List<String> messageIds,
-    bool isImportant,
-  ) =>
-      _runAction(
-        () => repository.toggleImportant(chatId, messageIds, isImportant),
-      );
+  Future<bool> toggleImportant(String chatId, List<String> messageIds, bool isImportant) =>
+      _runAction(() => repository.toggleImportant(chatId, messageIds, isImportant));
 
-  Future<bool> toggleCompleted(
-    String chatId,
-    List<String> messageIds,
-    bool isCompleted,
-  ) => _runAction(
-    () => repository.toggleCompleted(chatId, messageIds, isCompleted),
-  );
+  Future<bool> toggleCompleted(String chatId, List<String> messageIds, bool isCompleted) =>
+      _runAction(() => repository.toggleCompleted(chatId, messageIds, isCompleted));
 
   Future<bool> editMessage(String chatId, String messageId, String newText) =>
       _runAction(() => repository.editMessage(chatId, messageId, newText));
 
-  Future<void> moveMessages(
-    String chatId,
-    List<String> messageIds,
-    String targetChatId,
-  ) async {
+  Future<void> moveMessages(String chatId, List<String> messageIds, String targetChatId) async {
     await repository.moveMessages(chatId, messageIds, targetChatId);
   }
 

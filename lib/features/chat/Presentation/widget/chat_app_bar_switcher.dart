@@ -23,54 +23,48 @@ class ChatAppBarSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
-      switchInCurve: Curves.easeInOutCubic,
-      switchOutCurve: Curves.easeInOutCubic,
-      layoutBuilder: (currentChild, previousChildren) {
-        final isSelectionEntering =
-            currentChild?.key == const ValueKey('selection_app_bar');
-        return ClipRect(
-          child: Stack(
-            alignment: Alignment.topCenter,
-            children: isSelectionEntering
-                ? [...previousChildren, ?currentChild]
-                : [?currentChild, ...previousChildren],
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        IgnorePointer(
+          ignoring: controller.isSelectionMode,
+          child: ChatAppBar(
+            chat: chat,
+            onSearchChanged: controller.searchMessages,
+            onInfoTap: () => context.push(Routes.chatInfo, extra: chat),
           ),
-        );
-      },
-      transitionBuilder: (child, animation) {
-        if (child.key != const ValueKey('selection_app_bar')) return child;
-        final slide = Tween<Offset>(
-          begin: const Offset(0, -1),
-          end: Offset.zero,
-        ).animate(animation);
-        return SlideTransition(position: slide, child: child);
-      },
-      child: controller.isSelectionMode
-          ? SelectionAppBar(
-              key: const ValueKey('selection_app_bar'),
-              selectedCount: controller.selectedCount,
-              allImportant: controller.allSelectedImportant,
-              allCompleted: controller.allSelectedCompleted,
-              onClose: controller.clearSelection,
-              onToggleImportant: controller.toggleImportant,
-              onToggleCompleted: controller.toggleCompleted,
-              onCopyTap: () =>
-                  ChatSelectionActionsHandler.handleCopy(context, controller),
-              onEditTap: onEditTap,
-              onMoveTap: () =>
-                  ChatSelectionMoveHandler.handleMove(context, controller),
-              onDeleteTap: () =>
-                  ChatSelectionActionsHandler.handleDelete(context, controller),
-            )
-          : ChatAppBar(
-              key: const ValueKey('chat_app_bar'),
-              chat: chat,
-              onInfoTap: () {
-                context.push(Routes.chatInfo, extra: chat);
-              },
-            ),
+        ),
+        ClipRect(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 240),
+            switchInCurve: Curves.easeInOutCubic,
+            switchOutCurve: Curves.easeInOutCubic,
+            transitionBuilder: (child, animation) {
+              if (child.key != const ValueKey('selection_app_bar')) return child;
+              final slide = Tween<Offset>(
+                begin: const Offset(0, -1),
+                end: Offset.zero,
+              ).animate(animation);
+              return SlideTransition(position: slide, child: child);
+            },
+            child: controller.isSelectionMode
+                ? SelectionAppBar(
+                    key: const ValueKey('selection_app_bar'),
+                    selectedCount: controller.selectedCount,
+                    allImportant: controller.allSelectedImportant,
+                    allCompleted: controller.allSelectedCompleted,
+                    onClose: controller.clearSelection,
+                    onToggleImportant: controller.toggleImportant,
+                    onToggleCompleted: controller.toggleCompleted,
+                    onCopyTap: () => ChatSelectionActionsHandler.handleCopy(context, controller),
+                    onEditTap: onEditTap,
+                    onMoveTap: () => ChatSelectionMoveHandler.handleMove(context, controller),
+                    onDeleteTap: () => ChatSelectionActionsHandler.handleDelete(context, controller),
+                  )
+                : const SizedBox.shrink(key: ValueKey('empty_selection_bar')),
+          ),
+        ),
+      ],
     );
   }
 }

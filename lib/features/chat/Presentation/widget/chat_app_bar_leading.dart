@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
+import 'package:link_savw_chat/features/home/Presentation/widget/chat_icon_avatar.dart';
+
+import 'chat_back_button.dart';
+import 'chat_header_info.dart';
+
+class ChatAppBarLeading extends StatelessWidget {
+  final ChatModel chat;
+  final bool isHidden;
+  final double rightPadding;
+
+  const ChatAppBarLeading({
+    super.key,
+    required this.chat,
+    required this.isHidden,
+    required this.rightPadding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: isHidden,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: isHidden ? 0.0 : 1.0,
+        child: Padding(
+          padding: EdgeInsets.only(right: rightPadding),
+          child: Row(
+            children: [
+              const ChatBackButton(),
+              SizedBox(width: 15.w),
+              ChatIconAvatar(
+                image: chat.displayImage,
+                name: chat.name,
+                heroTag: ChatIconAvatar.tagFor(chat.id),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: ChatHeaderInfo(
+                  name: chat.name,
+                  subtitle: chat.description.isNotEmpty
+                      ? chat.description
+                      : 'New Chat',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

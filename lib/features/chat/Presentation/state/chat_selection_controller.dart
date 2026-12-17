@@ -20,21 +20,25 @@ class ChatSelectionController extends ChangeNotifier {
   }
 
   List<MessageModel> _messages = const [];
+  List<MessageModel> _filteredMessages = const [];
+  String _searchQuery = '';
   bool _isLoading = true;
   final Set<String> _selectedIds = <String>{};
 
   List<MessageModel> get messages => _messages;
+  List<MessageModel> get filteredMessages => _filteredMessages;
+  String get searchQuery => _searchQuery;
+  bool get isSearching => _searchQuery.trim().isNotEmpty;
   bool get isLoading => _isLoading;
   Set<String> get selectedIds => _selectedIds;
   bool get isSelectionMode => _selectedIds.isNotEmpty;
   int get selectedCount => _selectedIds.length;
+  bool get allSelectedImportant => _allSelected((m) => m.isImportant);
+  bool get allSelectedCompleted => _allSelected((m) => m.isCompleted);
 
   bool _allSelected(bool Function(MessageModel) test) =>
       _selectedIds.isNotEmpty &&
       _messages.where((m) => _selectedIds.contains(m.id)).every(test);
-
-  bool get allSelectedImportant => _allSelected((m) => m.isImportant);
-  bool get allSelectedCompleted => _allSelected((m) => m.isCompleted);
 
   MessageModel? get singleSelectedMessage {
     if (_selectedIds.length != 1) return null;
@@ -46,9 +50,13 @@ class ChatSelectionController extends ChangeNotifier {
   void _applyState(MessagesState state) {
     _isLoading = state.isLoading;
     _messages = state.messages;
+    _filteredMessages = state.filteredMessages;
+    _searchQuery = state.searchQuery;
     final existingIds = _messages.map((m) => m.id).toSet();
     _selectedIds.removeWhere((id) => !existingIds.contains(id));
   }
+
+  void searchMessages(String query) => messagesCubit.searchMessages(query);
 
   void startSelection(String id) {
     _selectedIds.add(id);
@@ -72,12 +80,9 @@ class ChatSelectionController extends ChangeNotifier {
   List<MessageModel> get selectedMessages =>
       _messages.where((m) => _selectedIds.contains(m.id)).toList();
 
-  List<String> get _orderedSelectedIds =>
-      selectedMessages.map((m) => m.id).toList();
-
   Future<bool> _runOrderedAction(Future<bool> Function(List<String> ids) action, {bool clearImmediately = false}) async {
     if (_selectedIds.isEmpty) return false;
-    final future = action(_orderedSelectedIds);
+    final future = action(selectedMessages.map((m) => m.id).toList());
     if (clearImmediately) clearSelection();
     final success = await future;
     if (success && !clearImmediately) clearSelection();
