@@ -7,6 +7,7 @@ import '../../../../core/extentions/show_dialoges.dart';
 import '../../../../core/routes/navigation.dart';
 import '../../../../core/routes/routes.dart';
 import '../../../../core/services/auth/biometric_service.dart';
+import '../../../../core/services/notifications/important_reminder_service.dart';
 import '../../../../core/services/share_intent/share_intent_service.dart';
 import '../../../../core/utils/colors.dart';
 import '../../../home/Data/models/chat_model.dart';
@@ -28,6 +29,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
   void initState() {
     super.initState();
     gi<ShareIntentService>().tryPresentPendingShareSheet();
+    gi<ImportantReminderService>().navigationHandler.tryHandlePendingNavigation();
   }
 
   Future<void> _openChat(ChatModel chat) async {

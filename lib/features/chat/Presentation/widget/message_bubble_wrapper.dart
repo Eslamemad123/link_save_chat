@@ -7,6 +7,7 @@ import '../../../../core/utils/colors.dart';
 class MessageBubbleWrapper extends StatelessWidget {
   final bool isSelected;
   final bool isSelectionMode;
+  final bool isHighlighted;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final Widget child;
@@ -15,6 +16,7 @@ class MessageBubbleWrapper extends StatelessWidget {
     super.key,
     required this.isSelected,
     required this.isSelectionMode,
+    this.isHighlighted = false,
     required this.onTap,
     required this.onLongPress,
     required this.child,
@@ -27,7 +29,11 @@ class MessageBubbleWrapper extends StatelessWidget {
         ? (isDark
               ? AppColors.filterChipActiveDark.withValues(alpha: 0.45)
               : AppColors.filterChipActiveLight.withValues(alpha: 0.55))
-        : AppColors.transparent;
+        : isHighlighted
+            ? (isDark
+                  ? AppColors.amberContainerDark.withValues(alpha: 0.35)
+                  : AppColors.amberContainerLight.withValues(alpha: 0.55))
+            : AppColors.transparent;
     final badgeRing = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
 
     return GestureDetector(

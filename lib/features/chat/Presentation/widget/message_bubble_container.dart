@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/utils/colors.dart';
 import '../../Data/models/message_model.dart';
-import 'message_completed_pill.dart';
 import 'message_linkable_text.dart';
+import 'message_status_badge_pill.dart';
 import 'message_time_pill.dart';
 
 class MessageBubbleContainer extends StatelessWidget {
@@ -13,6 +14,7 @@ class MessageBubbleContainer extends StatelessWidget {
   final Color pillBackgroundColor;
   final Color borderColor;
   final bool isSelectionMode;
+  final bool isOverdue;
 
   const MessageBubbleContainer({
     super.key,
@@ -22,10 +24,17 @@ class MessageBubbleContainer extends StatelessWidget {
     required this.pillBackgroundColor,
     required this.borderColor,
     this.isSelectionMode = false,
+    this.isOverdue = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final completedColor =
+        isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
+    final overdueColor =
+        isDark ? AppColors.taskOverdueDark : AppColors.taskOverdueLight;
+
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 0.78.sw),
       child: AnimatedContainer(
@@ -70,7 +79,10 @@ class MessageBubbleContainer extends StatelessWidget {
                   textColor: textColor,
                   backgroundColor: pillBackgroundColor,
                 ),
-                if (message.isCompleted) const MessageCompletedPill(),
+                if (message.isCompleted)
+                  MessageStatusBadgePill(label: 'Completed', icon: Icons.check_circle_rounded, color: completedColor)
+                else if (isOverdue)
+                  MessageStatusBadgePill(label: 'Overdue', icon: Icons.schedule_rounded, color: overdueColor),
               ],
             ),
           ],

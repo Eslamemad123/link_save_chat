@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/cache/LocalHelper.dart';
+import 'package:link_savw_chat/core/services/notifications/important_reminder_service.dart';
 import 'package:link_savw_chat/core/services/share_intent/share_intent_service.dart';
 import 'package:link_savw_chat/core/utils/theme.dart';
 import 'package:link_savw_chat/firebase_options.dart';
@@ -17,6 +18,7 @@ void main() async {
     _initHive(),
     setupServiceLocator(),
   ]);
+  await gi<ImportantReminderService>().init();
   runApp(const MainApp());
 }
 
@@ -25,6 +27,7 @@ Future<void> _initHive() async {
   await Future.wait([
     Hive.openBox('chats'),
     Hive.openBox('categories'),
+    Hive.openBox('important_reminders'),
   ]);
 }
 
@@ -35,15 +38,24 @@ class MainApp extends StatefulWidget {
   State<MainApp> createState() => _MainAppState();
 }
 
-class _MainAppState extends State<MainApp> {
+class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     gi<ShareIntentService>().init();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      gi<ImportantReminderService>().refreshOverdueState();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     gi<ShareIntentService>().dispose();
     super.dispose();
   }

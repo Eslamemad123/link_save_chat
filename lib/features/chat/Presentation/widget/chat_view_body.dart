@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../cubit/messages_cubit.dart';
+import '../state/chat_active_target_binding.dart';
 import '../state/chat_edit_controller.dart';
 import '../state/chat_selection_controller.dart';
 import 'chat_background_wallpaper.dart';
@@ -12,8 +13,9 @@ import 'chat_selection_actions_handler.dart';
 
 class ChatViewBody extends StatefulWidget {
   final ChatModel chat;
+  final String? targetMessageId;
 
-  const ChatViewBody({super.key, required this.chat});
+  const ChatViewBody({super.key, required this.chat, this.targetMessageId});
 
   @override
   State<ChatViewBody> createState() => _ChatViewBodyState();
@@ -22,6 +24,7 @@ class ChatViewBody extends StatefulWidget {
 class _ChatViewBodyState extends State<ChatViewBody> {
   late final ChatSelectionController _controller;
   late final ChatEditController _editController;
+  late final ChatActiveTargetBinding _targetBinding;
 
   @override
   void initState() {
@@ -29,10 +32,12 @@ class _ChatViewBodyState extends State<ChatViewBody> {
     final cubit = context.read<MessagesCubit>();
     _controller = ChatSelectionController(messagesCubit: cubit, chatId: widget.chat.id);
     _editController = ChatEditController(messagesCubit: cubit, chatId: widget.chat.id);
+    _targetBinding = ChatActiveTargetBinding(chatId: widget.chat.id, selectionController: _controller);
   }
 
   @override
   void dispose() {
+    _targetBinding.dispose();
     _controller.dispose();
     _editController.dispose();
     super.dispose();
@@ -52,7 +57,6 @@ class _ChatViewBodyState extends State<ChatViewBody> {
       builder: (context, _) {
         final isSelecting = _controller.isSelectionMode;
         final isEditing = _editController.isEditing;
-
         return PopScope(
           canPop: !isSelecting && !isEditing,
           onPopInvokedWithResult: (didPop, result) {
@@ -73,6 +77,7 @@ class _ChatViewBodyState extends State<ChatViewBody> {
                       controller: _controller,
                       chat: widget.chat,
                       isEditing: isEditing,
+                      targetMessageId: widget.targetMessageId,
                       onEditTap: _startEditing,
                       onCancelEdit: _editController.cancelEditing,
                     ),

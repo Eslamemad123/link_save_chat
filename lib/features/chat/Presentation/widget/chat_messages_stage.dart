@@ -14,6 +14,7 @@ class ChatMessagesStage extends StatelessWidget {
   final ChatSelectionController controller;
   final ChatModel chat;
   final bool isEditing;
+  final String? targetMessageId;
   final VoidCallback onEditTap;
   final VoidCallback onCancelEdit;
 
@@ -22,6 +23,7 @@ class ChatMessagesStage extends StatelessWidget {
     required this.controller,
     required this.chat,
     required this.isEditing,
+    this.targetMessageId,
     required this.onEditTap,
     required this.onCancelEdit,
   });
@@ -49,9 +51,11 @@ class ChatMessagesStage extends StatelessWidget {
                           ? const ChatSearchEmptyContent()
                           : const ChatEmptyContent())
                       : MessagesListView(
+                          chatId: chat.id,
                           messages: visibleMessages,
                           selectedIds: controller.selectedIds,
                           isSelectionMode: controller.isSelectionMode,
+                          targetMessageId: targetMessageId,
                           onMessageTap: controller.toggleSelection,
                           onMessageLongPress: controller.startSelection,
                         ),

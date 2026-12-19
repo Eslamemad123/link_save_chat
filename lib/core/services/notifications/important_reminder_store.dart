@@ -1,0 +1,49 @@
+import 'package:hive/hive.dart';
+
+import 'important_reminder_record.dart';
+
+class ImportantReminderStore {
+  static const String boxName = 'important_reminders';
+
+  Box get _box => Hive.box(boxName);
+
+  ImportantReminderRecord? getRecord(String chatId, String messageId) {
+    final key = ImportantReminderRecord.buildStorageKey(chatId, messageId);
+    final raw = _box.get(key);
+    if (raw is Map) {
+      return ImportantReminderRecord.fromMap(raw);
+    }
+    return null;
+  }
+
+  List<ImportantReminderRecord> getAllRecords({String? userId}) {
+    final records = <ImportantReminderRecord>[];
+    for (final value in _box.values) {
+      if (value is Map) {
+        final record = ImportantReminderRecord.fromMap(value);
+        if (record != null && (userId == null || record.userId == userId)) {
+          records.add(record);
+        }
+      }
+    }
+    return records;
+  }
+
+  List<ImportantReminderRecord> getRecordsForChat(String chatId) =>
+      getAllRecords().where((r) => r.chatId == chatId).toList();
+
+  Future<void> saveRecord(ImportantReminderRecord record) =>
+      _box.put(record.storageKey, record.toMap());
+
+  Future<void> deleteRecord(String chatId, String messageId) =>
+      _box.delete(ImportantReminderRecord.buildStorageKey(chatId, messageId));
+
+  bool isOverdue(String chatId, String messageId, {String? userId}) {
+    final record = getRecord(chatId, messageId);
+    if (record == null) return false;
+    if (userId != null && record.userId.isNotEmpty && record.userId != userId) {
+      return false;
+    }
+    return record.isOverdue;
+  }
+}

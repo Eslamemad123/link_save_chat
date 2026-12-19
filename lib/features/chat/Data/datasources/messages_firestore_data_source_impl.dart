@@ -38,12 +38,17 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   }
 
   @override
-  Future<void> sendMessage(String chatId, String text, {bool isImportant = false}) async {
+  Future<String> sendMessage(String chatId, String text, {bool isImportant = false}) async {
     final doc = _messagesCollection(chatId).doc();
     final payload = MessagesFirestoreHelpers.buildMessagePayload(doc.id, text, isImportant: isImportant);
     await doc.set(payload);
     await MessagesChatMetaSyncHelper.syncAfterSend(_chatDoc(chatId), text, payload['createdAt']);
+    return doc.id;
   }
+
+  @override
+  Future<List<MessageModel>> getMessagesByIds(String chatId, List<String> messageIds) =>
+      MessagesFirestoreHelpers.fetchMessagesByIds(_messagesCollection(chatId), chatId, messageIds);
 
   @override
   Future<void> toggleImportant(String chatId, List<String> messageIds, bool isImportant) =>
@@ -88,9 +93,8 @@ class MessagesFirestoreDataSourceImpl implements MessagesFirestoreDataSource {
   }
 
   Future<void> _runBatch(String chatId, List<String> messageIds, void Function(WriteBatch b, DocumentReference<Map<String, dynamic>> doc) op) async {
-    final uniqueIds = MessagesFirestoreHelpers.cleanMessageIds(messageIds);
-    if (chatId.isEmpty || uniqueIds.isEmpty) return;
-    final col = _messagesCollection(chatId);
-    await MessagesFirestoreHelpers.commitInBatches(firestore, uniqueIds, (b, id) => op(b, col.doc(id)));
+    final ids = MessagesFirestoreHelpers.cleanMessageIds(messageIds);
+    if (chatId.isEmpty || ids.isEmpty) return;
+    await MessagesFirestoreHelpers.commitInBatches(firestore, ids, (b, id) => op(b, _messagesCollection(chatId).doc(id)));
   }
 }

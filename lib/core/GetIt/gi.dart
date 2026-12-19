@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 
 import '../services/auth/biometric_service.dart';
 import '../services/connectivity/connectivity_service.dart';
+import '../services/notifications/important_reminder_service.dart';
 import '../services/share_intent/share_intent_service.dart';
 import 'auth_di.dart';
 import 'chats_di.dart';
@@ -20,4 +21,7 @@ Future<void> setupServiceLocator() async {
   gi.registerLazySingleton<ConnectivityService>(() => ConnectivityService());
   gi.registerLazySingleton<ShareIntentService>(() => ShareIntentService());
   gi.registerLazySingleton<BiometricService>(() => BiometricService());
+  gi.registerLazySingleton<ImportantReminderService>(
+    () => ImportantReminderService(),
+  );
 }

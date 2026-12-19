@@ -35,7 +35,7 @@ class MessagesCubit extends Cubit<MessagesState> {
     emit(state.copyWith(searchQuery: query));
   }
 
-  Future<void> sendMessage(
+  Future<String> sendMessage(
     String chatId,
     String text, {
     bool isImportant = false,

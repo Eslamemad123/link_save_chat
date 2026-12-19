@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/utils/colors.dart';
+class MessageStatusBadgePill extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
 
-class MessageCompletedPill extends StatelessWidget {
-  const MessageCompletedPill({super.key});
+  const MessageStatusBadgePill({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color =
-        isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
-
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
       decoration: BoxDecoration(
@@ -21,10 +24,10 @@ class MessageCompletedPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle_rounded, size: 12.r, color: color),
+          Icon(icon, size: 12.r, color: color),
           SizedBox(width: 4.w),
           Text(
-            'Completed',
+            label,
             style: TextStyle(
               color: color,
               fontSize: 10.sp,

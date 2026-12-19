@@ -37,11 +37,11 @@ class ChatInfoScrollContent extends StatelessWidget {
             onAvatarBadgeTap: onEditTap,
           ),
           SizedBox(height: 24.h),
-          ChatInfoStatsSection(
-            overdueCount: 4,
-            completedCount: 28,
-            totalCount: chat.nummessage > 0 ? chat.nummessage : 42,
-          ),
+            // ChatInfoStatsSection(
+            //   overdueCount: 4,
+            //   completedCount: 28,
+            //   totalCount: chat.nummessage > 0 ? chat.nummessage : 42,
+            // ),
           SizedBox(height: 20.h),
           ChatInfoActionsContainer(
             isPinned: state.isPinned,

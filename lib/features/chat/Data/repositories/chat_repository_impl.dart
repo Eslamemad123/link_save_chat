@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../../../../core/services/cloudinary/image_upload.dart';
+import '../../../../core/services/notifications/important_reminder_service.dart';
 import '../../../home/Data/models/chat_model.dart';
 import '../../Domain/repositories/chat_repository.dart';
 import '../datasources/chat_local_data_source.dart';
@@ -9,10 +10,12 @@ import '../datasources/chat_remote_data_source.dart';
 class ChatRepositoryImpl implements ChatRepository {
   final ChatLocalDataSource chatLocalDataSource;
   final ChatRemoteDataSource chatRemoteDataSource;
+  final ImportantReminderService? reminderService;
 
   ChatRepositoryImpl({
     required this.chatLocalDataSource,
     required this.chatRemoteDataSource,
+    this.reminderService,
   });
 
   @override
@@ -80,10 +83,12 @@ class ChatRepositoryImpl implements ChatRepository {
       'date': null,
       'time': null,
     });
+    await reminderService?.cancelChatReminders(chatId);
   }
 
   @override
   Future<void> deleteChat(String chatId) async {
     chatRemoteDataSource.softDeleteChat(chatId);
+    await reminderService?.cancelChatReminders(chatId);
   }
 }

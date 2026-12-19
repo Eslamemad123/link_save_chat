@@ -2,7 +2,7 @@ import '../../Data/models/message_model.dart';
 
 abstract class MessagesRepository {
   Stream<List<MessageModel>> watchMessages(String chatId);
-  Future<void> sendMessage(
+  Future<String> sendMessage(
     String chatId,
     String text, {
     bool isImportant = false,

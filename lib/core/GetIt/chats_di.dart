@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 
+import '../services/notifications/important_reminder_service.dart';
+
 import '../../features/chat/Data/datasources/chat_local_data_source.dart';
 import '../../features/chat/Data/datasources/chat_local_data_source_impl.dart';
 import '../../features/chat/Data/datasources/chat_remote_data_source.dart';
@@ -61,6 +63,7 @@ void registerChatsDependencies(GetIt gi) {
     () => ChatRepositoryImpl(
       chatLocalDataSource: gi<ChatLocalDataSource>(),
       chatRemoteDataSource: gi<ChatRemoteDataSource>(),
+      reminderService: gi<ImportantReminderService>(),
     ),
   );
   gi.registerFactoryParam<ChatCubit, ChatModel, void>(
@@ -76,6 +79,7 @@ void registerChatsDependencies(GetIt gi) {
     () => MessagesRepositoryImpl(
       localDataSource: gi<MessagesLocalDataSource>(),
       firestoreDataSource: gi<MessagesFirestoreDataSource>(),
+      reminderService: gi<ImportantReminderService>(),
     ),
   );
   gi.registerFactory<MessagesCubit>(

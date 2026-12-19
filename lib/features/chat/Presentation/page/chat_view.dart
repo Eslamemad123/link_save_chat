@@ -9,8 +9,9 @@ import '../widget/chat_view_body.dart';
 
 class ChatView extends StatelessWidget {
   final ChatModel chat;
+  final String? targetMessageId;
 
-  const ChatView({super.key, required this.chat});
+  const ChatView({super.key, required this.chat, this.targetMessageId});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +22,7 @@ class ChatView extends StatelessWidget {
       ],
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: ChatViewBody(chat: chat),
+        body: ChatViewBody(chat: chat, targetMessageId: targetMessageId),
       ),
     );
   }
