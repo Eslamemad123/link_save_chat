@@ -46,8 +46,9 @@ class ChatInfoScrollContent extends StatelessWidget {
           ChatInfoActionsContainer(
             isPinned: state.isPinned,
             onPinChanged: (val) => context.read<ChatCubit>().togglePin(val),
-            isMuted: state.isMuted,
-            onMuteChanged: (val) => context.read<ChatCubit>().toggleMute(val),
+            isNotificationsEnabled: state.isNotificationsEnabled,
+            onNotificationsChanged: (val) =>
+                context.read<ChatCubit>().toggleNotifications(val),
             isLocked: state.isLocked,
             onLockChanged: (val) =>
                 ChatInfoDialogs.handleLockToggle(context, val),

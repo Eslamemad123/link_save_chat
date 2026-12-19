@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../../../../core/services/cloudinary/image_upload.dart';
+import '../../../../core/services/notifications/important_reminder_service.dart';
 import '../../Domain/repositories/chats_repository.dart';
 import '../datasources/categories_local_data_source.dart';
 import '../datasources/chats_local_data_source.dart';
@@ -12,22 +13,33 @@ class ChatsRepositoryImpl implements ChatsRepository {
   final ChatsLocalDataSource chatsLocalDataSource;
   final CategoriesLocalDataSource categoriesLocalDataSource;
   final ChatsRemoteDataSource chatsRemoteDataSource;
+  final ImportantReminderService? reminderService;
 
   ChatsRepositoryImpl({
     required this.chatsLocalDataSource,
     required this.categoriesLocalDataSource,
     required this.chatsRemoteDataSource,
+    this.reminderService,
   });
 
+  List<ChatModel> _syncChatSettings(List<ChatModel> chats) {
+    for (final chat in chats) {
+      reminderService?.syncChatNotificationSetting(chat.id, chat.boolNotification);
+    }
+    return chats;
+  }
+
   @override
-  Stream<List<ChatModel>> watchChats() => chatsRemoteDataSource.watchChats();
+  Stream<List<ChatModel>> watchChats() =>
+      chatsRemoteDataSource.watchChats().map(_syncChatSettings);
 
   @override
   Stream<List<CategoryModel>> watchCategories() =>
       chatsRemoteDataSource.watchCategories();
 
   @override
-  Future<List<ChatModel>> getChats() => chatsRemoteDataSource.fetchAllChats();
+  Future<List<ChatModel>> getChats() async =>
+      _syncChatSettings(await chatsRemoteDataSource.fetchAllChats());
 
   @override
   Future<List<CategoryModel>> getCategories() =>
@@ -48,6 +60,7 @@ class ChatsRepositoryImpl implements ChatsRepository {
     );
 
     chatsRemoteDataSource.pushChat(createdChat.toJson(isCreate: true));
+    await reminderService?.syncChatNotificationSetting(chatId, createdChat.boolNotification);
 
     if (imageFile != null) {
       _uploadAndSyncChatImage(chatId, imageFile);
@@ -55,16 +68,11 @@ class ChatsRepositoryImpl implements ChatsRepository {
   }
 
   void _uploadAndSyncChatImage(String chatId, File file) {
-    uploadChatImageBackground(file)
-        .then((secureUrl) {
-          if (secureUrl != null && secureUrl.isNotEmpty) {
-            chatsRemoteDataSource.updateChatFields(chatId, {
-              'image': secureUrl,
-              'iconUrl': secureUrl,
-            });
-          }
-        })
-        .catchError((_) {});
+    uploadChatImageBackground(file).then((url) {
+      if (url != null && url.isNotEmpty) {
+        chatsRemoteDataSource.updateChatFields(chatId, {'image': url, 'iconUrl': url});
+      }
+    }).catchError((_) {});
   }
 
   @override

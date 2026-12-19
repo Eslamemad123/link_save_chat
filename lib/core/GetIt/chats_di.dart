@@ -48,6 +48,7 @@ void registerChatsDependencies(GetIt gi) {
       chatsLocalDataSource: gi<ChatsLocalDataSource>(),
       categoriesLocalDataSource: gi<CategoriesLocalDataSource>(),
       chatsRemoteDataSource: gi<ChatsRemoteDataSource>(),
+      reminderService: gi<ImportantReminderService>(),
     ),
   );
   gi.registerLazySingleton<ChatLocalDataSource>(

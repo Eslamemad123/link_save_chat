@@ -89,11 +89,11 @@ class _FakeMessagesRepository implements MessagesRepository {
   ) async {}
 
   @override
-  Future<void> sendMessage(
+  Future<String> sendMessage(
     String chatId,
     String text, {
     bool isImportant = false,
-  }) async {}
+  }) async => '';
 
   @override
   Future<void> toggleCompleted(
@@ -207,6 +207,7 @@ void main() {
                     ),
                     Expanded(
                       child: MessagesListView(
+                        chatId: 'chat_1',
                         messages: controller.messages,
                         selectedIds: controller.selectedIds,
                         isSelectionMode: controller.isSelectionMode,
@@ -305,6 +306,7 @@ void main() {
                     ),
                     Expanded(
                       child: MessagesListView(
+                        chatId: 'chat_1',
                         messages: controller.messages,
                         selectedIds: controller.selectedIds,
                         isSelectionMode: controller.isSelectionMode,

@@ -7,6 +7,33 @@ import 'local_notification_plugin_helper.dart';
 class ImportantReminderSyncHelper {
   const ImportantReminderSyncHelper._();
 
+  static Future<void> scheduleRecord(
+    LocalNotificationPluginHelper plugin,
+    ImportantReminderRecord r,
+  ) =>
+      plugin.scheduleReminder(
+        id: r.notificationId,
+        remindAt: r.remindAt,
+        chatId: r.chatId,
+        messageId: r.messageId,
+        taskText: r.text,
+      );
+
+  static Future<void> applyChatNotificationSetting({
+    required ImportantReminderStore store,
+    required LocalNotificationPluginHelper plugin,
+    required String chatId,
+    required bool enabled,
+  }) async {
+    for (final record in store.getRecordsForChat(chatId)) {
+      if (!enabled) {
+        await plugin.cancel(record.notificationId);
+      } else if (!record.isOverdue) {
+        await scheduleRecord(plugin, record);
+      }
+    }
+  }
+
   static Future<void> cancelMany({
     required ImportantReminderStore store,
     required LocalNotificationPluginHelper plugin,

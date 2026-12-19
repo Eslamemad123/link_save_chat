@@ -23,7 +23,12 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final reminderService = gi<ImportantReminderService>();
+    final reminderService = gi.isRegistered<ImportantReminderService>()
+        ? gi<ImportantReminderService>()
+        : null;
+    if (reminderService == null) {
+      return _buildContainer(isDark, false);
+    }
 
     return ListenableBuilder(
       listenable: reminderService,
@@ -31,25 +36,27 @@ class MessageBubble extends StatelessWidget {
         final isOverdue = !message.isCompleted &&
             message.isImportant &&
             reminderService.isOverdue(message.chatId, message.id);
-        final colors = _resolveColors(isDark, isOverdue);
-        final borderColor = isSelected
-            ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
-            : isHighlighted
-                ? (isDark
-                    ? AppColors.taskImportantDark
-                    : AppColors.taskImportantLight)
-                : AppColors.transparent;
-
-        return MessageBubbleContainer(
-          message: message,
-          bubbleColor: colors.$1,
-          textColor: colors.$2,
-          pillBackgroundColor: colors.$3,
-          borderColor: borderColor,
-          isSelectionMode: isSelectionMode,
-          isOverdue: isOverdue,
-        );
+        return _buildContainer(isDark, isOverdue);
       },
+    );
+  }
+
+  MessageBubbleContainer _buildContainer(bool isDark, bool isOverdue) {
+    final colors = _resolveColors(isDark, isOverdue);
+    final borderColor = isSelected
+        ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+        : isHighlighted
+            ? (isDark ? AppColors.taskImportantDark : AppColors.taskImportantLight)
+            : AppColors.transparent;
+
+    return MessageBubbleContainer(
+      message: message,
+      bubbleColor: colors.$1,
+      textColor: colors.$2,
+      pillBackgroundColor: colors.$3,
+      borderColor: borderColor,
+      isSelectionMode: isSelectionMode,
+      isOverdue: isOverdue,
     );
   }
 

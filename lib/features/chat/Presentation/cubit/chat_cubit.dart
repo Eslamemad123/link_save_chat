@@ -49,6 +49,8 @@ class ChatCubit extends Cubit<ChatState> {
     () => repository.toggleMute(state.chat.id, isMuted),
   );
 
+  Future<void> toggleNotifications(bool enabled) => toggleMute(!enabled);
+
   Future<void> toggleLock(bool isLocked) => _applyUpdate(
     state.chat.copyWith(isLocked: isLocked),
     () => repository.toggleLock(state.chat.id, isLocked),

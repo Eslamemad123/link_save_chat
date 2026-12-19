@@ -11,8 +11,8 @@ import 'chat_info_wallpaper_preview.dart';
 class ChatInfoActionsContainer extends StatelessWidget {
   final bool isPinned;
   final ValueChanged<bool> onPinChanged;
-  final bool isMuted;
-  final ValueChanged<bool> onMuteChanged;
+  final bool isNotificationsEnabled;
+  final ValueChanged<bool> onNotificationsChanged;
   final bool isLocked;
   final ValueChanged<bool> onLockChanged;
   final VoidCallback? onWallpaperTap;
@@ -25,8 +25,8 @@ class ChatInfoActionsContainer extends StatelessWidget {
     super.key,
     required this.isPinned,
     required this.onPinChanged,
-    required this.isMuted,
-    required this.onMuteChanged,
+    required this.isNotificationsEnabled,
+    required this.onNotificationsChanged,
     required this.isLocked,
     required this.onLockChanged,
     this.onWallpaperTap,
@@ -57,9 +57,9 @@ class ChatInfoActionsContainer extends StatelessWidget {
           const ChatInfoDivider(),
           ChatInfoSwitchTile(
             icon: AppIcons.notification,
-            title: 'Mute Notifications',
-            value: isMuted,
-            onChanged: onMuteChanged,
+            title: 'Notifications',
+            value: isNotificationsEnabled,
+            onChanged: onNotificationsChanged,
           ),
           const ChatInfoDivider(),
           ChatInfoSwitchTile(

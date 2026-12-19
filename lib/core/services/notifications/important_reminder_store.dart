@@ -4,15 +4,25 @@ import 'important_reminder_record.dart';
 
 class ImportantReminderStore {
   static const String boxName = 'important_reminders';
+  static const String _chatNotifPrefix = 'chat_notif_enabled::';
 
   Box get _box => Hive.box(boxName);
+
+  bool hasChatNotificationSetting(String chatId) =>
+      _box.containsKey('$_chatNotifPrefix$chatId');
+
+  bool isChatNotificationsEnabled(String chatId) {
+    final value = _box.get('$_chatNotifPrefix$chatId');
+    return value is bool ? value : true;
+  }
+
+  Future<void> setChatNotificationsEnabled(String chatId, bool enabled) =>
+      _box.put('$_chatNotifPrefix$chatId', enabled);
 
   ImportantReminderRecord? getRecord(String chatId, String messageId) {
     final key = ImportantReminderRecord.buildStorageKey(chatId, messageId);
     final raw = _box.get(key);
-    if (raw is Map) {
-      return ImportantReminderRecord.fromMap(raw);
-    }
+    if (raw is Map) return ImportantReminderRecord.fromMap(raw);
     return null;
   }
 

@@ -22,8 +22,10 @@ class ChatRepositoryImpl implements ChatRepository {
   ChatModel? getChat(String chatId) => chatLocalDataSource.getChat(chatId);
 
   @override
-  Stream<ChatModel?> watchChat(String chatId) =>
-      chatRemoteDataSource.watchChat(chatId);
+  Stream<ChatModel?> watchChat(String chatId) => chatRemoteDataSource.watchChat(chatId).map((chat) {
+    if (chat != null) reminderService?.syncChatNotificationSetting(chat.id, chat.boolNotification);
+    return chat;
+  });
 
   @override
   Future<void> updateChat(ChatModel chat, {File? newImageFile}) async {
@@ -60,6 +62,7 @@ class ChatRepositoryImpl implements ChatRepository {
     chatRemoteDataSource.updateChatFields(chatId, {
       'boolNotification': !isMuted,
     });
+    await reminderService?.setChatNotificationsEnabled(chatId, !isMuted);
   }
 
   @override

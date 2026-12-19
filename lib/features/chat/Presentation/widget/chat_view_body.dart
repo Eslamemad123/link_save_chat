@@ -85,11 +85,7 @@ class _ChatViewBodyState extends State<ChatViewBody> {
                   ChatInputBar(
                     onSendMessage: _controller.sendMessage,
                     editingMessage: _editController.editingMessage,
-                    onConfirmEdit: (text) => ChatSelectionActionsHandler.handleEditConfirm(
-                      context,
-                      _editController,
-                      text,
-                    ),
+                    onConfirmEdit: (text) => ChatSelectionActionsHandler.handleEditConfirm(context, _editController, text),
                     onCancelEdit: _editController.cancelEditing,
                   ),
                 ],

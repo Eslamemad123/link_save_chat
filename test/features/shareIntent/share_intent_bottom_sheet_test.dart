@@ -49,12 +49,13 @@ class _SpyMessagesRepository implements MessagesRepository {
       const Stream.empty();
 
   @override
-  Future<void> sendMessage(
+  Future<String> sendMessage(
     String chatId,
     String text, {
     bool isImportant = false,
   }) async {
     sentMessages.add((chatId: chatId, text: text, isImportant: isImportant));
+    return 'msg_${sentMessages.length}';
   }
 
   @override
