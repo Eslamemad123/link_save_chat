@@ -165,4 +165,11 @@ class AppColors {
   static const Color messageTimePillBackground = Color(0x33000000);
   static const Color chatEditOverlayLight = Color(0x40000000);
   static const Color chatEditOverlayDark = Color(0x73000000);
+
+  static const Color switchInactiveTrackLight = Color(0xFFCBD5E1);
+  static const Color switchInactiveTrackDark = Color(0xFF334155);
+  static const Color wallpaperPreviewBgLight = Color(0xFFF3EFE6);
+  static const Color wallpaperPreviewBgDark = Color(0xFF25231E);
+  static const Color wallpaperPreviewLineLight = Color(0xFFE0D9C8);
+  static const Color wallpaperPreviewLineDark = Color(0xFF3A362E);
 }

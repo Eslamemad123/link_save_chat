@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/utils/colors.dart';
+
+import 'settings_account_header.dart';
+import 'settings_card_container.dart';
+import 'settings_soft_action_button.dart';
+
+class SettingsAccountCard extends StatelessWidget {
+  final VoidCallback onLinkedDevicesTap;
+  final VoidCallback onQrScanTap;
+
+  const SettingsAccountCard({
+    super.key,
+    required this.onLinkedDevicesTap,
+    required this.onQrScanTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final buttonRadius = BorderRadius.circular(14.r);
+
+    return SettingsCardContainer(
+      padding: EdgeInsets.all(16.r),
+      child: Column(
+        children: [
+          const SettingsAccountHeader(
+            initial: 'U',
+            username: 'Username',
+            email: 'user@example.com',
+          ),
+          SizedBox(height: 16.h),
+          Row(
+            children: [
+              Expanded(
+                child: Material(
+                  color: AppColors.brandBlue,
+                  borderRadius: buttonRadius,
+                  child: InkWell(
+                    onTap: onLinkedDevicesTap,
+                    borderRadius: buttonRadius,
+                    child: SizedBox(
+                      height: 46.h,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.laptop_mac_rounded,
+                            color: AppColors.white,
+                            size: 19.r,
+                          ),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'Linked Devices',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              SettingsSoftActionButton(
+                icon: Icons.qr_code_scanner_rounded,
+                width: 46.w,
+                height: 46.h,
+                borderRadius: 14.r,
+                onTap: onQrScanTap,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

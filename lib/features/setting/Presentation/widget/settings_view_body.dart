@@ -1,58 +1,63 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/components/buttons/main_button.dart';
-import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
-import 'package:link_savw_chat/core/routes/navigation.dart';
-import 'package:link_savw_chat/core/routes/routes.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
-import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
-import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_state.dart';
-import 'package:link_savw_chat/features/shareIntent/Presentation/widget/share_intent_bottom_sheet.dart';
-import 'settings_logout_button.dart';
 
-class SettingsViewBody extends StatelessWidget {
+import 'settings_account_card.dart';
+import 'settings_appearance_card.dart';
+import 'settings_preferences_card.dart';
+import 'settings_section_header.dart';
+import 'settings_wallpaper_card.dart';
+
+class SettingsViewBody extends StatefulWidget {
   const SettingsViewBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {
-        if (state is LogoutSuccess || state is AuthUnauthenticated) {
-          pushAndRemoveUntil(context, Routes.login);
-        } else if (state is AuthError) {
-          showMyDialog(context, state.message, type: DialogType.error);
-        }
-      },
-      builder: (context, state) {
-        final isLoading = state is AuthLoading;
+  State<SettingsViewBody> createState() => _SettingsViewBodyState();
+}
 
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MainButton(
-                  buttonText: 'Open Sheet',
-                  onPressed: () => ShareIntentBottomSheet.show(context),
-                  icon: Icon(
-                    Icons.expand_less_rounded,
-                    color: AppColors.white,
-                    size: 20.r,
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                SettingsLogoutButton(
-                  isLoading: isLoading,
-                  onPressed: () => context.read<AuthCubit>().logout(),
-                ),
-              ],
-            ),
+class _SettingsViewBodyState extends State<SettingsViewBody> {
+  bool _isDarkMode = false;
+  int _selectedColorIndex = 0;
+  bool _notificationsEnabled = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SettingsSectionHeader(title: 'Account'),
+          SettingsAccountCard(
+            onLinkedDevicesTap: () {},
+            onQrScanTap: () {},
           ),
-        );
-      },
+          const SettingsSectionHeader(title: 'Appearance'),
+          SettingsAppearanceCard(
+            isDarkMode: _isDarkMode,
+            onDarkModeChanged: (value) {
+              setState(() => _isDarkMode = value);
+            },
+            selectedColorIndex: _selectedColorIndex,
+            onColorSelected: (index) {
+              setState(() => _selectedColorIndex = index);
+            },
+          ),
+          const SettingsSectionHeader(title: 'Chat Wallpaper'),
+          SettingsWallpaperCard(
+            onBuiltInTap: () {},
+            onGalleryTap: () {},
+          ),
+          const SettingsSectionHeader(title: 'General Preferences'),
+          SettingsPreferencesCard(
+            notificationsEnabled: _notificationsEnabled,
+            onNotificationsChanged: (value) {
+              setState(() => _notificationsEnabled = value);
+            },
+            onLanguageTap: () {},
+            onCloudSyncTap: () {},
+          ),
+        ],
+      ),
     );
   }
 }
-
