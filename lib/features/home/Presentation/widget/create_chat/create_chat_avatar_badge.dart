@@ -17,7 +17,7 @@ class CreateChatAvatarBadge extends StatelessWidget {
         width: 30.w,
         height: 30.h,
         decoration: BoxDecoration(
-          color: AppColors.brandBlue,
+          color: Theme.of(context).colorScheme.primary,
           shape: BoxShape.circle,
           border: Border.all(color: AppColors.white, width: 2.w),
           boxShadow: [

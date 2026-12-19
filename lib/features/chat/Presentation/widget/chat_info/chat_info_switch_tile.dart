@@ -49,7 +49,7 @@ class ChatInfoSwitchTile extends StatelessWidget {
           ),
           Switch(
             value: value,
-            activeTrackColor: AppColors.brandBlue,
+            activeTrackColor: Theme.of(context).colorScheme.primary,
             activeThumbColor: AppColors.white,
             onChanged: onChanged,
           ),

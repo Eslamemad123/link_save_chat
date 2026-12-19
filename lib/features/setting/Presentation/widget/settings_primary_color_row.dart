@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/core/utils/theme.dart';
 
 import 'settings_color_circle.dart';
 
@@ -14,17 +15,10 @@ class SettingsPrimaryColorRow extends StatelessWidget {
     required this.onColorSelected,
   });
 
-  static const List<Color> _accentColors = [
-    AppColors.brandBlue,
-    AppColors.avatarGreen,
-    AppColors.purplePrimary,
-    AppColors.messageWarningYellowLight,
-    AppColors.messageFailedRedLight,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    const colors = AppTheme.primaryColors;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
@@ -45,11 +39,11 @@ class SettingsPrimaryColorRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: List.generate(
-              _accentColors.length,
+              colors.length,
               (index) => Padding(
                 padding: EdgeInsets.only(left: index == 0 ? 0 : 4.w),
                 child: SettingsColorCircle(
-                  color: _accentColors[index],
+                  color: colors[index],
                   isSelected: selectedIndex == index,
                   onTap: () => onColorSelected(index),
                 ),

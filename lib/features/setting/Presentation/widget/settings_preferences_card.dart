@@ -26,20 +26,20 @@ class SettingsPreferencesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     final sub = isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight;
     final greenFg = isDark ? AppColors.taskCompletedDark : AppColors.taskCompletedLight;
     final greenBg = isDark ? AppColors.greenContainerDark : AppColors.greenContainerLight;
     final amberFg = isDark ? AppColors.taskImportantDark : AppColors.taskImportantLight;
     final amberBg = isDark ? AppColors.amberContainerDark : AppColors.amberContainerLight;
-    final blueBg = isDark ? AppColors.iconContainerDark : AppColors.iconContainerLight;
 
     return SettingsCardContainer(
       child: Column(
         children: [
           SettingsTileItem(
             icon: Icons.language_rounded,
-            iconColor: isDark ? AppColors.primaryDark : AppColors.brandBlue,
-            iconBackgroundColor: blueBg,
+            iconColor: colorScheme.onPrimaryContainer,
+            iconBackgroundColor: colorScheme.primaryContainer,
             title: 'Language',
             onTap: onLanguageTap,
             trailing: SettingsLanguageTrailing(label: 'English', color: sub),

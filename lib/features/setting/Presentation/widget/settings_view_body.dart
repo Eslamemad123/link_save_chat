@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/theme/theme_cubit.dart';
 
 import 'settings_account_card.dart';
 import 'settings_appearance_card.dart';
@@ -15,12 +17,13 @@ class SettingsViewBody extends StatefulWidget {
 }
 
 class _SettingsViewBodyState extends State<SettingsViewBody> {
-  bool _isDarkMode = false;
-  int _selectedColorIndex = 0;
   bool _notificationsEnabled = true;
 
   @override
   Widget build(BuildContext context) {
+    final themeState = context.watch<ThemeCubit>().state;
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
       child: Column(
@@ -33,13 +36,13 @@ class _SettingsViewBodyState extends State<SettingsViewBody> {
           ),
           const SettingsSectionHeader(title: 'Appearance'),
           SettingsAppearanceCard(
-            isDarkMode: _isDarkMode,
+            isDarkMode: isDarkMode,
             onDarkModeChanged: (value) {
-              setState(() => _isDarkMode = value);
+              context.read<ThemeCubit>().setDarkMode(value);
             },
-            selectedColorIndex: _selectedColorIndex,
+            selectedColorIndex: themeState.selectedColorIndex,
             onColorSelected: (index) {
-              setState(() => _selectedColorIndex = index);
+              context.read<ThemeCubit>().selectPrimaryColor(index);
             },
           ),
           const SettingsSectionHeader(title: 'Chat Wallpaper'),

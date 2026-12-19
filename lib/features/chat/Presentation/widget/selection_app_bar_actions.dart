@@ -40,7 +40,7 @@ class SelectionAppBarActions extends StatelessWidget {
     final checkColor = isDark
         ? AppColors.taskCompletedDark
         : AppColors.taskCompletedLight;
-    final editColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final editColor = Theme.of(context).colorScheme.onPrimaryContainer;
     final deleteColor = isDark
         ? AppColors.messageFailedRedDark
         : AppColors.messageFailedRedLight;

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:link_savw_chat/components/inputs/password_visibility_toggle.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
+import 'package:link_savw_chat/components/inputs/main_text_form_field_decoration.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
 
 class MainTextFormField extends StatefulWidget {
@@ -60,69 +58,17 @@ class _MainTextFormFieldState extends State<MainTextFormField> {
     _isObscure = widget.ispassword;
   }
 
-  void _toggleObscure() {
-    setState(() {
-      _isObscure = !_isObscure;
-    });
-  }
+  void _toggleObscure() => setState(() => _isObscure = !_isObscure);
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderRadius = BorderRadius.circular(16.r);
 
-    Widget? prefix;
-    if (widget.prefixWidget != null) {
-      prefix = widget.prefixWidget;
-    } else if (widget.prefixIcon != null) {
-      prefix = Padding(
-        padding: EdgeInsets.symmetric(horizontal: 14.w),
-        child: SvgPicture.asset(
-          widget.prefixIcon!,
-          width: 20.w,
-          height: 20.h,
-          fit: BoxFit.scaleDown,
-          colorFilter: const ColorFilter.mode(
-            AppColors.brandBlue,
-            BlendMode.srcIn,
-          ),
-        ),
-      );
-    }
-
-    Widget? suffix;
-    if (widget.ispassword) {
-      suffix = PasswordVisibilityToggle(
-        isObscure: _isObscure,
-        onPressed: _toggleObscure,
-      );
-    } else if (widget.sufixWidget != null) {
-      suffix = widget.sufixWidget;
-    } else if (widget.sufixIcon != null) {
-      suffix = Padding(
-        padding: EdgeInsets.all(12.r),
-        child: SvgPicture.asset(
-          widget.sufixIcon!,
-          width: 20.w,
-          height: 20.h,
-        ),
-      );
-    }
-
     return Container(
-      decoration: BoxDecoration(
-        color: widget.colorFill ??
-            (isDark ? AppColors.inputFillDark : AppColors.inputFillLight),
+      decoration: buildMainInputBoxDecoration(
+        context,
         borderRadius: borderRadius,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: AppColors.shadowLight,
-                  blurRadius: 12.r,
-                  offset: Offset(0, 4.h),
-                ),
-              ],
+        colorFill: widget.colorFill,
       ),
       child: TextFormField(
         controller: widget.controller,
@@ -136,47 +82,18 @@ class _MainTextFormFieldState extends State<MainTextFormField> {
         readOnly: widget.readOnly,
         onTap: widget.onTap,
         style: AppFontStyles.font14RegularInput(context),
-        decoration: InputDecoration(
-          hintText: widget.hint,
-          hintStyle: AppFontStyles.font14RegularHint(context),
-          labelText: widget.label,
-          labelStyle: AppFontStyles.font14RegularHint(context),
-          prefixIcon: prefix,
-          suffixIcon: suffix,
-          filled: true,
-          fillColor: AppColors.transparent,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 16.w,
-            vertical: 16.h,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: borderRadius,
-            borderSide: BorderSide(
-              color: isDark
-                  ? AppColors.cardBorderDark
-                  : AppColors.cardBorderLight,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: borderRadius,
-            borderSide: const BorderSide(
-              color: AppColors.brandBlue,
-              width: 1.5,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: borderRadius,
-            borderSide: const BorderSide(
-              color: AppColors.error,
-            ),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: borderRadius,
-            borderSide: const BorderSide(
-              color: AppColors.error,
-              width: 1.5,
-            ),
-          ),
+        decoration: buildMainInputDecoration(
+          context,
+          borderRadius: borderRadius,
+          hint: widget.hint,
+          label: widget.label,
+          prefixIcon: widget.prefixIcon,
+          prefixWidget: widget.prefixWidget,
+          sufixIcon: widget.sufixIcon,
+          sufixWidget: widget.sufixWidget,
+          isPassword: widget.ispassword,
+          isObscure: _isObscure,
+          onToggleObscure: _toggleObscure,
         ),
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 
 class ShareLinkThumbnailStatus extends StatelessWidget {
   final bool showLoading;
@@ -12,8 +11,7 @@ class ShareLinkThumbnailStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = isDark ? AppColors.primaryDark : AppColors.brandBlue;
+    final accentColor = Theme.of(context).colorScheme.onPrimaryContainer;
 
     return Center(
       child: showLoading

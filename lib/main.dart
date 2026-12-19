@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
@@ -7,6 +8,8 @@ import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/cache/LocalHelper.dart';
 import 'package:link_savw_chat/core/services/notifications/important_reminder_service.dart';
 import 'package:link_savw_chat/core/services/share_intent/share_intent_service.dart';
+import 'package:link_savw_chat/core/theme/theme_cubit.dart';
+import 'package:link_savw_chat/core/theme/theme_state.dart';
 import 'package:link_savw_chat/core/utils/theme.dart';
 import 'package:link_savw_chat/firebase_options.dart';
 
@@ -62,19 +65,26 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(375, 812),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.system,
-          routerConfig: Routes.routes,
-        );
-      },
+    return BlocProvider.value(
+      value: gi<ThemeCubit>(),
+      child: ScreenUtilInit(
+        designSize: const Size(375, 812),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) {
+          return BlocBuilder<ThemeCubit, ThemeState>(
+            builder: (context, themeState) {
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme(themeState.primaryColor),
+                darkTheme: AppTheme.darkTheme(themeState.primaryColor),
+                themeMode: themeState.themeMode,
+                routerConfig: Routes.routes,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

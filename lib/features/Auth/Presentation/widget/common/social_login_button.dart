@@ -62,7 +62,9 @@ class SocialLoginButton extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isDark ? AppColors.white : AppColors.brandBlue,
+                      isDark
+                          ? AppColors.white
+                          : Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 )

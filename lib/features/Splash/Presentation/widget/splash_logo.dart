@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/animations.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:lottie/lottie.dart';
 
 class SplashLogo extends StatelessWidget {
@@ -10,6 +9,7 @@ class SplashLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = Theme.of(context).colorScheme.primary;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -20,9 +20,7 @@ class SplashLogo extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: isDark
-                    ? AppColors.splashGlowDark
-                    : AppColors.splashGlowLight,
+                color: primary.withValues(alpha: isDark ? 0.3 : 0.2),
                 blurRadius: 60.r,
                 spreadRadius: 25.r,
               ),

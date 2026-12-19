@@ -13,17 +13,18 @@ class SignUpCheckboxBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = Theme.of(context).colorScheme.primary;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: 22.w,
       height: 22.h,
       decoration: BoxDecoration(
-        color: isChecked ? AppColors.brandBlue : AppColors.transparent,
+        color: isChecked ? primary : AppColors.transparent,
         borderRadius: BorderRadius.circular(6.r),
         border: Border.all(
           color: isChecked
-              ? AppColors.brandBlue
+              ? primary
               : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight),
           width: 1.5,
         ),

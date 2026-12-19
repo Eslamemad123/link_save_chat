@@ -9,7 +9,6 @@ import '../../../../core/routes/routes.dart';
 import '../../../../core/services/auth/biometric_service.dart';
 import '../../../../core/services/notifications/important_reminder_service.dart';
 import '../../../../core/services/share_intent/share_intent_service.dart';
-import '../../../../core/utils/colors.dart';
 import '../../../home/Data/models/chat_model.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
@@ -68,8 +67,10 @@ class _HomeViewBodyState extends State<HomeViewBody> {
             builder: (context, state) {
               if (state.status == HomeStatus.loading &&
                   state.allChats.isEmpty) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.brandBlue),
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 );
               }
 

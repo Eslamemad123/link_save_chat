@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/colors.dart';
 import '../../Data/models/chat_model.dart';
 import 'chat_empty.dart';
 import 'list_chats.dart';
@@ -24,7 +23,7 @@ class ChatListView extends StatelessWidget {
     if (chats.isEmpty) {
       return RefreshIndicator(
         onRefresh: onRefresh,
-        color: AppColors.brandBlue,
+        color: Theme.of(context).colorScheme.primary,
         child: ChatEmpty(isDark: isDark),
       );
     }

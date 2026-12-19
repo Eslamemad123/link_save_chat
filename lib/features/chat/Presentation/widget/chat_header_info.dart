@@ -40,8 +40,8 @@ class ChatHeaderInfo extends StatelessWidget {
             Container(
               width: 6.r,
               height: 6.r,
-              decoration: const BoxDecoration(
-                color: AppColors.brandBlue,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
                 shape: BoxShape.circle,
               ),
             ),

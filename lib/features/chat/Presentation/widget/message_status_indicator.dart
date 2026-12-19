@@ -27,7 +27,7 @@ class MessageStatusIndicator extends StatelessWidget {
           height: 16.w,
           child: CircularProgressIndicator(
             strokeWidth: 2.w,
-            color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+            color: Theme.of(context).colorScheme.onPrimaryContainer,
           ),
         ),
       );

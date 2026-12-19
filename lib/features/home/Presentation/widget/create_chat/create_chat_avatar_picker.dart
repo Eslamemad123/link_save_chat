@@ -1,13 +1,11 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'create_chat_avatar_badge.dart';
+import 'create_chat_avatar_image.dart';
 
 class CreateChatAvatarPicker extends StatelessWidget {
   final String icon;
@@ -31,62 +29,9 @@ class CreateChatAvatarPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg =
-        backgroundColor ??
-        (isDark
-            ? AppColors.avatarBackgroundDark
-            : AppColors.avatarBackgroundLight);
-    final ic = iconColor ?? AppColors.brandBlue;
-
-    Widget? displayImage;
-    if (imageBytes != null) {
-      displayImage = Image.memory(
-        imageBytes!,
-        width: 96.w,
-        height: 96.h,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => SvgPicture.asset(icon),
-      );
-    } else if (imageFile != null && !kIsWeb) {
-      displayImage = Image.file(
-        imageFile!,
-        width: 96.w,
-        height: 96.h,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => SvgPicture.asset(icon),
-      );
-    } else if (imageUrl != null && imageUrl!.trim().isNotEmpty) {
-      final isOnline =
-          imageUrl!.startsWith('http://') || imageUrl!.startsWith('https://');
-      if (isOnline) {
-        displayImage = CachedNetworkImage(
-          imageUrl: imageUrl!,
-          width: 96.w,
-          height: 96.h,
-          fit: BoxFit.cover,
-          placeholder: (_, _) => Center(
-            child: SizedBox(
-              width: 24.w,
-              height: 24.h,
-              child: CircularProgressIndicator(strokeWidth: 2.w, color: ic),
-            ),
-          ),
-          errorWidget: (_, _, _) => SvgPicture.asset(icon),
-        );
-      } else if (!kIsWeb) {
-        final file = File(imageUrl!);
-        if (file.existsSync()) {
-          displayImage = Image.file(
-            file,
-            width: 96.w,
-            height: 96.h,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => SvgPicture.asset(icon),
-          );
-        }
-      }
-    }
+    final colorScheme = Theme.of(context).colorScheme;
+    final bg = backgroundColor ?? colorScheme.primaryContainer;
+    final ic = iconColor ?? colorScheme.primary;
 
     return Center(
       child: SizedBox(
@@ -103,7 +48,13 @@ class CreateChatAvatarPicker extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: displayImage ?? SvgPicture.asset(icon),
+                child: CreateChatAvatarImage(
+                  fallbackIcon: icon,
+                  loaderColor: ic,
+                  imageFile: imageFile,
+                  imageBytes: imageBytes,
+                  imageUrl: imageUrl,
+                ),
               ),
             ),
             Positioned(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 
 class SettingsSoftActionButton extends StatelessWidget {
   final IconData icon;
@@ -22,10 +21,9 @@ class SettingsSoftActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor =
-        isDark ? AppColors.iconContainerDark : AppColors.iconContainerLight;
-    final fgColor = isDark ? AppColors.primaryDark : AppColors.brandBlue;
+    final colorScheme = Theme.of(context).colorScheme;
+    final bgColor = colorScheme.primaryContainer;
+    final fgColor = colorScheme.onPrimaryContainer;
     final radius = BorderRadius.circular(borderRadius ?? 12.r);
 
     return Material(

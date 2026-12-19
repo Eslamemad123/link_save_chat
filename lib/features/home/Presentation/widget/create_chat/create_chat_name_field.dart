@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 
 class CreateChatNameField extends StatelessWidget {
   final TextEditingController controller;
@@ -24,7 +23,7 @@ class CreateChatNameField extends StatelessWidget {
         child: Icon(
           Icons.edit_outlined,
           size: 20.r,
-          color: AppColors.brandBlue,
+          color: Theme.of(context).colorScheme.primary,
         ),
       ),
     );

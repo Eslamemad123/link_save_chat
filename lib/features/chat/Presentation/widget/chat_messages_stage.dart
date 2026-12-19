@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../state/chat_selection_controller.dart';
@@ -30,8 +29,7 @@ class ChatMessagesStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final loaderColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final loaderColor = Theme.of(context).colorScheme.onPrimaryContainer;
     final visibleMessages = controller.filteredMessages;
 
     return Stack(

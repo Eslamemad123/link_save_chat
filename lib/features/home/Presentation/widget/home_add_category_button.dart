@@ -37,7 +37,10 @@ class HomeAddCategoryButton extends StatelessWidget {
 
           child: SvgPicture.asset(
             AppIcons.file,
-            colorFilter: ColorFilter.mode(AppColors.brandBlue, .srcIn),
+            colorFilter: ColorFilter.mode(
+              Theme.of(context).colorScheme.onPrimaryContainer,
+              BlendMode.srcIn,
+            ),
           ),
         ),
       ),

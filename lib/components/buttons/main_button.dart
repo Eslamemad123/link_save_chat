@@ -32,7 +32,8 @@ class MainButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(borderRadius ?? 28.r);
-    final buttonColor = backgroundColor ?? AppColors.brandBlue;
+    final buttonColor =
+        backgroundColor ?? Theme.of(context).colorScheme.primary;
 
     return Container(
       width: width ?? double.infinity,

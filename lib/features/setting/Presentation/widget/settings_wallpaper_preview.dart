@@ -41,7 +41,7 @@ class SettingsWallpaperPreview extends StatelessWidget {
                     width: 68.w,
                     height: 18.h,
                     decoration: BoxDecoration(
-                      color: AppColors.brandBlue,
+                      color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),

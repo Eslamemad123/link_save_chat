@@ -34,7 +34,7 @@ class SettingsAccountCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Material(
-                  color: AppColors.brandBlue,
+                  color: Theme.of(context).colorScheme.primary,
                   borderRadius: buttonRadius,
                   child: InkWell(
                     onTap: onLinkedDevicesTap,

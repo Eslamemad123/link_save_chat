@@ -28,7 +28,9 @@ class SettingsSwitch extends StatelessWidget {
         height: 28.h,
         padding: EdgeInsets.all(3.r),
         decoration: BoxDecoration(
-          color: value ? AppColors.brandBlue : inactiveColor,
+          color: value
+              ? Theme.of(context).colorScheme.primary
+              : inactiveColor,
           borderRadius: BorderRadius.circular(20.r),
         ),
         child: AnimatedAlign(

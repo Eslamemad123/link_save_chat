@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 
 import '../../../Data/models/category_model.dart';
 import 'create_chat_avatar_picker.dart';
@@ -45,7 +44,7 @@ class ChatFormFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -53,10 +52,8 @@ class ChatFormFields extends StatelessWidget {
       children: [
         CreateChatAvatarPicker(
           icon: AppIcons.addChatColor,
-          iconColor: AppColors.brandBlue,
-          backgroundColor: isDark
-              ? AppColors.avatarBackgroundDark
-              : AppColors.avatarBackgroundLight,
+          iconColor: colorScheme.primary,
+          backgroundColor: colorScheme.primaryContainer,
           imageFile: imageFile,
           imageBytes: imageBytes,
           imageUrl: imageUrl,

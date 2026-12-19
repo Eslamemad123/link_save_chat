@@ -77,7 +77,7 @@ class _AnimatedSearchBarState extends State<AnimatedSearchBar> {
       hintText: widget.hintText,
       searchBoxColour: surfaceColor,
       buttonColour: widget.buttonColor ?? surfaceColor,
-      cursorColour: AppColors.brandBlue,
+      cursorColour: Theme.of(context).colorScheme.primary,
       hintTextColour: isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight,
       searchBoxBorderColour: borderColor,
       buttonBorderColour: borderColor,

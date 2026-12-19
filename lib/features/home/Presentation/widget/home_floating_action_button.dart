@@ -12,17 +12,19 @@ class HomeFloatingActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Container(
       width: 56.w,
       height: 56.h,
       decoration: BoxDecoration(
-        color: AppColors.brandBlue,
+        color: primary,
         borderRadius: BorderRadius.circular(20.r),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppColors.splashGlowDark,
+            color: primary.withValues(alpha: 0.3),
             blurRadius: 14,
-            offset: Offset(0, 6),
+            offset: const Offset(0, 6),
           ),
         ],
       ),

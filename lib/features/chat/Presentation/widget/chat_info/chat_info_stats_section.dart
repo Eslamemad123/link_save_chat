@@ -62,10 +62,9 @@ class ChatInfoStatsSection extends StatelessWidget {
           Expanded(
             child: ChatInfoStatCard(
               icon: AppIcons.link,
-              iconColor: AppColors.brandBlue,
-              badgeBackgroundColor: isDark
-                  ? AppColors.iconContainerDark
-                  : AppColors.iconContainerLight,
+              iconColor: Theme.of(context).colorScheme.onPrimaryContainer,
+              badgeBackgroundColor:
+                  Theme.of(context).colorScheme.primaryContainer,
               value: '$totalCount',
               valueColor: isDark
                   ? AppColors.textPrimaryDark

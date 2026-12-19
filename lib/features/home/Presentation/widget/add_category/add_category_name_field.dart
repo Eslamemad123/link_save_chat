@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../components/inputs/main_text_form_field.dart';
-import '../../../../../core/utils/colors.dart';
 
 class AddCategoryNameField extends StatelessWidget {
   final TextEditingController controller;
@@ -25,7 +24,7 @@ class AddCategoryNameField extends StatelessWidget {
         child: Icon(
           Icons.category_outlined,
           size: 20.r,
-          color: AppColors.brandBlue,
+          color: Theme.of(context).colorScheme.primary,
         ),
       ),
     );

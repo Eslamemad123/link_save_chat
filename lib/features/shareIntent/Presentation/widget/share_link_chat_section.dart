@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_state.dart';
@@ -27,8 +26,10 @@ class ShareLinkChatSection extends StatelessWidget {
     final listContent = BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         if (state.status == HomeStatus.loading && state.allChats.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.brandBlue),
+          return Center(
+            child: CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.primary,
+            ),
           );
         }
         return ShareLinkChatList(

@@ -22,8 +22,8 @@ class ChatSendButton extends StatelessWidget {
     return Container(
       width: 42.w,
       height: 42.h,
-      decoration: const BoxDecoration(
-        color: AppColors.brandBlue,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary,
         shape: BoxShape.circle,
       ),
       child: Material(

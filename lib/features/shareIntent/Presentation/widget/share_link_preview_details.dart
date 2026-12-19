@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
 import 'share_link_skeleton_bar.dart';
 
@@ -18,10 +17,9 @@ class ShareLinkPreviewDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cleanTitle = title?.trim();
     final hasTitle = cleanTitle != null && cleanTitle.isNotEmpty;
-    final linkColor = isDark ? AppColors.primaryDark : AppColors.brandBlue;
+    final linkColor = Theme.of(context).colorScheme.onPrimaryContainer;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

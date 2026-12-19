@@ -10,16 +10,17 @@ class SelectionCircleIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = Theme.of(context).colorScheme.primary;
 
     return Container(
       width: 24.r,
       height: 24.r,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.brandBlue : AppColors.transparent,
+        color: isSelected ? primary : AppColors.transparent,
         shape: BoxShape.circle,
         border: Border.all(
           color: isSelected
-              ? AppColors.brandBlue
+              ? primary
               : (isDark
                   ? AppColors.dragHandleDark
                   : AppColors.dragHandleLight),

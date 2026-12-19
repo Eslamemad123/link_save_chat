@@ -22,19 +22,18 @@ class HomeFilterChipItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
 
     final backgroundColor = isSelected
-        ? (isDark
-              ? AppColors.filterChipActiveDark
-              : AppColors.filterChipActiveLight)
+        ? colorScheme.primaryContainer
         : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);
 
     final borderColor = isSelected
-        ? AppColors.brandBlue
+        ? colorScheme.primary
         : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight);
 
     final textColor = isSelected
-        ? AppColors.brandBlue
+        ? colorScheme.onPrimaryContainer
         : (isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight);
 
     return Material(
@@ -58,7 +57,7 @@ class HomeFilterChipItem extends StatelessWidget {
                   constraints: BoxConstraints(minWidth: 18.r, minHeight: 18.r),
                   padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: badgeColor ?? AppColors.brandBlue,
+                    color: badgeColor ?? colorScheme.primary,
                     borderRadius: BorderRadius.circular(9.r),
                   ),
                   alignment: Alignment.center,

@@ -14,7 +14,7 @@ class ChatUnreadBadge extends StatelessWidget {
       constraints: BoxConstraints(minWidth: 22.r, minHeight: 22.r),
       padding: EdgeInsets.symmetric(horizontal: 5.w),
       decoration: BoxDecoration(
-        color: AppColors.brandBlue,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(11.r),
       ),
       alignment: Alignment.center,

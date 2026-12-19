@@ -25,10 +25,9 @@ class MessageBubbleWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     final rowTint = isSelected
-        ? (isDark
-              ? AppColors.filterChipActiveDark.withValues(alpha: 0.45)
-              : AppColors.filterChipActiveLight.withValues(alpha: 0.55))
+        ? colorScheme.primaryContainer.withValues(alpha: isDark ? 0.45 : 0.55)
         : isHighlighted
             ? (isDark
                   ? AppColors.amberContainerDark.withValues(alpha: 0.35)
@@ -72,7 +71,7 @@ class MessageBubbleWrapper extends StatelessWidget {
                           width: 20.r,
                           height: 20.r,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color: colorScheme.primary,
                             shape: BoxShape.circle,
                             border: Border.all(color: badgeRing, width: 1.5.w),
                           ),

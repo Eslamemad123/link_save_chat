@@ -6,6 +6,7 @@ import '../services/auth/biometric_service.dart';
 import '../services/connectivity/connectivity_service.dart';
 import '../services/notifications/important_reminder_service.dart';
 import '../services/share_intent/share_intent_service.dart';
+import '../theme/theme_cubit.dart';
 import 'auth_di.dart';
 import 'chats_di.dart';
 
@@ -24,4 +25,5 @@ Future<void> setupServiceLocator() async {
   gi.registerLazySingleton<ImportantReminderService>(
     () => ImportantReminderService(),
   );
+  gi.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
 }

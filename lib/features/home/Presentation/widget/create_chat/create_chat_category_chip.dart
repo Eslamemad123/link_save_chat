@@ -20,19 +20,18 @@ class CreateChatCategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
 
     final bgColor = isSelected
-        ? (isDark
-              ? AppColors.filterChipActiveDark
-              : AppColors.filterChipActiveLight)
+        ? colorScheme.primaryContainer
         : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);
 
     final borderColor = isSelected
-        ? AppColors.brandBlue
+        ? colorScheme.primary
         : (isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight);
 
     final textColor = isSelected
-        ? AppColors.brandBlue
+        ? colorScheme.onPrimaryContainer
         : (isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight);
 
     return Material(

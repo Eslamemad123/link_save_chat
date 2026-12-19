@@ -16,9 +16,7 @@ class ShareLinkPreviewThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final placeholderBg = isDark
-        ? AppColors.iconContainerDark
-        : AppColors.iconContainerLight;
+    final placeholderBg = Theme.of(context).colorScheme.primaryContainer;
     final borderColor =
         isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight;
     final trimmed = imageUrl?.trim();

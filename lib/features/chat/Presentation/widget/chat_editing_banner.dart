@@ -14,7 +14,7 @@ class ChatEditingBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final accentColor = Theme.of(context).colorScheme.onPrimaryContainer;
     final textColor = isDark ? AppColors.textPrimaryDark : AppColors.textTitleLight;
 
     return ChatAppBarShell(

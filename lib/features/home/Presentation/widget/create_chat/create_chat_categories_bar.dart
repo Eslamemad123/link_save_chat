@@ -59,14 +59,14 @@ class CreateChatCategoriesBar extends StatelessWidget {
                       Icon(
                         Icons.add_rounded,
                         size: 16.r,
-                        color: AppColors.brandBlue,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                       SizedBox(width: 4.w),
                       Text(
                         'Add',
                         style: TextStyle(
                           fontSize: 13.sp,
-                          color: AppColors.brandBlue,
+                          color: Theme.of(context).colorScheme.onPrimaryContainer,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

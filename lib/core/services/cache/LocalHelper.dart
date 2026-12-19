@@ -5,6 +5,8 @@ class Localhelper {
   static String kUserShowOnBoarding = 'user_show_onboarding';
   static String kUserEmail = 'user_email';
   static String kUserIsLogin = 'user_isLogin';
+  static String kThemeMode = 'theme_mode';
+  static String kPrimaryColorIndex = 'primary_color_index';
 
 
   static Future<void> init() async {

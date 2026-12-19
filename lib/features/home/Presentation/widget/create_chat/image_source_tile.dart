@@ -24,9 +24,7 @@ class ImageSourceTile extends StatelessWidget {
     final defaultTextColor = isDark
         ? AppColors.textPrimaryDark
         : AppColors.textPrimaryLight;
-    final defaultIconColor = isDark
-        ? AppColors.primaryDark
-        : AppColors.primaryLight;
+    final defaultIconColor = Theme.of(context).colorScheme.onPrimaryContainer;
 
     return InkWell(
       onTap: onTap,

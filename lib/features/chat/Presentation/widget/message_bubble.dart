@@ -23,11 +23,12 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedBorderColor = Theme.of(context).colorScheme.primary;
     final reminderService = gi.isRegistered<ImportantReminderService>()
         ? gi<ImportantReminderService>()
         : null;
     if (reminderService == null) {
-      return _buildContainer(isDark, false);
+      return _buildContainer(isDark, false, selectedBorderColor);
     }
 
     return ListenableBuilder(
@@ -36,15 +37,19 @@ class MessageBubble extends StatelessWidget {
         final isOverdue = !message.isCompleted &&
             message.isImportant &&
             reminderService.isOverdue(message.chatId, message.id);
-        return _buildContainer(isDark, isOverdue);
+        return _buildContainer(isDark, isOverdue, selectedBorderColor);
       },
     );
   }
 
-  MessageBubbleContainer _buildContainer(bool isDark, bool isOverdue) {
+  MessageBubbleContainer _buildContainer(
+    bool isDark,
+    bool isOverdue,
+    Color selectedBorderColor,
+  ) {
     final colors = _resolveColors(isDark, isOverdue);
     final borderColor = isSelected
-        ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+        ? selectedBorderColor
         : isHighlighted
             ? (isDark ? AppColors.taskImportantDark : AppColors.taskImportantLight)
             : AppColors.transparent;

@@ -17,9 +17,7 @@ class SettingsAccountHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final avatarBg = isDark
-        ? AppColors.avatarBackgroundDark
-        : AppColors.avatarBackgroundLight;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Row(
       children: [
@@ -27,7 +25,7 @@ class SettingsAccountHeader extends StatelessWidget {
           width: 52.r,
           height: 52.r,
           decoration: BoxDecoration(
-            color: avatarBg,
+            color: colorScheme.primaryContainer,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -36,7 +34,7 @@ class SettingsAccountHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.primaryDark : AppColors.brandBlue,
+              color: colorScheme.onPrimaryContainer,
             ),
           ),
         ),
