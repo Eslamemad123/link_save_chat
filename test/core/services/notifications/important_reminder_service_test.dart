@@ -171,4 +171,52 @@ void main() {
     expect(NotificationPayloadParser.parse('not-json'), isNull);
     expect(NotificationPayloadParser.parse('{"chatId":"c9"}'), isNull);
   });
+
+  test('setReminderDelay schedules new reminders with configured delay and updates existing ones', () async {
+    await service.scheduleImportant(chatId: 'chat_1', messageId: 'msg_1', text: 'Existing');
+    final existingBefore = store.getRecord('chat_1', 'msg_1')!;
+    expect(
+      existingBefore.remindAt.difference(existingBefore.importantAt),
+      const Duration(hours: 72),
+    );
+
+    await service.setReminderDelay(const Duration(minutes: 30));
+    expect(service.reminderDelay, const Duration(minutes: 30));
+
+    final existingAfter = store.getRecord('chat_1', 'msg_1')!;
+    expect(
+      existingAfter.remindAt.difference(existingAfter.importantAt),
+      const Duration(minutes: 30),
+    );
+
+    await service.scheduleImportant(chatId: 'chat_1', messageId: 'msg_2', text: 'New task');
+    final created = store.getRecord('chat_1', 'msg_2')!;
+    expect(
+      created.remindAt.difference(created.importantAt),
+      const Duration(minutes: 30),
+    );
+    expect(plugin.scheduled.last.messageId, 'msg_2');
+    expect(
+      plugin.scheduled.last.remindAt.millisecondsSinceEpoch,
+      created.remindAt.millisecondsSinceEpoch,
+    );
+  });
+
+  test('disabling global notifications cancels alerts and re-enabling reschedules active reminders', () async {
+    await service.scheduleImportant(chatId: 'chat_1', messageId: 'msg_1', text: 'Important');
+    final notifId = store.getRecord('chat_1', 'msg_1')!.notificationId;
+    expect(plugin.scheduled.length, 1);
+
+    await service.setGlobalNotificationsEnabled(false);
+    expect(service.isGlobalNotificationsEnabled, isFalse);
+    expect(plugin.cancelled, contains(notifId));
+
+    await service.scheduleImportant(chatId: 'chat_1', messageId: 'msg_2', text: 'While off');
+    expect(store.getRecord('chat_1', 'msg_2'), isNotNull);
+    expect(plugin.scheduled.length, 1);
+
+    await service.setGlobalNotificationsEnabled(true);
+    expect(service.isGlobalNotificationsEnabled, isTrue);
+    expect(plugin.scheduled.length, 3);
+  });
 }

@@ -3,7 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'important_reminder_expiry_scheduler.dart';
-import 'important_reminder_record.dart';
 import 'important_reminder_settings_helper.dart';
 import 'important_reminder_store.dart';
 import 'important_reminder_sync_helper.dart';
@@ -73,43 +72,16 @@ class ImportantReminderService extends ChangeNotifier {
 
   Future<void> scheduleImportant({required String chatId, required String messageId, required String text, bool preserveExisting = true}) async {
     if (chatId.isEmpty || messageId.isEmpty) return;
-    final notifEnabled = _store.isGlobalNotificationsEnabled && _store.isChatNotificationsEnabled(chatId);
-    if (notifEnabled) await _plugin.requestPermissionsIfNeeded();
-    final existing = _store.getRecord(chatId, messageId);
-    if (preserveExisting && existing != null && existing.userId == _uid) {
-      if (existing.text != text) {
-        final updated = existing.copyWith(text: text);
-        await _store.saveRecord(updated);
-        if (!updated.isOverdue && notifEnabled) await ImportantReminderSyncHelper.scheduleRecord(_plugin, updated);
-      }
-      notifyListeners();
-      return;
-    }
-    final record = ImportantReminderRecord.create(userId: _uid, chatId: chatId, messageId: messageId, text: text, delay: _store.reminderDelay);
-    await _store.saveRecord(record);
-    if (notifEnabled) await ImportantReminderSyncHelper.scheduleRecord(_plugin, record);
-    _refreshTimerAndNotify();
+    final created = await ImportantReminderSettingsHelper.scheduleImportant(store: _store, plugin: _plugin, userId: _uid, chatId: chatId, messageId: messageId, text: text, preserveExisting: preserveExisting);
+    created ? _refreshTimerAndNotify() : notifyListeners();
   }
 
   Future<void> updateReminderText({required String chatId, required String messageId, required String newText}) async {
-    final existing = _store.getRecord(chatId, messageId);
-    if (existing == null || existing.text == newText) return;
-    final updated = existing.copyWith(text: newText);
-    await _store.saveRecord(updated);
-    if (!updated.isOverdue && _store.isGlobalNotificationsEnabled && _store.isChatNotificationsEnabled(chatId)) {
-      await ImportantReminderSyncHelper.scheduleRecord(_plugin, updated);
-    }
-    notifyListeners();
+    if (await ImportantReminderSettingsHelper.updateReminderText(store: _store, plugin: _plugin, chatId: chatId, messageId: messageId, newText: newText)) notifyListeners();
   }
 
-  Future<void> cancelMany({required String chatId, required List<String> messageIds}) async {
-    await ImportantReminderSyncHelper.cancelMany(store: _store, plugin: _plugin, chatId: chatId, messageIds: messageIds);
-    _refreshTimerAndNotify();
-  }
-  Future<void> cancelChatReminders(String chatId) async {
-    await ImportantReminderSyncHelper.cancelChat(store: _store, plugin: _plugin, chatId: chatId);
-    _refreshTimerAndNotify();
-  }
+  Future<void> cancelMany({required String chatId, required List<String> messageIds}) async { await ImportantReminderSyncHelper.cancelMany(store: _store, plugin: _plugin, chatId: chatId, messageIds: messageIds); _refreshTimerAndNotify(); }
+  Future<void> cancelChatReminders(String chatId) async { await ImportantReminderSyncHelper.cancelChat(store: _store, plugin: _plugin, chatId: chatId); _refreshTimerAndNotify(); }
   Future<void> syncWithMessages(String chatId, List<MessageModel> messages) async {
     if (await ImportantReminderSyncHelper.syncWithMessages(store: _store, plugin: _plugin, chatId: chatId, messages: messages)) _refreshTimerAndNotify();
   }
