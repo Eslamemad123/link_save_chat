@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../state/chat_edit_controller.dart';
 import '../state/chat_selection_controller.dart';
@@ -35,9 +37,9 @@ class ChatSelectionActionsHandler {
       controller,
       success: success,
       successMessage: count == 1
-          ? 'Message copied to clipboard'
-          : '$count messages copied to clipboard',
-      fallbackError: 'Failed to copy messages',
+          ? LocaleKeys.copiedSingle.tr()
+          : LocaleKeys.copiedMultiple.tr(namedArgs: {'count': '$count'}),
+      fallbackError: LocaleKeys.failedToCopy.tr(),
     );
   }
 
@@ -49,11 +51,13 @@ class ChatSelectionActionsHandler {
     if (count == 0) return;
     showConfirmationDialog(
       context,
-      title: count == 1 ? 'Delete Message' : 'Delete Messages',
+      title: count == 1
+          ? LocaleKeys.deleteMessageTitle.tr()
+          : LocaleKeys.deleteMessagesTitle.tr(),
       message: count == 1
-          ? 'Are you sure you want to delete this message permanently? This action cannot be undone.'
-          : 'Are you sure you want to delete $count messages permanently? This action cannot be undone.',
-      confirmLabel: 'Delete',
+          ? LocaleKeys.deleteMessageConfirm.tr()
+          : LocaleKeys.deleteMessagesConfirm.tr(namedArgs: {'count': '$count'}),
+      confirmLabel: LocaleKeys.delete.tr(),
       onConfirm: () => _confirmDelete(context, controller, count),
     );
   }
@@ -69,9 +73,10 @@ class ChatSelectionActionsHandler {
       context,
       controller,
       success: success,
-      successMessage:
-          count == 1 ? 'Message deleted' : '$count messages deleted',
-      fallbackError: 'Failed to delete messages',
+      successMessage: count == 1
+          ? LocaleKeys.deletedSingle.tr()
+          : LocaleKeys.deletedMultiple.tr(namedArgs: {'count': '$count'}),
+      fallbackError: LocaleKeys.failedToDelete.tr(),
     );
   }
 
@@ -84,7 +89,8 @@ class ChatSelectionActionsHandler {
     if (success || !context.mounted) return;
     showMyDialog(
       context,
-      editController.messagesCubit.state.errorMessage ?? 'Failed to edit message',
+      editController.messagesCubit.state.errorMessage ??
+          LocaleKeys.failedToEdit.tr(),
       type: DialogType.error,
     );
   }

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -17,11 +18,8 @@ class MessageTimePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hourInt = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-    final hour = hourInt.toString();
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-    final timeString = '$hour:$minute $period';
+    final timeString =
+        DateFormat.jm(context.locale.languageCode).format(dateTime);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),

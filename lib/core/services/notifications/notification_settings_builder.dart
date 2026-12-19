@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 class NotificationSettingsBuilder {
   const NotificationSettingsBuilder._();
@@ -42,7 +44,7 @@ class NotificationSettingsBuilder {
 
   static String formatTaskPreview(String raw) {
     final cleaned = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (cleaned.isEmpty) return 'Your important task';
+    if (cleaned.isEmpty) return LocaleKeys.importantTaskFallback.tr();
     if (cleaned.length <= 120) return cleaned;
     return '${cleaned.substring(0, 117)}...';
   }

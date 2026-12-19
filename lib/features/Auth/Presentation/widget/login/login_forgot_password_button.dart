@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
 
 class LoginForgotPasswordButton extends StatelessWidget {
@@ -22,7 +24,7 @@ class LoginForgotPasswordButton extends StatelessWidget {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
-          'Forgot Password?',
+          LocaleKeys.forgotPassword.tr(),
           style: AppFontStyles.font14BoldPrimary(context),
         ),
       ),

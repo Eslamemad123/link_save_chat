@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/auth/biometric_service.dart';
@@ -15,15 +17,15 @@ abstract final class ChatInfoDialogs {
   ) async {
     final result = await gi<BiometricService>().authenticate(
       localizedReason: shouldLock
-          ? 'Authenticate to lock this chat'
-          : 'Authenticate to unlock this chat',
+          ? LocaleKeys.authLockChat.tr()
+          : LocaleKeys.authUnlockChat.tr(),
     );
     if (!context.mounted) return;
 
     if (result == BiometricAuthResult.notAvailable) {
       showMyDialog(
         context,
-        'Set up a device PIN, pattern, or biometric lock first',
+        LocaleKeys.setupDeviceLockFirst.tr(),
         type: DialogType.warning,
       );
       return;
@@ -34,7 +36,7 @@ abstract final class ChatInfoDialogs {
     if (!context.mounted) return;
     showMyDialog(
       context,
-      shouldLock ? 'Chat locked' : 'Chat unlocked',
+      shouldLock ? LocaleKeys.chatLocked.tr() : LocaleKeys.chatUnlocked.tr(),
       type: DialogType.success,
     );
   }
@@ -42,14 +44,14 @@ abstract final class ChatInfoDialogs {
   static void confirmClearMessages(BuildContext context) {
     showConfirmationDialog(
       context,
-      title: 'Clear Chat Messages',
-      message: 'Are you sure you want to clear all messages in this chat?',
-      confirmLabel: 'Clear',
+      title: LocaleKeys.clearChatMessages.tr(),
+      message: LocaleKeys.clearMessagesConfirm.tr(),
+      confirmLabel: LocaleKeys.clear.tr(),
       onConfirm: () {
         context.read<ChatCubit>().clearChatMessages();
         showMyDialog(
           context,
-          'Chat messages cleared',
+          LocaleKeys.chatMessagesCleared.tr(),
           type: DialogType.success,
         );
       },
@@ -59,16 +61,16 @@ abstract final class ChatInfoDialogs {
   static void confirmDeleteChat(BuildContext context) {
     showConfirmationDialog(
       context,
-      title: 'Delete Chat',
-      message: 'Are you sure you want to delete this chat permanently? This action cannot be undone.',
-      confirmLabel: 'Delete',
+      title: LocaleKeys.deleteChat.tr(),
+      message: LocaleKeys.deleteChatConfirm.tr(),
+      confirmLabel: LocaleKeys.delete.tr(),
       onConfirm: () {
         context.read<ChatCubit>().deleteChat();
         pop(context);
         pushAndRemoveUntil(context, Routes.home);
         showMyDialog(
           context,
-          'Chat deleted successfully',
+          LocaleKeys.chatDeleted.tr(),
           type: DialogType.success,
         );
       },

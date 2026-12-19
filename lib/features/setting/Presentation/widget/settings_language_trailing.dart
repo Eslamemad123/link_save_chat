@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/extentions/localization_extension.dart';
 
 class SettingsLanguageTrailing extends StatelessWidget {
   final String label;
@@ -22,7 +23,9 @@ class SettingsLanguageTrailing extends StatelessWidget {
         ),
         SizedBox(width: 6.w),
         Icon(
-          Icons.arrow_forward_ios_rounded,
+          context.isArabic
+              ? Icons.arrow_back_ios_new_rounded
+              : Icons.arrow_forward_ios_rounded,
           size: 13.r,
           color: color,
         ),

@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/core/widgets/sheet_drag_handle.dart';
 import 'package:link_savw_chat/core/widgets/sheet_header.dart';
@@ -44,7 +46,7 @@ class ShareLinkSheetHeaderSection extends StatelessWidget {
         if (onNoteChanged != null) ...[
           SizedBox(height: 12.h),
           MainTextFormField(
-            hint: 'Add a note (optional)...',
+            hint: LocaleKeys.addNoteHint.tr(),
             maxTextLines: 2,
             textInputNext: TextInputAction.done,
             onChanged: onNoteChanged,
@@ -53,7 +55,7 @@ class ShareLinkSheetHeaderSection extends StatelessWidget {
         ],
         SizedBox(height: 12.h),
         MainTextFormField(
-          hint: 'Search chats...',
+          hint: LocaleKeys.searchChatsHint.tr(),
           onChanged: (value) => context.read<HomeCubit>().searchChats(value),
           prefixWidget: Icon(Icons.search_rounded, size: 20.r, color: iconColor),
         ),

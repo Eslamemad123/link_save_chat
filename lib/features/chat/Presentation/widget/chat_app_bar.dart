@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 import 'package:link_savw_chat/core/widgets/animated_search_bar.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
@@ -51,7 +53,7 @@ class _ChatAppBarState extends State<ChatAppBar> {
             alignment: Alignment.center,
             children: [
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: ChatAppBarLeading(
                   chat: widget.chat,
                   isHidden: shouldHideHeader,
@@ -59,14 +61,14 @@ class _ChatAppBarState extends State<ChatAppBar> {
                 ),
               ),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(
                       child: AnimatedSearchBar(
                         searchBoxWidth: maxSearchWidth,
-                        hintText: 'Search in chat...',
+                        hintText: LocaleKeys.searchInChat.tr(),
                         iconAsset: AppIcons.search2,
                         iconSize: 23.r,
                         buttonColor: AppColors.transparent,

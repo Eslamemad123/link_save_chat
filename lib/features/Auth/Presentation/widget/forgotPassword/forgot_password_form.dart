@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,6 +6,7 @@ import 'package:link_savw_chat/components/buttons/main_button.dart';
 import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/extentions/Regix.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_state.dart';
 
@@ -54,17 +56,17 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
         children: [
           MainTextFormField(
             controller: _emailController,
-            hint: 'Email address',
+            hint: LocaleKeys.emailAddress.tr(),
             prefixIcon: AppIcons.email,
             keyboardType: TextInputType.emailAddress,
             textInputNext: TextInputAction.done,
             onFieldSubmitted: (_) => _onSendResetLink(),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Please enter your email';
+                return LocaleKeys.enterEmail.tr();
               }
               if (!AppRegEx.isEmailValied(value.trim())) {
-                return 'Please enter a valid email address';
+                return LocaleKeys.enterValidEmail.tr();
               }
               return null;
             },
@@ -75,7 +77,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
                 (prev is AuthLoading) != (curr is AuthLoading),
             builder: (context, state) {
               return MainButton(
-                buttonText: 'Send Reset Link',
+                buttonText: LocaleKeys.sendResetLink.tr(),
                 isLoading: state is AuthLoading,
                 onPressed: _onSendResetLink,
               );

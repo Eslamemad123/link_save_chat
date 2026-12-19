@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/widget/signUp/sign_up_checkbox_box.dart';
 
@@ -28,11 +30,11 @@ class SignUpTermsCheckbox extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(
-                text: 'I agree to the ',
+                text: LocaleKeys.iAgreeTo.tr(),
                 style: AppFontStyles.font14RegularSubtitle(context),
                 children: [
                   TextSpan(
-                    text: 'Terms & Privacy Policy',
+                    text: LocaleKeys.termsAndPrivacy.tr(),
                     style: AppFontStyles.font14BoldPrimary(context),
                   ),
                 ],

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'important_reminder_expiry_scheduler.dart';
 import 'important_reminder_record.dart';
+import 'important_reminder_settings_helper.dart';
 import 'important_reminder_store.dart';
 import 'important_reminder_sync_helper.dart';
 import 'local_notification_plugin_helper.dart';
@@ -36,13 +37,31 @@ class ImportantReminderService extends ChangeNotifier {
     _rescheduleExpiry();
   }
 
+  bool get isGlobalNotificationsEnabled => _store.isGlobalNotificationsEnabled;
+  Duration get reminderDelay => _store.reminderDelay;
   bool isChatNotificationsEnabled(String chatId) => _store.isChatNotificationsEnabled(chatId);
   bool isOverdue(String chatId, String messageId) => _store.isOverdue(chatId, messageId, userId: _scopedUid);
+
+  Future<void> setGlobalNotificationsEnabled(bool enabled, {bool requestPermissions = true}) async {
+    await _store.setGlobalNotificationsEnabled(enabled);
+    if (enabled && requestPermissions) await _plugin.requestPermissionsIfNeeded();
+    await ImportantReminderSettingsHelper.applyGlobalNotifications(store: _store, plugin: _plugin, userId: _scopedUid, enabled: enabled);
+    notifyListeners();
+  }
+
+  Future<void> setReminderDelay(Duration delay) async {
+    if (delay.inMinutes < 1) return;
+    await _store.setReminderDelay(delay);
+    await ImportantReminderSettingsHelper.applyReminderDelay(store: _store, plugin: _plugin, userId: _scopedUid, delay: delay);
+    _refreshTimerAndNotify();
+  }
+
   Future<void> setChatNotificationsEnabled(String chatId, bool enabled, {bool requestPermissions = true}) async {
     if (chatId.isEmpty) return;
     await _store.setChatNotificationsEnabled(chatId, enabled);
-    if (enabled && requestPermissions) await _plugin.requestPermissionsIfNeeded();
-    await ImportantReminderSyncHelper.applyChatNotificationSetting(store: _store, plugin: _plugin, chatId: chatId, enabled: enabled);
+    final globalEnabled = _store.isGlobalNotificationsEnabled;
+    if (enabled && globalEnabled && requestPermissions) await _plugin.requestPermissionsIfNeeded();
+    await ImportantReminderSyncHelper.applyChatNotificationSetting(store: _store, plugin: _plugin, chatId: chatId, enabled: enabled, globalEnabled: globalEnabled);
     notifyListeners();
   }
 
@@ -54,7 +73,7 @@ class ImportantReminderService extends ChangeNotifier {
 
   Future<void> scheduleImportant({required String chatId, required String messageId, required String text, bool preserveExisting = true}) async {
     if (chatId.isEmpty || messageId.isEmpty) return;
-    final notifEnabled = _store.isChatNotificationsEnabled(chatId);
+    final notifEnabled = _store.isGlobalNotificationsEnabled && _store.isChatNotificationsEnabled(chatId);
     if (notifEnabled) await _plugin.requestPermissionsIfNeeded();
     final existing = _store.getRecord(chatId, messageId);
     if (preserveExisting && existing != null && existing.userId == _uid) {
@@ -66,7 +85,7 @@ class ImportantReminderService extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final record = ImportantReminderRecord.create(userId: _uid, chatId: chatId, messageId: messageId, text: text);
+    final record = ImportantReminderRecord.create(userId: _uid, chatId: chatId, messageId: messageId, text: text, delay: _store.reminderDelay);
     await _store.saveRecord(record);
     if (notifEnabled) await ImportantReminderSyncHelper.scheduleRecord(_plugin, record);
     _refreshTimerAndNotify();
@@ -77,7 +96,9 @@ class ImportantReminderService extends ChangeNotifier {
     if (existing == null || existing.text == newText) return;
     final updated = existing.copyWith(text: newText);
     await _store.saveRecord(updated);
-    if (!updated.isOverdue && _store.isChatNotificationsEnabled(chatId)) await ImportantReminderSyncHelper.scheduleRecord(_plugin, updated);
+    if (!updated.isOverdue && _store.isGlobalNotificationsEnabled && _store.isChatNotificationsEnabled(chatId)) {
+      await ImportantReminderSyncHelper.scheduleRecord(_plugin, updated);
+    }
     notifyListeners();
   }
 

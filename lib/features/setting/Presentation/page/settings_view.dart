@@ -1,5 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/extentions/localization_extension.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
@@ -22,7 +25,9 @@ class SettingsView extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
+            context.isArabic
+                ? Icons.arrow_forward_ios_rounded
+                : Icons.arrow_back_ios_new_rounded,
             color: titleColor,
             size: 20.r,
           ),
@@ -31,7 +36,7 @@ class SettingsView extends StatelessWidget {
         titleSpacing: 0,
         centerTitle: false,
         title: Text(
-          'Settings',
+          LocaleKeys.settings.tr(),
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,

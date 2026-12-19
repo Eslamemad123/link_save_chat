@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'settings_card_container.dart';
@@ -34,7 +36,7 @@ class SettingsAppearanceCard extends StatelessWidget {
             iconBackgroundColor: isDark
                 ? AppColors.purpleContainerDark
                 : AppColors.purpleContainerLight,
-            title: 'Dark Mode',
+            title: LocaleKeys.darkMode.tr(),
             trailing: SettingsSwitch(
               value: isDarkMode,
               onChanged: onDarkModeChanged,

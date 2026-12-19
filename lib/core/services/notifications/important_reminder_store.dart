@@ -5,8 +5,31 @@ import 'important_reminder_record.dart';
 class ImportantReminderStore {
   static const String boxName = 'important_reminders';
   static const String _chatNotifPrefix = 'chat_notif_enabled::';
+  static const String _globalNotifKey = 'global_notif_enabled';
+  static const String _delayMinutesKey = 'reminder_delay_minutes';
+  static const int defaultReminderDelayMinutes = 72 * 60;
 
   Box get _box => Hive.box(boxName);
+
+  bool get isGlobalNotificationsEnabled {
+    final value = _box.get(_globalNotifKey);
+    return value is bool ? value : true;
+  }
+
+  Future<void> setGlobalNotificationsEnabled(bool enabled) =>
+      _box.put(_globalNotifKey, enabled);
+
+  int get reminderDelayMinutes {
+    final value = _box.get(_delayMinutesKey);
+    return value is int && value > 0 ? value : defaultReminderDelayMinutes;
+  }
+
+  Duration get reminderDelay => Duration(minutes: reminderDelayMinutes);
+
+  Future<void> setReminderDelay(Duration delay) {
+    final mins = delay.inMinutes < 1 ? 1 : delay.inMinutes;
+    return _box.put(_delayMinutesKey, mins);
+  }
 
   bool hasChatNotificationSetting(String chatId) =>
       _box.containsKey('$_chatNotifPrefix$chatId');

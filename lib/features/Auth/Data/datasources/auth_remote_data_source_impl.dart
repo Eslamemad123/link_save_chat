@@ -1,9 +1,11 @@
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import '../../../../core/constatnts/app_constants.dart';
 
 import '../models/user_model.dart';
@@ -67,7 +69,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (user == null) {
       throw FirebaseAuthException(
         code: 'no-current-user',
-        message: 'No authenticated user found.',
+        message: LocaleKeys.noCurrentUser.tr(),
       );
     }
     await user.updatePassword(newPassword);
@@ -79,7 +81,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (user == null) {
       throw FirebaseAuthException(
         code: 'no-current-user',
-        message: 'No authenticated user found.',
+        message: LocaleKeys.noCurrentUser.tr(),
       );
     }
 
@@ -137,7 +139,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (loginResult.status != LoginStatus.success) {
       log('Facebook login error: ${loginResult.message} | status: ${loginResult.status}');
       throw Exception(
-        loginResult.message ?? 'Facebook login failed: ${loginResult.status.name}',
+        loginResult.message ?? LocaleKeys.facebookAuthFailed.tr(),
       );
     }
 

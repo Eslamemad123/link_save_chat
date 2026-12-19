@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'settings_account_header.dart';
@@ -51,7 +53,7 @@ class SettingsAccountCard extends StatelessWidget {
                           ),
                           SizedBox(width: 8.w),
                           Text(
-                            'Linked Devices',
+                            LocaleKeys.linkedDevices.tr(),
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,

@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 enum DialogType { error, success, warning }
@@ -49,10 +51,11 @@ Future<void> showConfirmationDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   Color? confirmColor,
   required VoidCallback onConfirm,
 }) {
+  final effectiveCancelLabel = cancelLabel ?? LocaleKeys.cancel.tr();
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final textColor = isDark ? AppColors.textPrimaryDark : AppColors.textTitleLight;
   final subColor = isDark ? AppColors.textSecondaryDark : AppColors.textSubtitleLight;
@@ -66,7 +69,7 @@ Future<void> showConfirmationDialog(
       title: Text(title, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: textColor)),
       content: Text(message, style: TextStyle(fontSize: 14.sp, color: subColor)),
       actions: [
-        TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(cancelLabel, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: subColor))),
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(effectiveCancelLabel, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: subColor))),
         TextButton(onPressed: () { Navigator.of(dialogContext).pop(); onConfirm(); }, child: Text(confirmLabel, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: actionColor))),
       ],
     ),

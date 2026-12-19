@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'create_chat_drag_handle.dart';
@@ -57,7 +59,7 @@ class ImageSourcePickerSheet extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.w),
             child: Text(
-              'Chat Photo',
+              LocaleKeys.chatPhoto.tr(),
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
@@ -68,18 +70,18 @@ class ImageSourcePickerSheet extends StatelessWidget {
           SizedBox(height: 10.h),
           ImageSourceTile(
             icon: Icons.camera_alt_outlined,
-            title: 'Take photo',
+            title: LocaleKeys.takePhoto.tr(),
             onTap: () => onSelect(ImageSourceOption.camera),
           ),
           ImageSourceTile(
             icon: Icons.photo_library_outlined,
-            title: 'Choose from gallery',
+            title: LocaleKeys.chooseFromGallery.tr(),
             onTap: () => onSelect(ImageSourceOption.gallery),
           ),
           if (hasImage)
             ImageSourceTile(
               icon: Icons.delete_outline_rounded,
-              title: 'Remove photo',
+              title: LocaleKeys.removePhoto.tr(),
               iconColor: AppColors.error,
               textColor: AppColors.error,
               onTap: () => onSelect(ImageSourceOption.remove),

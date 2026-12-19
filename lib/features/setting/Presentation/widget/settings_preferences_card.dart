@@ -1,5 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/extentions/localization_extension.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'settings_card_container.dart';
@@ -32,6 +35,8 @@ class SettingsPreferencesCard extends StatelessWidget {
     final greenBg = isDark ? AppColors.greenContainerDark : AppColors.greenContainerLight;
     final amberFg = isDark ? AppColors.taskImportantDark : AppColors.taskImportantLight;
     final amberBg = isDark ? AppColors.amberContainerDark : AppColors.amberContainerLight;
+    final currentLang =
+        context.isArabic ? LocaleKeys.arabic.tr() : LocaleKeys.english.tr();
 
     return SettingsCardContainer(
       child: Column(
@@ -40,22 +45,22 @@ class SettingsPreferencesCard extends StatelessWidget {
             icon: Icons.language_rounded,
             iconColor: colorScheme.onPrimaryContainer,
             iconBackgroundColor: colorScheme.primaryContainer,
-            title: 'Language',
+            title: LocaleKeys.language.tr(),
             onTap: onLanguageTap,
-            trailing: SettingsLanguageTrailing(label: 'English', color: sub),
+            trailing: SettingsLanguageTrailing(label: currentLang, color: sub),
           ),
           const SettingsCardDivider(),
           SettingsTileItem(
             icon: Icons.notifications_none_rounded,
             iconColor: amberFg,
             iconBackgroundColor: amberBg,
-            title: 'Notifications',
+            title: LocaleKeys.notifications.tr(),
             onTap: () => onNotificationsChanged(!notificationsEnabled),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '3 days overdue',
+                  LocaleKeys.threeDaysOverdue.tr(),
                   style: TextStyle(fontSize: 12.sp, color: sub),
                 ),
                 SizedBox(width: 10.w),
@@ -71,10 +76,10 @@ class SettingsPreferencesCard extends StatelessWidget {
             icon: Icons.cloud_done_outlined,
             iconColor: greenFg,
             iconBackgroundColor: greenBg,
-            title: 'Cloud Sync',
+            title: LocaleKeys.cloudSync.tr(),
             onTap: onCloudSyncTap,
             trailing: SettingsStatusBadge(
-              label: 'Synced successfully',
+              label: LocaleKeys.syncedSuccessfully.tr(),
               textColor: greenFg,
               backgroundColor: greenBg,
             ),

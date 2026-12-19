@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class ChatInfoDateBadge extends StatelessWidget {
@@ -14,21 +16,10 @@ class ChatInfoDateBadge extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final d = date ?? DateTime.now();
 
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final dateString = 'Created on ${months[d.month - 1]} ${d.day}, ${d.year}';
+    final formattedDate =
+        DateFormat.yMMMd(context.locale.languageCode).format(d);
+    final dateString =
+        LocaleKeys.createdOn.tr(namedArgs: {'date': formattedDate});
 
     return Row(
       mainAxisSize: MainAxisSize.min,

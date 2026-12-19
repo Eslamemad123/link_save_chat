@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import 'chat_info_stat_card.dart';
@@ -38,7 +40,7 @@ class ChatInfoStatsSection extends StatelessWidget {
               valueColor: isDark
                   ? AppColors.taskOverdueDark
                   : AppColors.taskOverdueLight,
-              label: 'Overdue',
+              label: LocaleKeys.overdueLabel.tr(),
             ),
           ),
           SizedBox(width: 12.w),
@@ -55,7 +57,7 @@ class ChatInfoStatsSection extends StatelessWidget {
               valueColor: isDark
                   ? AppColors.taskCompletedDark
                   : AppColors.taskCompletedLight,
-              label: 'Completed',
+              label: LocaleKeys.completedLabel.tr(),
             ),
           ),
           SizedBox(width: 12.w),
@@ -69,7 +71,7 @@ class ChatInfoStatsSection extends StatelessWidget {
               valueColor: isDark
                   ? AppColors.textPrimaryDark
                   : AppColors.textTitleLight,
-              label: 'Total Links',
+              label: LocaleKeys.totalLinks.tr(),
             ),
           ),
         ],

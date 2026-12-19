@@ -1,8 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
@@ -42,10 +44,9 @@ class SignUpViewBody extends StatelessWidget {
                     SizedBox(height: 24.h),
                     AuthIllustration(height: 110.h),
                     SizedBox(height: 16.h),
-                    const AuthHeaderText(
-                      title: 'Create Account',
-                      subtitle:
-                          'Sign up to sync your links and tasks seamlessly',
+                    AuthHeaderText(
+                      title: LocaleKeys.createAccount.tr(),
+                      subtitle: LocaleKeys.signUpSubtitle.tr(),
                     ),
                     SizedBox(height: 24.h),
                     const SignUpForm(),
@@ -59,7 +60,7 @@ class SignUpViewBody extends StatelessWidget {
                         final isGoogleLoading =
                             state is AuthLoading && state.action == 'google';
                         return SocialLoginButton(
-                          text: 'Continue with Google',
+                          text: LocaleKeys.continueWithGoogle.tr(),
                           iconPath: AppIcons.googleLogo,
                           isLoading: isGoogleLoading,
                           onPressed: () {
@@ -76,7 +77,7 @@ class SignUpViewBody extends StatelessWidget {
                         final isFacebookLoading =
                             state is AuthLoading && state.action == 'facebook';
                         return SocialLoginButton(
-                          text: 'Continue with Facebook',
+                          text: LocaleKeys.continueWithFacebook.tr(),
                           iconPath: AppIcons.facebookLogo,
                           isLoading: isFacebookLoading,
                           onPressed: () {
@@ -87,8 +88,8 @@ class SignUpViewBody extends StatelessWidget {
                     ),
                     SizedBox(height: 24.h),
                     AuthPrompt(
-                      promptText: 'Already have an account?',
-                      actionText: 'Log In',
+                      promptText: LocaleKeys.alreadyHaveAccount.tr(),
+                      actionText: LocaleKeys.logIn.tr(),
                       onActionPressed: () =>
                           pushReplacement(context, Routes.login),
                     ),

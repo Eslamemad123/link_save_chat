@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/extentions/localization_extension.dart';
 
 import '../../../../core/routes/navigation.dart';
 import '../../../../core/utils/colors.dart';
@@ -17,7 +18,9 @@ class ChatBackButton extends StatelessWidget {
         onTap: () => pop(context),
         borderRadius: BorderRadius.circular(12.r),
         child: Icon(
-          Icons.arrow_back_ios_new_rounded,
+          context.isArabic
+              ? Icons.arrow_forward_ios_rounded
+              : Icons.arrow_back_ios_new_rounded,
           size: 18.r,
           color: isDark ? AppColors.textPrimaryDark : AppColors.textTitleLight,
         ),

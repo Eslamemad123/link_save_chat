@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:link_savw_chat/core/GetIt/gi.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/chat_route_args.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/auth/biometric_service.dart';
@@ -66,14 +68,19 @@ class NotificationNavigationHandler {
       await onMissingChat?.call(chatId);
       final ctx = navigatorKey.currentContext;
       if (ctx != null && ctx.mounted) {
-        showMyDialog(ctx, 'This chat is no longer available', type: DialogType.warning);
+        showMyDialog(
+          ctx,
+          LocaleKeys.chatUnavailable.tr(),
+          type: DialogType.warning,
+        );
       }
       return;
     }
 
     if (chat.isLocked) {
       final auth = await gi<BiometricService>().authenticate(
-        localizedReason: 'Authenticate to open "${chat.name}"',
+        localizedReason:
+            LocaleKeys.authOpenChat.tr(namedArgs: {'name': chat.name}),
       );
       if (auth != BiometricAuthResult.authenticated) return;
     }

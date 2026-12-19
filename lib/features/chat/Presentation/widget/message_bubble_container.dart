@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/utils/colors.dart';
 import '../../Data/models/message_model.dart';
@@ -80,9 +82,17 @@ class MessageBubbleContainer extends StatelessWidget {
                   backgroundColor: pillBackgroundColor,
                 ),
                 if (message.isCompleted)
-                  MessageStatusBadgePill(label: 'Completed', icon: Icons.check_circle_rounded, color: completedColor)
+                  MessageStatusBadgePill(
+                    label: LocaleKeys.completed.tr(),
+                    icon: Icons.check_circle_rounded,
+                    color: completedColor,
+                  )
                 else if (isOverdue)
-                  MessageStatusBadgePill(label: 'Overdue', icon: Icons.schedule_rounded, color: overdueColor),
+                  MessageStatusBadgePill(
+                    label: LocaleKeys.overdue.tr(),
+                    icon: Icons.schedule_rounded,
+                    color: overdueColor,
+                  ),
               ],
             ),
           ],

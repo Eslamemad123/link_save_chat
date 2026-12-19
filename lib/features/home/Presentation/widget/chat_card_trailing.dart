@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -20,7 +21,10 @@ class ChatCardTrailing extends StatelessWidget {
     final hasLeadingIcon = chat.isLocked || chat.boolIsPin;
     final timestampText = chat.hasSentMessages
         ? (chat.date != null
-              ? DateFormatter.formatChatTimestamp(chat.date)
+              ? DateFormatter.formatChatTimestamp(
+                  chat.date,
+                  locale: context.locale.languageCode,
+                )
               : (chat.time ?? ''))
         : '';
 

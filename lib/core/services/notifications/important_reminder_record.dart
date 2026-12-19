@@ -20,20 +20,13 @@ class ImportantReminderRecord {
   });
 
   factory ImportantReminderRecord.create({
-    required String userId,
-    required String chatId,
-    required String messageId,
-    required String text,
-    DateTime? now,
+    required String userId, required String chatId, required String messageId,
+    required String text, DateTime? now, Duration? delay,
   }) {
     final createdAt = now ?? DateTime.now();
     return ImportantReminderRecord(
-      userId: userId,
-      chatId: chatId,
-      messageId: messageId,
-      text: text,
-      importantAt: createdAt,
-      remindAt: createdAt.add(reminderDuration),
+      userId: userId, chatId: chatId, messageId: messageId, text: text,
+      importantAt: createdAt, remindAt: createdAt.add(delay ?? reminderDuration),
       notificationId: buildNotificationId(chatId, messageId),
     );
   }
@@ -43,15 +36,11 @@ class ImportantReminderRecord {
   bool get isOverdue =>
       DateTime.now().millisecondsSinceEpoch >= remindAt.millisecondsSinceEpoch;
 
-  ImportantReminderRecord copyWith({String? text}) {
+  ImportantReminderRecord copyWith({String? text, DateTime? remindAt}) {
     return ImportantReminderRecord(
-      userId: userId,
-      chatId: chatId,
-      messageId: messageId,
-      text: text ?? this.text,
-      importantAt: importantAt,
-      remindAt: remindAt,
-      notificationId: notificationId,
+      userId: userId, chatId: chatId, messageId: messageId,
+      text: text ?? this.text, importantAt: importantAt,
+      remindAt: remindAt ?? this.remindAt, notificationId: notificationId,
     );
   }
 

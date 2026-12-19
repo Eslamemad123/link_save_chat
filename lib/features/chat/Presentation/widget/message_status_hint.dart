@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/utils/colors.dart';
 
@@ -16,7 +18,7 @@ class MessageStatusHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text = 'Tap to retry' ;
+    final text = LocaleKeys.tapToRetry.tr();
     final color = (isDark
         ? AppColors.messageFailedRedDark
         : AppColors.messageFailedRedLight);

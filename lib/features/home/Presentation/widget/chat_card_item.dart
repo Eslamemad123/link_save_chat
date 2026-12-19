@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/utils/colors.dart';
 import '../../Data/models/chat_model.dart';
@@ -32,8 +34,9 @@ class ChatCardItem extends StatelessWidget {
     final effectiveSelected = isSelected && !isDisabled;
     final rawPreview = chat.hasSentMessages && chat.lastMessage.isNotEmpty
         ? chat.lastMessage.replaceAll(RegExp(r'\s+'), ' ').trim()
-        : 'No messages yet';
-    final messagePreview = chat.isLocked ? 'Locked chat' : rawPreview;
+        : LocaleKeys.noMessagesYet.tr();
+    final messagePreview =
+        chat.isLocked ? LocaleKeys.lockedChat.tr() : rawPreview;
     final cardColor = effectiveSelected
         ? colorScheme.primaryContainer
         : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);

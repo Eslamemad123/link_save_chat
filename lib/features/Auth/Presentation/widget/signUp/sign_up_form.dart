@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +7,7 @@ import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/extentions/Regix.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_state.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/widget/signUp/password_strength_indicator.dart';
@@ -47,7 +49,7 @@ class _SignUpFormState extends State<SignUpForm> {
     if (!_termsAcceptedNotifier.value) {
       showMyDialog(
         context,
-        'Please agree to the Terms & Privacy Policy to continue',
+        LocaleKeys.agreeTermsError.tr(),
         type: DialogType.warning,
       );
       return;
@@ -69,12 +71,12 @@ class _SignUpFormState extends State<SignUpForm> {
         children: [
           MainTextFormField(
             controller: _nameController,
-            hint: 'Full Name',
+            hint: LocaleKeys.fullName.tr(),
             prefixIcon: AppIcons.user,
             textInputNext: TextInputAction.next,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Please enter your name';
+                return LocaleKeys.enterName.tr();
               }
               return null;
             },
@@ -82,16 +84,16 @@ class _SignUpFormState extends State<SignUpForm> {
           SizedBox(height: 16.h),
           MainTextFormField(
             controller: _emailController,
-            hint: 'Email',
+            hint: LocaleKeys.email.tr(),
             prefixIcon: AppIcons.email,
             keyboardType: TextInputType.emailAddress,
             textInputNext: TextInputAction.next,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Please enter your email';
+                return LocaleKeys.enterEmail.tr();
               }
               if (!AppRegEx.isEmailValied(value.trim())) {
-                return 'Please enter a valid email address';
+                return LocaleKeys.enterValidEmail.tr();
               }
               return null;
             },
@@ -99,16 +101,16 @@ class _SignUpFormState extends State<SignUpForm> {
           SizedBox(height: 16.h),
           MainTextFormField(
             controller: _passwordController,
-            hint: 'Password',
+            hint: LocaleKeys.password.tr(),
             prefixIcon: AppIcons.lock,
             ispassword: true,
             textInputNext: TextInputAction.next,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter your password';
+                return LocaleKeys.enterPassword.tr();
               }
               if (value.length < 8) {
-                return 'Password must be at least 6 characters';
+                return LocaleKeys.passwordMinLength.tr();
               }
               return null;
             },
@@ -122,16 +124,16 @@ class _SignUpFormState extends State<SignUpForm> {
           SizedBox(height: 12.h),
           MainTextFormField(
             controller: _confirmPasswordController,
-            hint: 'Confirm Password',
+            hint: LocaleKeys.confirmPassword.tr(),
             prefixIcon: AppIcons.verify,
             ispassword: true,
             textInputNext: TextInputAction.done,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please confirm your password';
+                return LocaleKeys.confirmYourPassword.tr();
               }
               if (value != _passwordController.text) {
-                return 'Passwords do not match';
+                return LocaleKeys.passwordsDoNotMatch.tr();
               }
               return null;
             },
@@ -155,7 +157,7 @@ class _SignUpFormState extends State<SignUpForm> {
                   state is AuthLoading &&
                   (state.action == 'email' || state.action == null);
               return MainButton(
-                buttonText: 'Sign Up',
+                buttonText: LocaleKeys.signUp.tr(),
                 isLoading: isEmailLoading,
                 onPressed: _onSignUpPressed,
               );

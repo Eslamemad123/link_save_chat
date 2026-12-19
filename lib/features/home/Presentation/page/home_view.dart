@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/GetIt/gi.dart';
 import '../../../../core/routes/navigation.dart';
@@ -20,7 +22,8 @@ class HomeView extends StatelessWidget {
       child: BlocListener<HomeCubit, HomeState>(
         listener: (context, state) {
           if (state.status == HomeStatus.failure &&
-              state.errorMessage?.contains('not authenticated') == true) {
+              (state.errorMessage == LocaleKeys.userNotAuthenticated.tr() ||
+                  state.errorMessage?.contains('not authenticated') == true)) {
             pushAndRemoveUntil(context, Routes.login);
           }
         },

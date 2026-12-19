@@ -12,7 +12,12 @@ class SettingsSectionHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: EdgeInsets.only(top: 16.h, bottom: 8.h, left: 4.w, right: 4.w),
+      padding: EdgeInsetsDirectional.only(
+        top: 16.h,
+        bottom: 8.h,
+        start: 4.w,
+        end: 4.w,
+      ),
       child: Text(
         title,
         style: TextStyle(

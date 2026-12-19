@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_icon_avatar.dart';
 
@@ -26,7 +28,7 @@ class ChatAppBarLeading extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         opacity: isHidden ? 0.0 : 1.0,
         child: Padding(
-          padding: EdgeInsets.only(right: rightPadding),
+          padding: EdgeInsetsDirectional.only(end: rightPadding),
           child: Row(
             children: [
               const ChatBackButton(),
@@ -42,7 +44,7 @@ class ChatAppBarLeading extends StatelessWidget {
                   name: chat.name,
                   subtitle: chat.description.isNotEmpty
                       ? chat.description
-                      : 'New Chat',
+                      : LocaleKeys.newChat.tr(),
                 ),
               ),
             ],

@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/utils/colors.dart';
 import 'chat_app_bar_shell.dart';
@@ -50,7 +52,7 @@ class SelectionAppBar extends StatelessWidget {
           SizedBox(width: 4.w),
           Expanded(
             child: Text(
-              '$selectedCount selected',
+              LocaleKeys.selectedCount.tr(namedArgs: {'count': '$selectedCount'}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

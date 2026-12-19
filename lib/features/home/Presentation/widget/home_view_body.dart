@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/GetIt/gi.dart';
 import '../../../../core/extentions/show_dialoges.dart';
@@ -38,7 +40,8 @@ class _HomeViewBodyState extends State<HomeViewBody> {
     }
 
     final result = await gi<BiometricService>().authenticate(
-      localizedReason: 'Authenticate to open "${chat.name}"',
+      localizedReason:
+          LocaleKeys.authOpenChat.tr(namedArgs: {'name': chat.name}),
     );
     if (!mounted) return;
 
@@ -47,7 +50,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
     } else if (result == BiometricAuthResult.notAvailable) {
       showMyDialog(
         context,
-        'Set up a device PIN, pattern, or biometric lock first',
+        LocaleKeys.setupDeviceLockFirst.tr(),
         type: DialogType.warning,
       );
     }

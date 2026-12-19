@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 import '../../../Data/models/category_model.dart';
@@ -63,7 +65,7 @@ class CreateChatCategoriesBar extends StatelessWidget {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        'Add',
+                        LocaleKeys.add.tr(),
                         style: TextStyle(
                           fontSize: 13.sp,
                           color: Theme.of(context).colorScheme.onPrimaryContainer,

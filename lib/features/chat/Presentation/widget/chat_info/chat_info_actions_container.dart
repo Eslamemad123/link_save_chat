@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import 'chat_info_action_tile.dart';
 import 'chat_info_card_container.dart';
@@ -43,47 +45,47 @@ class ChatInfoActionsContainer extends StatelessWidget {
         children: [
           ChatInfoActionTile(
             icon: AppIcons.photo,
-            title: 'Chat Wallpaper',
+            title: LocaleKeys.chatWallpaper.tr(),
             trailing: const ChatInfoWallpaperPreview(),
             onTap: onWallpaperTap,
           ),
           const ChatInfoDivider(),
           ChatInfoSwitchTile(
             icon: AppIcons.pinCircler,
-            title: 'Pin Chat',
+            title: LocaleKeys.pinChat.tr(),
             value: isPinned,
             onChanged: onPinChanged,
           ),
           const ChatInfoDivider(),
           ChatInfoSwitchTile(
             icon: AppIcons.notification,
-            title: 'Notifications',
+            title: LocaleKeys.notifications.tr(),
             value: isNotificationsEnabled,
             onChanged: onNotificationsChanged,
           ),
           const ChatInfoDivider(),
           ChatInfoSwitchTile(
             icon: AppIcons.lock2,
-            title: 'Lock Chat',
+            title: LocaleKeys.lockChat.tr(),
             value: isLocked,
             onChanged: onLockChanged,
           ),
           const ChatInfoDivider(),
           ChatInfoActionTile(
             icon: AppIcons.exportIcon,
-            title: 'Export Links',
+            title: LocaleKeys.exportLinks.tr(),
             onTap: onExportTap,
           ),
           const ChatInfoDivider(),
           ChatInfoDestructiveTile(
             icon: AppIcons.clear,
-            title: 'Clear Chat Messages',
+            title: LocaleKeys.clearChatMessages.tr(),
             onTap: onClearMessagesTap,
           ),
           const ChatInfoDivider(),
           ChatInfoDestructiveTile(
             icon: AppIcons.deleteLine,
-            title: 'Delete Chat',
+            title: LocaleKeys.deleteChat.tr(),
             onTap: onDeleteChatTap,
           ),
         ],

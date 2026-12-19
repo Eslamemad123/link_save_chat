@@ -24,9 +24,10 @@ class ImportantReminderSyncHelper {
     required LocalNotificationPluginHelper plugin,
     required String chatId,
     required bool enabled,
+    bool globalEnabled = true,
   }) async {
     for (final record in store.getRecordsForChat(chatId)) {
-      if (!enabled) {
+      if (!enabled || !globalEnabled) {
         await plugin.cancel(record.notificationId);
       } else if (!record.isOverdue) {
         await scheduleRecord(plugin, record);

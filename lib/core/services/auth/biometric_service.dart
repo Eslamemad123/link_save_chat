@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:local_auth/local_auth.dart';
 
 enum BiometricAuthResult { authenticated, failed, notAvailable }
@@ -22,14 +24,15 @@ class BiometricService {
   }
 
   Future<BiometricAuthResult> authenticate({
-    String localizedReason = 'Authenticate to access this locked chat',
+    String? localizedReason,
   }) async {
     try {
       final supported = await isDeviceSupported();
       if (!supported) return BiometricAuthResult.notAvailable;
 
       final didAuthenticate = await _auth.authenticate(
-        localizedReason: localizedReason,
+        localizedReason:
+            localizedReason ?? LocaleKeys.authLockedChatDefault.tr(),
         biometricOnly: false,
         persistAcrossBackgrounding: true,
       );

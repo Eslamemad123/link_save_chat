@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -64,8 +66,8 @@ class LocalNotificationPluginHelper {
       final preview = NotificationSettingsBuilder.formatTaskPreview(taskText);
       await _plugin.zonedSchedule(
         id: id,
-        title: 'Task Reminder',
-        body: 'You forgot to complete: $preview',
+        title: LocaleKeys.taskReminder.tr(),
+        body: LocaleKeys.forgotToComplete.tr(namedArgs: {'preview': preview}),
         scheduledDate: targetDate,
         notificationDetails: NotificationSettingsBuilder.buildDetails(),
         androidScheduleMode: mode,

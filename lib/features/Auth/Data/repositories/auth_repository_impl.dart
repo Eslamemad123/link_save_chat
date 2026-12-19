@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/error/failer.dart';
 import '../../Domain/entities/user_entity.dart';
@@ -78,13 +80,13 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       final user = credential.user;
       if (user == null) {
-        return Left(Failure(message: 'Authentication failed.'));
+        return Left(Failure(message: LocaleKeys.authFailed.tr()));
       }
 
       final existingData = await remoteDataSource.getUserData(userId: user.uid);
       if (existingData != null && existingData.isDeleted) {
         await remoteDataSource.logout();
-        return Left(Failure(message: 'This account has been deleted.'));
+        return Left(Failure(message: LocaleKeys.accountDeleted.tr()));
       }
 
       final userEntity =
@@ -103,7 +105,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Left(Failure(message: _mapFirebaseAuthError(e.code)));
     } catch (_) {
-      return Left(Failure(message: 'An unexpected error occurred.'));
+      return Left(Failure(message: LocaleKeys.unexpectedError.tr()));
     }
   }
 
@@ -120,7 +122,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       final user = credential.user;
       if (user == null) {
-        return Left(Failure(message: 'Sign up failed.'));
+        return Left(Failure(message: LocaleKeys.signUpFailed.tr()));
       }
 
       await user.updateDisplayName(name);
@@ -139,7 +141,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Left(Failure(message: _mapFirebaseAuthError(e.code)));
     } catch (_) {
-      return Left(Failure(message: 'An unexpected error occurred.'));
+      return Left(Failure(message: LocaleKeys.unexpectedError.tr()));
     }
   }
 
@@ -149,7 +151,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await remoteDataSource.logout();
       return const Right(null);
     } catch (_) {
-      return Left(Failure(message: 'Failed to sign out.'));
+      return Left(Failure(message: LocaleKeys.signOutFailed.tr()));
     }
   }
 
@@ -161,7 +163,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Left(Failure(message: _mapFirebaseAuthError(e.code)));
     } catch (_) {
-      return Left(Failure(message: 'Failed to send password reset email.'));
+      return Left(Failure(message: LocaleKeys.resetEmailFailed.tr()));
     }
   }
 
@@ -175,7 +177,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Left(Failure(message: _mapFirebaseAuthError(e.code)));
     } catch (_) {
-      return Left(Failure(message: 'Failed to update password.'));
+      return Left(Failure(message: LocaleKeys.updatePasswordFailed.tr()));
     }
   }
 
@@ -187,7 +189,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Left(Failure(message: _mapFirebaseAuthError(e.code)));
     } catch (_) {
-      return Left(Failure(message: 'Failed to delete account.'));
+      return Left(Failure(message: LocaleKeys.deleteAccountFailed.tr()));
     }
   }
 
@@ -209,9 +211,11 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Left(Failure(message: _mapFirebaseAuthError(e.code)));
     } on FirebaseException catch (e) {
-      return Left(Failure(message: e.message ?? 'Firestore operation failed.'));
+      return Left(
+        Failure(message: e.message ?? LocaleKeys.firestoreError.tr()),
+      );
     } catch (_) {
-      return Left(Failure(message: 'Failed to update profile.'));
+      return Left(Failure(message: LocaleKeys.updateProfileFailed.tr()));
     }
   }
 
@@ -227,7 +231,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
       if (user == null) {
         debugPrint('3. User is NULL');
-        return Left(Failure(message: 'Google sign in failed.'));
+        return Left(Failure(message: LocaleKeys.googleSignInFailed.tr()));
       }
 
       debugPrint('3. User ID: ${user.uid}');
@@ -247,7 +251,7 @@ class AuthRepositoryImpl implements AuthRepository {
       debugPrint('Unknown Error: $e');
       debugPrintStack(stackTrace: stackTrace);
 
-      return Left(Failure(message: 'Google sign-in failed.'));
+      return Left(Failure(message: LocaleKeys.googleSignInFailed.tr()));
     }
   }
 
@@ -257,7 +261,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final credential = await remoteDataSource.signInWithFacebook();
       final user = credential.user;
       if (user == null) {
-        return Left(Failure(message: 'Facebook sign in failed.'));
+        return Left(Failure(message: LocaleKeys.facebookSignInFailed.tr()));
       }
       return await _syncSocialUserDocument(user);
     } on FirebaseAuthException catch (e) {
@@ -271,7 +275,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final existingDoc = await remoteDataSource.getUserData(userId: user.uid);
     if (existingDoc != null && existingDoc.isDeleted) {
       await remoteDataSource.logout();
-      return Left(Failure(message: 'This account has been deleted.'));
+      return Left(Failure(message: LocaleKeys.accountDeleted.tr()));
     }
 
     if (existingDoc != null) {
@@ -295,33 +299,33 @@ class AuthRepositoryImpl implements AuthRepository {
   String _mapFirebaseAuthError(String code) {
     switch (code) {
       case 'invalid-email':
-        return 'The email address is badly formatted.';
+        return LocaleKeys.invalidEmail.tr();
       case 'user-disabled':
-        return 'This user account has been disabled.';
+        return LocaleKeys.userDisabled.tr();
       case 'user-not-found':
-        return 'No user found corresponding to this email address.';
+        return LocaleKeys.userNotFound.tr();
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Invalid email or password.';
+        return LocaleKeys.invalidCredentials.tr();
       case 'email-already-in-use':
-        return 'An account already exists for this email address.';
+        return LocaleKeys.emailInUse.tr();
       case 'operation-not-allowed':
-        return 'This sign-in method is not enabled in Firebase Console.';
+        return LocaleKeys.operationNotAllowed.tr();
       case 'weak-password':
-        return 'The password provided is too weak.';
+        return LocaleKeys.weakPassword.tr();
       case 'requires-recent-login':
-        return 'This operation is sensitive and requires recent authentication. Please log in again before retrying.';
+        return LocaleKeys.requiresRecentLogin.tr();
       case 'no-current-user':
-        return 'No user currently logged in.';
+        return LocaleKeys.noCurrentUser.tr();
       case 'too-many-requests':
-        return 'Access to this account has been temporarily disabled due to many failed login attempts.';
+        return LocaleKeys.tooManyRequests.tr();
       case 'facebook-sign-in-canceled':
       case 'google-sign-in-canceled':
-        return 'Sign-in was canceled by user.';
+        return LocaleKeys.signInCanceled.tr();
       case 'facebook-sign-in-failed':
-        return 'Facebook authentication failed. Please try again.';
+        return LocaleKeys.facebookAuthFailed.tr();
       default:
-        return 'An authentication error occurred. Please try again.';
+        return LocaleKeys.authErrorGeneric.tr();
     }
   }
 }

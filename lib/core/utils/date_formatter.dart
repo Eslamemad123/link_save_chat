@@ -1,5 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
+
 class DateFormatter {
-  static String formatChatTimestamp(DateTime? dateTime) {
+  static String formatChatTimestamp(
+    DateTime? dateTime, {
+    String? locale,
+  }) {
     if (dateTime == null) return '';
     final now = DateTime.now();
 
@@ -8,35 +14,16 @@ class DateFormatter {
     final differenceInCalendarDays = todayUtc.difference(dateUtc).inDays;
 
     if (differenceInCalendarDays <= 0) {
-      final hourInt = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-      final hour = hourInt.toString().padLeft(2, '0');
-      final minute = dateTime.minute.toString().padLeft(2, '0');
-      final period = dateTime.hour >= 12 ? 'PM' : 'AM';
-      return '$hour:$minute $period';
+      return DateFormat.jm(locale).format(dateTime);
     } else if (differenceInCalendarDays == 1) {
-      return 'Yesterday';
+      return LocaleKeys.yesterday.tr();
     } else if (differenceInCalendarDays < 7) {
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      return days[dateTime.weekday - 1];
+      return DateFormat.E(locale).format(dateTime);
     }
 
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
     if (now.year == dateTime.year) {
-      return '${months[dateTime.month - 1]} ${dateTime.day}';
+      return DateFormat.MMMd(locale).format(dateTime);
     }
-    return '${months[dateTime.month - 1]} ${dateTime.day}, ${dateTime.year}';
+    return DateFormat.yMMMd(locale).format(dateTime);
   }
 }

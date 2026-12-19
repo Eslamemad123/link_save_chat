@@ -1,4 +1,5 @@
 import 'package:link_savw_chat/core/constatnts/animations.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 class OnBoardingModel {
   final String animation;
@@ -14,21 +15,18 @@ class OnBoardingModel {
   static const List<OnBoardingModel> items = [
     OnBoardingModel(
       animation: AppAnimation.onboarding1,
-      title: 'Share Links & Tasks in One Tap',
-      subtitle:
-          'Organize your content into dedicated chats and access your links anytime across phone and laptop seamlessly.',
+      title: LocaleKeys.onboarding1Title,
+      subtitle: LocaleKeys.onboarding1Subtitle,
     ),
     OnBoardingModel(
       animation: AppAnimation.onboarding2,
-      title: 'Instant Sync Between Phone & Laptop',
-      subtitle:
-          'Scan the QR code from your laptop screen to access all your links and tasks instantly without hassle.',
+      title: LocaleKeys.onboarding2Title,
+      subtitle: LocaleKeys.onboarding2Subtitle,
     ),
     OnBoardingModel(
       animation: AppAnimation.onboarding3,
-      title: 'Smart Color System for Your Priorities',
-      subtitle:
-          'Never miss links or tasks again: automatic highlights for overdue items and alerts for important deadlines.',
+      title: LocaleKeys.onboarding3Title,
+      subtitle: LocaleKeys.onboarding3Subtitle,
     ),
   ];
 }

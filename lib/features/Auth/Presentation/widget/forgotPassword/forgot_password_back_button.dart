@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/extentions/localization_extension.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
@@ -44,7 +45,9 @@ class ForgotPasswordBackButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onPressed ?? () => pop(context),
             child: Icon(
-              Icons.arrow_back_ios_new_rounded,
+              context.isArabic
+                  ? Icons.arrow_forward_ios_rounded
+                  : Icons.arrow_back_ios_new_rounded,
               size: 18.r,
               color: isDark
                   ? AppColors.textPrimaryDark

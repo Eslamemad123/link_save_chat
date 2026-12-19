@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class PasswordStrengthIndicator extends StatelessWidget {
@@ -30,10 +32,28 @@ class PasswordStrengthIndicator extends StatelessWidget {
   }
 
   ({String label, Color color}) _status(double p) {
-    if (p < 0.4) return (label: 'Weak', color: AppColors.passwordWeak);
-    if (p < 0.7) return (label: 'Medium', color: AppColors.passwordMedium);
-    if (p < 0.99) return (label: 'Good', color: AppColors.passwordGood);
-    return (label: 'Strong', color: AppColors.passwordStrong);
+    if (p < 0.4) {
+      return (
+        label: LocaleKeys.passwordWeak.tr(),
+        color: AppColors.passwordWeak,
+      );
+    }
+    if (p < 0.7) {
+      return (
+        label: LocaleKeys.passwordMedium.tr(),
+        color: AppColors.passwordMedium,
+      );
+    }
+    if (p < 0.99) {
+      return (
+        label: LocaleKeys.passwordGood.tr(),
+        color: AppColors.passwordGood,
+      );
+    }
+    return (
+      label: LocaleKeys.passwordStrong.tr(),
+      color: AppColors.passwordStrong,
+    );
   }
 
   @override

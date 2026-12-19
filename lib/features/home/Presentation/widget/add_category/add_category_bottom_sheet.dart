@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../../core/GetIt/gi.dart';
 import '../../../../../core/extentions/show_dialoges.dart';
@@ -55,7 +57,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
 
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      showMyDialog(context, 'Please enter a category name');
+      showMyDialog(context, LocaleKeys.enterCategoryName.tr());
       return;
     }
 
@@ -71,12 +73,12 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
         final error = context.read<HomeCubit>().state.errorMessage;
         showMyDialog(
           context,
-          error ?? 'An error occurred while adding category.',
+          error ?? LocaleKeys.addCategoryError.tr(),
         );
       }
     } catch (_) {
       if (mounted) {
-        showMyDialog(context, 'An error occurred while adding category.');
+        showMyDialog(context, LocaleKeys.addCategoryError.tr());
       }
     } finally {
       if (mounted && _isLoading) {

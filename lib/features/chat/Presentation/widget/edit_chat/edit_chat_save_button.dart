@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/components/buttons/main_button.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 class EditChatSaveButton extends StatelessWidget {
   final VoidCallback onPressed;
@@ -15,7 +17,7 @@ class EditChatSaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainButton(
-      buttonText: 'Save Changes',
+      buttonText: LocaleKeys.saveChanges.tr(),
       height: 52.h,
       borderRadius: 26.r,
       isLoading: isLoading,

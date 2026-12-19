@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../../components/inputs/main_text_form_field.dart';
 
@@ -17,7 +19,7 @@ class AddCategoryNameField extends StatelessWidget {
   Widget build(BuildContext context) {
     return MainTextFormField(
       controller: controller,
-      hint: 'Category name (e.g. Work, Study)...',
+      hint: LocaleKeys.categoryNameHint.tr(),
       onChanged: onChanged,
       sufixWidget: Padding(
         padding: EdgeInsets.symmetric(horizontal: 14.w),

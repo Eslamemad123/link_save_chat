@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../Data/models/category_model.dart';
 import '../../Data/models/chat_model.dart';
@@ -74,18 +76,20 @@ String mapHomeError(Object error) {
     switch (error.code) {
       case 'unavailable':
       case 'network-request-failed':
-        return 'Network error. Please check your connection.';
+        return LocaleKeys.networkError.tr();
       case 'permission-denied':
-        return 'Permission denied. You do not have access.';
+        return LocaleKeys.permissionDenied.tr();
       case 'deadline-exceeded':
-        return 'Request timed out. Please try again.';
+        return LocaleKeys.requestTimedOut.tr();
       default:
         return error.message?.isNotEmpty == true
             ? error.message!
-            : 'A database error occurred.';
+            : LocaleKeys.databaseError.tr();
     }
   }
   final msg = error.toString();
-  if (msg.contains('not authenticated')) return 'User not authenticated';
+  if (msg.contains('not authenticated')) {
+    return LocaleKeys.userNotAuthenticated.tr();
+  }
   return msg.replaceFirst('Exception: ', '');
 }

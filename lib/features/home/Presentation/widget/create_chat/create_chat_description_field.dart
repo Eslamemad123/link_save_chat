@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class CreateChatDescriptionField extends StatelessWidget {
@@ -18,7 +20,7 @@ class CreateChatDescriptionField extends StatelessWidget {
 
     return MainTextFormField(
       controller: controller,
-      hint: 'Short description (optional)...',
+      hint: LocaleKeys.shortDescriptionHint.tr(),
       maxTextLines: 3,
       onChanged: onChanged,
       colorFill: isDark

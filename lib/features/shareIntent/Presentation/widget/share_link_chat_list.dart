@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
 import 'package:link_savw_chat/core/widgets/selection_circle_indicator.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
@@ -26,7 +28,7 @@ class ShareLinkChatList extends StatelessWidget {
     if (chats.isEmpty) {
       return Center(
         child: Text(
-          'No matching chats found',
+          LocaleKeys.noMatchingChats.tr(),
           style: AppFontStyles.font14RegularSubtitle(context),
         ),
       );

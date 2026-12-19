@@ -1,8 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/theme/theme_cubit.dart';
 
+import 'language_picker_sheet.dart';
 import 'settings_account_card.dart';
 import 'settings_appearance_card.dart';
 import 'settings_preferences_card.dart';
@@ -29,12 +32,12 @@ class _SettingsViewBodyState extends State<SettingsViewBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SettingsSectionHeader(title: 'Account'),
+          SettingsSectionHeader(title: LocaleKeys.account.tr()),
           SettingsAccountCard(
             onLinkedDevicesTap: () {},
             onQrScanTap: () {},
           ),
-          const SettingsSectionHeader(title: 'Appearance'),
+          SettingsSectionHeader(title: LocaleKeys.appearance.tr()),
           SettingsAppearanceCard(
             isDarkMode: isDarkMode,
             onDarkModeChanged: (value) {
@@ -45,18 +48,18 @@ class _SettingsViewBodyState extends State<SettingsViewBody> {
               context.read<ThemeCubit>().selectPrimaryColor(index);
             },
           ),
-          const SettingsSectionHeader(title: 'Chat Wallpaper'),
+          SettingsSectionHeader(title: LocaleKeys.chatWallpaper.tr()),
           SettingsWallpaperCard(
             onBuiltInTap: () {},
             onGalleryTap: () {},
           ),
-          const SettingsSectionHeader(title: 'General Preferences'),
+          SettingsSectionHeader(title: LocaleKeys.generalPreferences.tr()),
           SettingsPreferencesCard(
             notificationsEnabled: _notificationsEnabled,
             onNotificationsChanged: (value) {
               setState(() => _notificationsEnabled = value);
             },
-            onLanguageTap: () {},
+            onLanguageTap: () => LanguagePickerSheet.show(context),
             onCloudSyncTap: () {},
           ),
         ],

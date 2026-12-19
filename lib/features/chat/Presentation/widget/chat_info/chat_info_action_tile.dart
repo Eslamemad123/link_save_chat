@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:link_savw_chat/core/extentions/localization_extension.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class ChatInfoActionTile extends StatelessWidget {
@@ -56,7 +57,9 @@ class ChatInfoActionTile extends StatelessWidget {
                 SizedBox(width: 8.w),
               ],
               Icon(
-                Icons.arrow_forward_ios_rounded,
+                context.isArabic
+                    ? Icons.arrow_back_ios_new_rounded
+                    : Icons.arrow_forward_ios_rounded,
                 size: 14.r,
                 color: isDark
                     ? AppColors.textSecondaryDark

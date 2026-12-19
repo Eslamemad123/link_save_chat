@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 class CreateChatNameField extends StatelessWidget {
   final TextEditingController controller;
@@ -16,7 +18,7 @@ class CreateChatNameField extends StatelessWidget {
   Widget build(BuildContext context) {
     return MainTextFormField(
       controller: controller,
-      hint: 'Chat name (e.g. Programming Videos)...',
+      hint: LocaleKeys.chatNameHint.tr(),
       onChanged: onChanged,
       sufixWidget: Padding(
         padding: EdgeInsets.symmetric(horizontal: 14.w),

@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/services/cloudinary/image_upload.dart';
 import 'package:link_savw_chat/features/home/Data/models/category_model.dart';
@@ -83,7 +85,7 @@ class _EditChatViewBodyState extends State<EditChatViewBody> {
   Future<void> _onSave() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      showMyDialog(context, 'Please enter a chat name');
+      showMyDialog(context, LocaleKeys.enterChatName.tr());
       return;
     }
 
@@ -112,7 +114,7 @@ class _EditChatViewBodyState extends State<EditChatViewBody> {
 
     showMyDialog(
       context,
-      'Chat updated successfully',
+      LocaleKeys.chatUpdated.tr(),
       type: DialogType.success,
     );
     pop(context, updatedChat);

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,6 +6,7 @@ import 'package:link_savw_chat/components/buttons/main_button.dart';
 import 'package:link_savw_chat/components/inputs/main_text_form_field.dart';
 import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/extentions/Regix.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
@@ -56,16 +58,16 @@ class _LoginFormState extends State<LoginForm> {
         children: [
           MainTextFormField(
             controller: _emailController,
-            hint: 'Email',
+            hint: LocaleKeys.email.tr(),
             prefixIcon: AppIcons.email,
             keyboardType: TextInputType.emailAddress,
             textInputNext: TextInputAction.next,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Please enter your email';
+                return LocaleKeys.enterEmail.tr();
               }
               if (!AppRegEx.isEmailValied(value.trim())) {
-                return 'Please enter a valid email address';
+                return LocaleKeys.enterValidEmail.tr();
               }
               return null;
             },
@@ -73,17 +75,17 @@ class _LoginFormState extends State<LoginForm> {
           SizedBox(height: 16.h),
           MainTextFormField(
             controller: _passwordController,
-            hint: 'Password',
+            hint: LocaleKeys.password.tr(),
             prefixIcon: AppIcons.lock,
             ispassword: true,
             textInputNext: TextInputAction.done,
             onFieldSubmitted: (_) => _onLoginPressed(),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter your password';
+                return LocaleKeys.enterPassword.tr();
               }
               if (value.length < 6) {
-                return 'Password must be at least 6 characters';
+                return LocaleKeys.passwordMinLength.tr();
               }
               return null;
             },
@@ -100,7 +102,7 @@ class _LoginFormState extends State<LoginForm> {
               final isEmailLoading = state is AuthLoading &&
                   (state.action == 'email' || state.action == null);
               return MainButton(
-                buttonText: 'Log In',
+                buttonText: LocaleKeys.logIn.tr(),
                 isLoading: isEmailLoading,
                 onPressed: _onLoginPressed,
               );

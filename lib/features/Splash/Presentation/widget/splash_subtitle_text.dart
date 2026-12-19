@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
 
 class SplashSubtitleText extends StatelessWidget {
@@ -7,7 +9,7 @@ class SplashSubtitleText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Sync & Tasks',
+      LocaleKeys.splashSubtitle.tr(),
       style: AppFontStyles.font13MediumSubtitle(context),
       textAlign: TextAlign.center,
     );

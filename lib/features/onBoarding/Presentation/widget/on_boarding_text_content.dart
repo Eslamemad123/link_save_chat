@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/utils/textStyles.dart';
@@ -20,13 +21,13 @@ class OnBoardingTextContent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            title,
+            title.tr(),
             textAlign: TextAlign.center,
             style: AppFontStyles.font22BoldTitle(context),
           ),
           SizedBox(height: 24.h),
           Text(
-            subtitle,
+            subtitle.tr(),
             textAlign: TextAlign.center,
             style: AppFontStyles.font16RegularSubtitle(context),
           ),

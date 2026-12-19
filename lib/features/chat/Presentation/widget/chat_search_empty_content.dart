@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../../../../core/utils/colors.dart';
 
@@ -25,7 +27,7 @@ class ChatSearchEmptyContent extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             Text(
-              'No matching messages',
+              LocaleKeys.noMatchingMessages.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16.sp,
@@ -37,7 +39,7 @@ class ChatSearchEmptyContent extends StatelessWidget {
             ),
             SizedBox(height: 6.h),
             Text(
-              'Try searching with a different keyword',
+              LocaleKeys.tryDifferentKeyword.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.sp,

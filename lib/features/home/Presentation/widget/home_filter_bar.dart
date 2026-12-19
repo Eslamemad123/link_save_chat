@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
@@ -31,7 +33,7 @@ class HomeFilterBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 HomeFilterChipItem(
-                  label: 'All',
+                  label: LocaleKeys.all.tr(),
                   isSelected: state.selectedFilter == HomeState.filterAll,
                   count: state.totalUnreadChatCount,
                   onTap: () => cubit.changeFilter(HomeState.filterAll),

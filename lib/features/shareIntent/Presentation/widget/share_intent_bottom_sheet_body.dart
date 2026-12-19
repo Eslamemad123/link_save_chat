@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/link_helper.dart';
 import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/create_chat/create_chat_bottom_sheet.dart';
@@ -36,11 +38,11 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
   String _note = '';
 
   bool get _isMoveMode => widget.mode == ChatSheetMode.move;
-  String get _previewText => !_isMoveMode
-      ? (widget.initialLink ?? _sampleLink)
-      : widget.messagesToMove.length == 1
-          ? widget.messagesToMove.first.text
-          : 'Moving ${widget.messagesToMove.length} messages';
+  String get _previewText {
+    if (!_isMoveMode) return widget.initialLink ?? _sampleLink;
+    if (widget.messagesToMove.length == 1) return widget.messagesToMove.first.text;
+    return LocaleKeys.movingMessages.tr(namedArgs: {'count': '${widget.messagesToMove.length}'});
+  }
 
   @override
   void initState() {
@@ -70,13 +72,10 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
     return Column(
       children: [
         ShareLinkSheetHeaderSection(
-          title: _isMoveMode ? 'Move to Chat...' : 'Share Link to...',
+          title: _isMoveMode ? LocaleKeys.moveToChatTitle.tr() : LocaleKeys.shareLinkToTitle.tr(),
           previewText: _previewText,
           isImportant: _isImportant,
-          onToggleImportant: () => setState(() {
-            _isImportant = !_isImportant;
-            _hasToggledImportant = true;
-          }),
+          onToggleImportant: () => setState(() { _isImportant = !_isImportant; _hasToggledImportant = true; }),
           onNoteChanged: _isMoveMode ? null : (value) => _note = value,
         ),
         SizedBox(height: 14.h),
@@ -89,11 +88,7 @@ class _ShareIntentBottomSheetBodyState extends State<ShareIntentBottomSheetBody>
           ),
         ),
         SizedBox(height: 14.h),
-        ShareLinkSubmitButton(
-          isMoveMode: _isMoveMode,
-          isLoading: _isSending,
-          onPressed: _onSubmitPressed,
-        ),
+        ShareLinkSubmitButton(isMoveMode: _isMoveMode, isLoading: _isSending, onPressed: _onSubmitPressed),
       ],
     );
   }
