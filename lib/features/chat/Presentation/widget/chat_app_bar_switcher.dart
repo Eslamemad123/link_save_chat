@@ -15,6 +15,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
   final ChatModel chat;
   final VoidCallback onEditTap;
   final bool showBackButton;
+  final VoidCallback? onInfoTap;
 
   const ChatAppBarSwitcher({
     super.key,
@@ -22,6 +23,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
     required this.chat,
     required this.onEditTap,
     this.showBackButton = true,
+    this.onInfoTap,
   });
 
   @override
@@ -35,7 +37,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
             chat: chat,
             showBackButton: showBackButton,
             onSearchChanged: controller.searchMessages,
-            onInfoTap: () => context.push(Routes.chatInfo, extra: chat),
+            onInfoTap: onInfoTap ?? () => context.push(Routes.chatInfo, extra: chat),
           ),
         ),
         ClipRect(

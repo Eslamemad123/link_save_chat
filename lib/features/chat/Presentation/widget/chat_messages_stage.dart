@@ -17,6 +17,7 @@ class ChatMessagesStage extends StatelessWidget {
   final VoidCallback onEditTap;
   final VoidCallback onCancelEdit;
   final bool showBackButton;
+  final VoidCallback? onInfoTap;
 
   const ChatMessagesStage({
     super.key,
@@ -27,6 +28,7 @@ class ChatMessagesStage extends StatelessWidget {
     required this.onEditTap,
     required this.onCancelEdit,
     this.showBackButton = true,
+    this.onInfoTap,
   });
 
   @override
@@ -43,6 +45,7 @@ class ChatMessagesStage extends StatelessWidget {
               chat: chat,
               onEditTap: onEditTap,
               showBackButton: showBackButton,
+              onInfoTap: onInfoTap,
             ),
             Expanded(
               child: controller.isLoading

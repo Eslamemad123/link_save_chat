@@ -13,13 +13,26 @@ import 'chat_info_top_bar.dart';
 
 class ChatInfoViewBody extends StatelessWidget {
   final ChatModel chat;
+  final VoidCallback? onBackTap;
+  final VoidCallback? onEditTap;
+  final VoidCallback? onChatDeleted;
 
-  const ChatInfoViewBody({super.key, required this.chat});
+  const ChatInfoViewBody({
+    super.key,
+    required this.chat,
+    this.onBackTap,
+    this.onEditTap,
+    this.onChatDeleted,
+  });
 
   Future<void> _onEditChatPressed(
     BuildContext context,
     ChatModel currentChat,
   ) async {
+    if (onEditTap != null) {
+      onEditTap!();
+      return;
+    }
     final updatedChat = await pushTo<ChatModel>(
       context,
       Routes.editChat,
@@ -49,12 +62,14 @@ class ChatInfoViewBody extends StatelessWidget {
                       chat: currentChat,
                       state: state,
                       onEditTap: () => _onEditChatPressed(context, currentChat),
+                      onChatDeleted: onChatDeleted,
                     ),
                     Positioned(
                       top: 0,
                       left: 0,
                       right: 0,
                       child: ChatInfoTopBar(
+                        onBackTap: onBackTap,
                         onEditTap: () => _onEditChatPressed(context, currentChat),
                       ),
                     ),

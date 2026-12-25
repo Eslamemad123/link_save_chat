@@ -81,6 +81,7 @@ Future<String?> uploadChatImageToCloudinary(
 }
 
 Future<String?> uploadChatImageBackground(File imageFile) async {
+  if (kIsWeb) return null;
   try {
     if (!imageFile.existsSync()) {
       return null;
@@ -132,6 +133,7 @@ Future<String?> uploadImageToCloudinary(
   String uploadPreset,
   BuildContext context,
 ) async {
+  if (kIsWeb) return null;
   try {
     if (!imageFile.existsSync()) {
       if (context.mounted) {

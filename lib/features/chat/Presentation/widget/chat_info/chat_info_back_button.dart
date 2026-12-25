@@ -5,7 +5,9 @@ import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class ChatInfoBackButton extends StatelessWidget {
-  const ChatInfoBackButton({super.key});
+  final VoidCallback? onTap;
+
+  const ChatInfoBackButton({super.key, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +16,7 @@ class ChatInfoBackButton extends StatelessWidget {
     return Material(
       color: AppColors.transparent,
       child: InkWell(
-        onTap: () => pop(context),
+        onTap: onTap ?? () => pop(context),
         borderRadius: BorderRadius.circular(14.r),
         child: Container(
           width: 38.w,

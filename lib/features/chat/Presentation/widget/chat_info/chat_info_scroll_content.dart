@@ -18,12 +18,14 @@ class ChatInfoScrollContent extends StatelessWidget {
   final ChatModel chat;
   final ChatState state;
   final VoidCallback onEditTap;
+  final VoidCallback? onChatDeleted;
 
   const ChatInfoScrollContent({
     super.key,
     required this.chat,
     required this.state,
     required this.onEditTap,
+    this.onChatDeleted,
   });
 
   @override
@@ -31,10 +33,9 @@ class ChatInfoScrollContent extends StatelessWidget {
     final defaultWallpaper = context.select<ThemeCubit, String?>(
       (cubit) => cubit.state.defaultWallpaper,
     );
-    final effectiveWallpaper =
-        (chat.wallpaper != null && chat.wallpaper!.isNotEmpty)
-            ? chat.wallpaper
-            : defaultWallpaper;
+    final effectiveWallpaper = (chat.wallpaper != null && chat.wallpaper!.isNotEmpty)
+        ? chat.wallpaper
+        : defaultWallpaper;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -48,7 +49,6 @@ class ChatInfoScrollContent extends StatelessWidget {
             onAvatarBadgeTap: onEditTap,
           ),
           SizedBox(height: 24.h),
-          SizedBox(height: 20.h),
           ChatInfoActionsContainer(
             isPinned: state.isPinned,
             onPinChanged: (val) => context.read<ChatCubit>().togglePin(val),
@@ -90,7 +90,7 @@ class ChatInfoScrollContent extends StatelessWidget {
             },
             onClearMessagesTap: () =>
                 ChatInfoDialogs.confirmClearMessages(context),
-            onDeleteChatTap: () => ChatInfoDialogs.confirmDeleteChat(context),
+            onDeleteChatTap: () => ChatInfoDialogs.confirmDeleteChat(context, onDeleted: onChatDeleted),
           ),
           SizedBox(height: 36.h),
         ],

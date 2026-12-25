@@ -17,12 +17,14 @@ class HomeDesktopSplitView extends StatelessWidget {
   final double totalWidth;
   final String? selectedChatId;
   final ValueChanged<ChatModel> onChatTap;
+  final VoidCallback onChatDeleted;
 
   const HomeDesktopSplitView({
     super.key,
     required this.totalWidth,
     required this.selectedChatId,
     required this.onChatTap,
+    required this.onChatDeleted,
   });
 
   ChatModel? _resolveSelectedChat(List<ChatModel> allChats) {
@@ -72,7 +74,11 @@ class HomeDesktopSplitView extends StatelessWidget {
             ),
             Expanded(
               child: selectedChat != null
-                  ? DesktopChatPane(chat: selectedChat)
+                  ? DesktopChatPane(
+                      key: ValueKey('desktop_chat_${selectedChat.id}'),
+                      chat: selectedChat,
+                      onChatDeleted: onChatDeleted,
+                    )
                   : DesktopEmptyChatPane(
                       onCreateChat: () => CreateChatBottomSheet.show(context),
                     ),

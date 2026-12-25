@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -45,7 +46,7 @@ class UserAvatar extends StatelessWidget {
     Widget content = fallback;
     final url = photoUrl?.trim();
 
-    if (localFile != null) {
+    if (!kIsWeb && localFile != null) {
       content = Image.file(
         localFile!,
         width: dimension,

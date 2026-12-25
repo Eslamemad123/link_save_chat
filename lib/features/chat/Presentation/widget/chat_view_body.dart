@@ -15,8 +15,9 @@ class ChatViewBody extends StatefulWidget {
   final ChatModel chat;
   final String? targetMessageId;
   final bool showBackButton;
+  final VoidCallback? onInfoTap;
 
-  const ChatViewBody({super.key, required this.chat, this.targetMessageId, this.showBackButton = true});
+  const ChatViewBody({super.key, required this.chat, this.targetMessageId, this.showBackButton = true, this.onInfoTap});
 
   @override
   State<ChatViewBody> createState() => _ChatViewBodyState();
@@ -80,7 +81,7 @@ class _ChatViewBodyState extends State<ChatViewBody> {
                     child: ChatMessagesStage(
                       controller: _controller, chat: widget.chat, isEditing: isEditing,
                       targetMessageId: widget.targetMessageId, onEditTap: _startEditing,
-                      onCancelEdit: _editController.cancelEditing, showBackButton: widget.showBackButton,
+                      onCancelEdit: _editController.cancelEditing, showBackButton: widget.showBackButton, onInfoTap: widget.onInfoTap,
                     ),
                   ),
                   ChatInputBar(

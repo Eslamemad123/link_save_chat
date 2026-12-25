@@ -6,8 +6,9 @@ import 'chat_info_edit_button.dart';
 
 class ChatInfoTopBar extends StatelessWidget {
   final VoidCallback? onEditTap;
+  final VoidCallback? onBackTap;
 
-  const ChatInfoTopBar({super.key, this.onEditTap});
+  const ChatInfoTopBar({super.key, this.onEditTap, this.onBackTap});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class ChatInfoTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const ChatInfoBackButton(),
+          ChatInfoBackButton(onTap: onBackTap),
           ChatInfoEditButton(onTap: onEditTap),
         ],
       ),

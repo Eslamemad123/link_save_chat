@@ -58,7 +58,10 @@ abstract final class ChatInfoDialogs {
     );
   }
 
-  static void confirmDeleteChat(BuildContext context) {
+  static void confirmDeleteChat(
+    BuildContext context, {
+    VoidCallback? onDeleted,
+  }) {
     showConfirmationDialog(
       context,
       title: LocaleKeys.deleteChat.tr(),
@@ -66,8 +69,12 @@ abstract final class ChatInfoDialogs {
       confirmLabel: LocaleKeys.delete.tr(),
       onConfirm: () {
         context.read<ChatCubit>().deleteChat();
-        pop(context);
-        pushAndRemoveUntil(context, Routes.home);
+        if (onDeleted != null) {
+          onDeleted();
+        } else {
+          pop(context);
+          pushAndRemoveUntil(context, Routes.home);
+        }
         showMyDialog(
           context,
           LocaleKeys.chatDeleted.tr(),

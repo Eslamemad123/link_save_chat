@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/services/cloudinary/image_upload.dart';
 import '../../../../core/wallpaper/wallpaper_presets.dart';
 import '../datasources/chat_remote_data_source.dart';
@@ -10,6 +12,7 @@ class ChatMediaSyncHelper {
     String chatId,
     File file,
   ) {
+    if (kIsWeb) return;
     uploadChatImageBackground(file)
         .then((secureUrl) {
           if (secureUrl == null || secureUrl.isEmpty) return;
@@ -26,7 +29,9 @@ class ChatMediaSyncHelper {
     String chatId,
     String? wallpaper,
   ) {
-    if (wallpaper == null || !WallpaperPresets.isLocalFile(wallpaper)) return;
+    if (kIsWeb || wallpaper == null || !WallpaperPresets.isLocalFile(wallpaper)) {
+      return;
+    }
     uploadChatImageBackground(File(wallpaper))
         .then((secureUrl) {
           if (secureUrl == null || secureUrl.isEmpty) return;

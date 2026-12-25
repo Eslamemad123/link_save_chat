@@ -62,6 +62,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
             totalWidth: constraints.maxWidth,
             selectedChatId: _selectedChatId,
             onChatTap: (chat) => _openChat(chat, isDesktop: true),
+            onChatDeleted: () => setState(() => _selectedChatId = null),
           );
         }
         return HomeChatsPane(

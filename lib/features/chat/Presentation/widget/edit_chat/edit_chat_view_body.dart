@@ -23,8 +23,15 @@ import 'edit_chat_top_bar.dart';
 
 class EditChatViewBody extends StatefulWidget {
   final ChatModel chat;
+  final VoidCallback? onBackTap;
+  final ValueChanged<ChatModel>? onSaved;
 
-  const EditChatViewBody({super.key, required this.chat});
+  const EditChatViewBody({
+    super.key,
+    required this.chat,
+    this.onBackTap,
+    this.onSaved,
+  });
 
   @override
   State<EditChatViewBody> createState() => _EditChatViewBodyState();
@@ -118,6 +125,10 @@ class _EditChatViewBodyState extends State<EditChatViewBody> {
       LocaleKeys.chatUpdated.tr(),
       type: DialogType.success,
     );
+    if (widget.onSaved != null) {
+      widget.onSaved!(updatedChat);
+      return;
+    }
     pop(context, updatedChat);
   }
 
@@ -133,7 +144,7 @@ class _EditChatViewBodyState extends State<EditChatViewBody> {
           maxWidth: 640,
           child: Column(
             children: [
-              const EditChatTopBar(),
+              EditChatTopBar(onBackTap: widget.onBackTap),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),

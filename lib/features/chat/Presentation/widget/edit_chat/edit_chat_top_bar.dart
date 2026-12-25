@@ -5,7 +5,9 @@ import 'package:link_savw_chat/features/chat/Presentation/widget/chat_info/chat_
 import 'edit_chat_title_text.dart';
 
 class EditChatTopBar extends StatelessWidget {
-  const EditChatTopBar({super.key});
+  final VoidCallback? onBackTap;
+
+  const EditChatTopBar({super.key, this.onBackTap});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +16,7 @@ class EditChatTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const ChatInfoBackButton(),
+          ChatInfoBackButton(onTap: onBackTap),
           const EditChatTitleText(),
           SizedBox(width: 44.w),
         ],
