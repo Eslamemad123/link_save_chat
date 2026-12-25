@@ -15,12 +15,14 @@ class ChatAppBar extends StatefulWidget {
   final ChatModel chat;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback? onInfoTap;
+  final bool showBackButton;
 
   const ChatAppBar({
     super.key,
     required this.chat,
     required this.onSearchChanged,
     this.onInfoTap,
+    this.showBackButton = true,
   });
 
   @override
@@ -44,9 +46,7 @@ class _ChatAppBarState extends State<ChatAppBar> {
           final reservedWidth = 48.0 + spacingWidth + infoButtonWidth + 4.0;
           final availableWidth =
               constraints.maxWidth - infoButtonWidth - spacingWidth - 4.0;
-          final maxSearchWidth = availableWidth > 420.0
-              ? 420.0
-              : availableWidth.clamp(0.0, availableWidth);
+          final maxSearchWidth = availableWidth.clamp(0.0, 420.0);
           final shouldHideHeader = _isSearchOpen && constraints.maxWidth < 720;
 
           return Stack(
@@ -58,6 +58,7 @@ class _ChatAppBarState extends State<ChatAppBar> {
                   chat: widget.chat,
                   isHidden: shouldHideHeader,
                   rightPadding: reservedWidth,
+                  showBackButton: widget.showBackButton,
                 ),
               ),
               Align(

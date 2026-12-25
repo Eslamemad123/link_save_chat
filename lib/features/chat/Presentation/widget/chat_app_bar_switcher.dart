@@ -14,12 +14,14 @@ class ChatAppBarSwitcher extends StatelessWidget {
   final ChatSelectionController controller;
   final ChatModel chat;
   final VoidCallback onEditTap;
+  final bool showBackButton;
 
   const ChatAppBarSwitcher({
     super.key,
     required this.controller,
     required this.chat,
     required this.onEditTap,
+    this.showBackButton = true,
   });
 
   @override
@@ -31,6 +33,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
           ignoring: controller.isSelectionMode,
           child: ChatAppBar(
             chat: chat,
+            showBackButton: showBackButton,
             onSearchChanged: controller.searchMessages,
             onInfoTap: () => context.push(Routes.chatInfo, extra: chat),
           ),

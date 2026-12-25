@@ -9,6 +9,7 @@ import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/services/cloudinary/image_upload.dart';
+import 'package:link_savw_chat/core/widgets/responsive_content_constraint.dart';
 import 'package:link_savw_chat/features/home/Data/models/category_model.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/cubit/home_cubit.dart';
@@ -128,47 +129,50 @@ class _EditChatViewBodyState extends State<EditChatViewBody> {
         final selectedIndex =
             categories.findIndexByIdOrName(_selectedCategoryId);
 
-        return Column(
-          children: [
-            const EditChatTopBar(),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: 16.h),
-                    ChatFormFields(
-                      categories: categories,
-                      selectedCategoryIndex: selectedIndex,
-                      onCategorySelected: (idx) {
-                        setState(() {
-                          _selectedCategoryId = categories.findIdByIndex(idx);
-                        });
-                      },
-                      onAddCategory: () =>
-                          AddCategoryBottomSheet.show(context),
-                      nameController: _nameController,
-                      descriptionController: _descriptionController,
-                      imageFile: _selectedImageFile,
-                      imageBytes: _selectedImageBytes,
-                      imageUrl: _existingImageUrl,
-                      onCameraTap: _onCameraTap,
-                      onNameChanged: (val) => setState(() {}),
-                      onDescriptionChanged: (val) => setState(() {}),
-                    ),
-                    SizedBox(height: 24.h),
-                    EditChatSaveButton(
-                      onPressed: _onSave,
-                      isLoading: _isLoading,
-                    ),
-                    SizedBox(height: 36.h),
-                  ],
+        return ResponsiveContentConstraint(
+          maxWidth: 640,
+          child: Column(
+            children: [
+              const EditChatTopBar(),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 16.h),
+                      ChatFormFields(
+                        categories: categories,
+                        selectedCategoryIndex: selectedIndex,
+                        onCategorySelected: (idx) {
+                          setState(() {
+                            _selectedCategoryId = categories.findIdByIndex(idx);
+                          });
+                        },
+                        onAddCategory: () =>
+                            AddCategoryBottomSheet.show(context),
+                        nameController: _nameController,
+                        descriptionController: _descriptionController,
+                        imageFile: _selectedImageFile,
+                        imageBytes: _selectedImageBytes,
+                        imageUrl: _existingImageUrl,
+                        onCameraTap: _onCameraTap,
+                        onNameChanged: (val) => setState(() {}),
+                        onDescriptionChanged: (val) => setState(() {}),
+                      ),
+                      SizedBox(height: 24.h),
+                      EditChatSaveButton(
+                        onPressed: _onSave,
+                        isLoading: _isLoading,
+                      ),
+                      SizedBox(height: 36.h),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

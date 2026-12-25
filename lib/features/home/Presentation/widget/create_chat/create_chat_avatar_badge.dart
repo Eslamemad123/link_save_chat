@@ -20,13 +20,7 @@ class CreateChatAvatarBadge extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary,
           shape: BoxShape.circle,
           border: Border.all(color: AppColors.white, width: 2.w),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadowLight,
-              blurRadius: 4.r,
-              offset: Offset(0, 2.h),
-            ),
-          ],
+   
         ),
         alignment: Alignment.center,
         child: SvgPicture.asset(AppIcons.camera)

@@ -1,22 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/GetIt/gi.dart';
+import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
+import 'package:link_savw_chat/core/routes/navigation.dart';
+import 'package:link_savw_chat/core/routes/routes.dart';
+import 'package:link_savw_chat/core/services/auth/biometric_service.dart';
+import 'package:link_savw_chat/core/services/notifications/important_reminder_service.dart';
+import 'package:link_savw_chat/core/services/share_intent/share_intent_service.dart';
+import 'package:link_savw_chat/core/utils/responsive.dart';
 
-import '../../../../core/GetIt/gi.dart';
-import '../../../../core/extentions/show_dialoges.dart';
-import '../../../../core/routes/navigation.dart';
-import '../../../../core/routes/routes.dart';
-import '../../../../core/services/auth/biometric_service.dart';
-import '../../../../core/services/notifications/important_reminder_service.dart';
-import '../../../../core/services/share_intent/share_intent_service.dart';
-import '../../../home/Data/models/chat_model.dart';
-import '../cubit/home_cubit.dart';
-import '../cubit/home_state.dart';
-import 'chat_list_view.dart';
-import 'home_filter_bar.dart';
-import 'home_header.dart';
+import '../../Data/models/chat_model.dart';
+import 'home_chats_pane.dart';
+import 'home_desktop_split_view.dart';
 
 class HomeViewBody extends StatefulWidget {
   const HomeViewBody({super.key});
@@ -26,6 +22,8 @@ class HomeViewBody extends StatefulWidget {
 }
 
 class _HomeViewBodyState extends State<HomeViewBody> {
+  String? _selectedChatId;
+
   @override
   void initState() {
     super.initState();
@@ -33,59 +31,43 @@ class _HomeViewBodyState extends State<HomeViewBody> {
     gi<ImportantReminderService>().navigationHandler.tryHandlePendingNavigation();
   }
 
-  Future<void> _openChat(ChatModel chat) async {
-    if (!chat.isLocked) {
-      pushTo(context, Routes.chat, chat);
+  Future<bool> _authenticateIfLocked(ChatModel chat) async {
+    if (!chat.isLocked) return true;
+    final result = await gi<BiometricService>().authenticate(
+      localizedReason: LocaleKeys.authOpenChat.tr(namedArgs: {'name': chat.name}),
+    );
+    if (!mounted) return false;
+    if (result == BiometricAuthResult.authenticated) return true;
+    if (result == BiometricAuthResult.notAvailable) {
+      showMyDialog(context, LocaleKeys.setupDeviceLockFirst.tr(), type: DialogType.warning);
+    }
+    return false;
+  }
+
+  Future<void> _openChat(ChatModel chat, {required bool isDesktop}) async {
+    if (!await _authenticateIfLocked(chat) || !mounted) return;
+    if (isDesktop) {
+      setState(() => _selectedChatId = chat.id);
       return;
     }
-
-    final result = await gi<BiometricService>().authenticate(
-      localizedReason:
-          LocaleKeys.authOpenChat.tr(namedArgs: {'name': chat.name}),
-    );
-    if (!mounted) return;
-
-    if (result == BiometricAuthResult.authenticated) {
-      pushTo(context, Routes.chat, chat);
-    } else if (result == BiometricAuthResult.notAvailable) {
-      showMyDialog(
-        context,
-        LocaleKeys.setupDeviceLockFirst.tr(),
-        type: DialogType.warning,
-      );
-    }
+    pushTo(context, Routes.chat, chat);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        const HomeHeader(),
-        SizedBox(height: 8.h),
-        const HomeFilterBar(),
-        SizedBox(height: 8.h),
-        Expanded(
-          child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (context, state) {
-              if (state.status == HomeStatus.loading &&
-                  state.allChats.isEmpty) {
-                return Center(
-                  child: CircularProgressIndicator(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                );
-              }
-
-              return ChatListView(
-                chats: state.filteredChats,
-                onRefresh: () => context.read<HomeCubit>().loadChats(),
-                onChatTap: _openChat,
-              );
-            },
-          ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= Responsive.desktopMinWidth) {
+          return HomeDesktopSplitView(
+            totalWidth: constraints.maxWidth,
+            selectedChatId: _selectedChatId,
+            onChatTap: (chat) => _openChat(chat, isDesktop: true),
+          );
+        }
+        return HomeChatsPane(
+          onChatTap: (chat) => _openChat(chat, isDesktop: false),
+        );
+      },
     );
   }
 }

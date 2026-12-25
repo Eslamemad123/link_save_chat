@@ -14,8 +14,9 @@ import 'chat_selection_actions_handler.dart';
 class ChatViewBody extends StatefulWidget {
   final ChatModel chat;
   final String? targetMessageId;
+  final bool showBackButton;
 
-  const ChatViewBody({super.key, required this.chat, this.targetMessageId});
+  const ChatViewBody({super.key, required this.chat, this.targetMessageId, this.showBackButton = true});
 
   @override
   State<ChatViewBody> createState() => _ChatViewBodyState();
@@ -50,6 +51,14 @@ class _ChatViewBodyState extends State<ChatViewBody> {
     _editController.startEditing(selected);
   }
 
+  void _handlePop(bool isSelecting, bool isEditing) {
+    if (isEditing) {
+      _editController.cancelEditing();
+    } else if (isSelecting) {
+      _controller.clearSelection();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -59,13 +68,8 @@ class _ChatViewBodyState extends State<ChatViewBody> {
         final isEditing = _editController.isEditing;
         return PopScope(
           canPop: !isSelecting && !isEditing,
-          onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-            if (isEditing) {
-              _editController.cancelEditing();
-            } else if (isSelecting) {
-              _controller.clearSelection();
-            }
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _handlePop(isSelecting, isEditing);
           },
           child: Stack(
             children: [
@@ -74,17 +78,13 @@ class _ChatViewBodyState extends State<ChatViewBody> {
                 children: [
                   Expanded(
                     child: ChatMessagesStage(
-                      controller: _controller,
-                      chat: widget.chat,
-                      isEditing: isEditing,
-                      targetMessageId: widget.targetMessageId,
-                      onEditTap: _startEditing,
-                      onCancelEdit: _editController.cancelEditing,
+                      controller: _controller, chat: widget.chat, isEditing: isEditing,
+                      targetMessageId: widget.targetMessageId, onEditTap: _startEditing,
+                      onCancelEdit: _editController.cancelEditing, showBackButton: widget.showBackButton,
                     ),
                   ),
                   ChatInputBar(
-                    onSendMessage: _controller.sendMessage,
-                    editingMessage: _editController.editingMessage,
+                    onSendMessage: _controller.sendMessage, editingMessage: _editController.editingMessage,
                     onConfirmEdit: (text) => ChatSelectionActionsHandler.handleEditConfirm(context, _editController, text),
                     onCancelEdit: _editController.cancelEditing,
                   ),

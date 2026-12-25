@@ -8,12 +8,14 @@ class ChatListView extends StatelessWidget {
   final List<ChatModel> chats;
   final Future<void> Function() onRefresh;
   final ValueChanged<ChatModel>? onChatTap;
+  final String? selectedChatId;
 
   const ChatListView({
     super.key,
     required this.chats,
     required this.onRefresh,
     this.onChatTap,
+    this.selectedChatId,
   });
 
   @override
@@ -28,6 +30,11 @@ class ChatListView extends StatelessWidget {
       );
     }
 
-    return ListChats(onRefresh: onRefresh, chats: chats, onChatTap: onChatTap);
+    return ListChats(
+      onRefresh: onRefresh,
+      chats: chats,
+      onChatTap: onChatTap,
+      selectedChatId: selectedChatId,
+    );
   }
 }

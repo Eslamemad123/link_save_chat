@@ -36,6 +36,7 @@ class ShareIntentBottomSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
+      constraints: const BoxConstraints(maxWidth: 520),
       backgroundColor: AppColors.transparent,
       builder: (_) => MultiBlocProvider(
         providers: [

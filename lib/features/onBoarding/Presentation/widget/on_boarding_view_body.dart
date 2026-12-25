@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
 import 'package:link_savw_chat/core/services/cache/LocalHelper.dart';
+import 'package:link_savw_chat/core/widgets/responsive_content_constraint.dart';
 import 'package:link_savw_chat/features/onBoarding/Data/models/on_boarding_model.dart';
 import 'package:link_savw_chat/features/onBoarding/Presentation/widget/on_boarding_action_button.dart';
 import 'package:link_savw_chat/features/onBoarding/Presentation/widget/on_boarding_indicator.dart';
@@ -49,29 +50,33 @@ class _OnBoardingViewBodyState extends State<OnBoardingViewBody> {
     final isLastPage = _currentIndex == OnBoardingModel.items.length - 1;
 
     return SafeArea(
-      child: Column(
-        children: [
-          OnBoardingTopBar(isLastPage: isLastPage),
-          OnBoardingPageView(
-            pageController: _pageController,
-            onPageChanged: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-            items: OnBoardingModel.items,
-          ),
-          OnBoardingIndicator(
-            pageController: _pageController,
-            count: OnBoardingModel.items.length,
-          ),
-          SizedBox(height: 32.h),
-          OnBoardingActionButton(
-            isLastPage: isLastPage,
-            onPressed: _onActionButtonPressed,
-          ),
-          SizedBox(height: 36.h),
-        ],
+      child: ResponsiveContentConstraint(
+        maxWidth: 560,
+        alignment: Alignment.center,
+        child: Column(
+          children: [
+            OnBoardingTopBar(isLastPage: isLastPage),
+            OnBoardingPageView(
+              pageController: _pageController,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              items: OnBoardingModel.items,
+            ),
+            OnBoardingIndicator(
+              pageController: _pageController,
+              count: OnBoardingModel.items.length,
+            ),
+            SizedBox(height: 32.h),
+            OnBoardingActionButton(
+              isLastPage: isLastPage,
+              onPressed: _onActionButtonPressed,
+            ),
+            SizedBox(height: 36.h),
+          ],
+        ),
       ),
     );
   }

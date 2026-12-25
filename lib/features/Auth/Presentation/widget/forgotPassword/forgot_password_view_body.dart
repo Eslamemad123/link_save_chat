@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
+import 'package:link_savw_chat/core/widgets/responsive_content_constraint.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_cubit.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/cubit/auth_state.dart';
 import 'package:link_savw_chat/features/Auth/Presentation/widget/forgotPassword/forgot_password_animation.dart';
@@ -37,29 +38,33 @@ class ForgotPasswordViewBody extends StatelessWidget {
               absorbing: isLoading,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
-                    child: ConstrainedBox(
-                      constraints:
-                          BoxConstraints(minHeight: constraints.maxHeight),
-                      child: IntrinsicHeight(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(height: 12.h),
-                            const ForgotPasswordBackButton(),
-                            SizedBox(height: 12.h),
-                            const ForgotPasswordAnimation(),
-                            SizedBox(height: 24.h),
-                            const ForgotPasswordHeaderText(),
-                            SizedBox(height: 32.h),
-                            const ForgotPasswordForm(),
-                            SizedBox(height: 16.h),
-                            const ForgotPasswordSpamNotice(),
-                            const Spacer(),
-                            SizedBox(height: 24.h),
-                          ],
+                  return ResponsiveContentConstraint(
+                    maxWidth: 460,
+                    alignment: Alignment.center,
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(minHeight: constraints.maxHeight),
+                        child: IntrinsicHeight(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(height: 12.h),
+                              const ForgotPasswordBackButton(),
+                              SizedBox(height: 12.h),
+                              const ForgotPasswordAnimation(),
+                              SizedBox(height: 24.h),
+                              const ForgotPasswordHeaderText(),
+                              SizedBox(height: 32.h),
+                              const ForgotPasswordForm(),
+                              SizedBox(height: 16.h),
+                              const ForgotPasswordSpamNotice(),
+                              const Spacer(),
+                              SizedBox(height: 24.h),
+                            ],
+                          ),
                         ),
                       ),
                     ),

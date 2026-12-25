@@ -37,67 +37,62 @@ class MessageBubbleContainer extends StatelessWidget {
     final overdueColor =
         isDark ? AppColors.taskOverdueDark : AppColors.taskOverdueLight;
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: 0.78.sw),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: bubbleColor,
-          border: Border.all(color: borderColor, width: 2.w),
-          borderRadius: BorderRadiusDirectional.only(
-            topStart: Radius.circular(4.r),
-            topEnd: Radius.circular(16.r),
-            bottomStart: Radius.circular(16.r),
-            bottomEnd: Radius.circular(16.r),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MessageLinkableText(
-              text: message.text,
-              isSelectionMode: isSelectionMode,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 14.sp,
-                height: 1.35,
-                decoration: message.isCompleted
-                    ? TextDecoration.lineThrough
-                    : TextDecoration.none,
-                decorationColor: textColor,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.hasBoundedWidth
+            ? (constraints.maxWidth * 0.78).clamp(160.0, 560.0)
+            : 560.0;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: bubbleColor,
+              border: Border.all(color: borderColor, width: 2.w),
+              borderRadius: BorderRadiusDirectional.only(
+                topStart: Radius.circular(4.r),
+                topEnd: Radius.circular(16.r),
+                bottomStart: Radius.circular(16.r),
+                bottomEnd: Radius.circular(16.r),
               ),
             ),
-            SizedBox(height: 6.h),
-            Wrap(
-              spacing: 6.w,
-              runSpacing: 4.h,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                MessageTimePill(
-                  dateTime: message.createdAt,
-                  textColor: textColor,
-                  backgroundColor: pillBackgroundColor,
-                ),
-                if (message.isCompleted)
-                  MessageStatusBadgePill(
-                    label: LocaleKeys.completed.tr(),
-                    icon: Icons.check_circle_rounded,
-                    color: completedColor,
-                  )
-                else if (isOverdue)
-                  MessageStatusBadgePill(
-                    label: LocaleKeys.overdue.tr(),
-                    icon: Icons.schedule_rounded,
-                    color: overdueColor,
+                MessageLinkableText(
+                  text: message.text,
+                  isSelectionMode: isSelectionMode,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 14.sp,
+                    height: 1.35,
+                    decoration: message.isCompleted
+                        ? TextDecoration.lineThrough
+                        : TextDecoration.none,
+                    decorationColor: textColor,
                   ),
+                ),
+                SizedBox(height: 6.h),
+                Wrap(
+                  spacing: 6.w,
+                  runSpacing: 4.h,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    MessageTimePill(dateTime: message.createdAt, textColor: textColor, backgroundColor: pillBackgroundColor),
+                    if (message.isCompleted)
+                      MessageStatusBadgePill(label: LocaleKeys.completed.tr(), icon: Icons.check_circle_rounded, color: completedColor)
+                    else if (isOverdue)
+                      MessageStatusBadgePill(label: LocaleKeys.overdue.tr(), icon: Icons.schedule_rounded, color: overdueColor),
+                  ],
+                ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

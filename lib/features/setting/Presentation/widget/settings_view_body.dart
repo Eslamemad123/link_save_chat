@@ -7,6 +7,7 @@ import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/theme/theme_cubit.dart';
 import 'package:link_savw_chat/core/wallpaper/wallpaper_picker_actions.dart';
 import 'package:link_savw_chat/core/wallpaper/wallpaper_picker_sheet.dart';
+import 'package:link_savw_chat/core/widgets/responsive_content_constraint.dart';
 
 import 'settings_account_card.dart';
 import 'settings_appearance_card.dart';
@@ -24,7 +25,9 @@ class SettingsViewBody extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
-      child: Column(
+      child: ResponsiveContentConstraint(
+        maxWidth: 680,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SettingsSectionHeader(title: LocaleKeys.account.tr()),
@@ -75,6 +78,7 @@ class SettingsViewBody extends StatelessWidget {
           SettingsSectionHeader(title: LocaleKeys.generalPreferences.tr()),
           const SettingsPreferencesSection(),
         ],
+      ),
       ),
     );
   }

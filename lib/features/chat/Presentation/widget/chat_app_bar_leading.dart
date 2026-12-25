@@ -12,12 +12,14 @@ class ChatAppBarLeading extends StatelessWidget {
   final ChatModel chat;
   final bool isHidden;
   final double rightPadding;
+  final bool showBackButton;
 
   const ChatAppBarLeading({
     super.key,
     required this.chat,
     required this.isHidden,
     required this.rightPadding,
+    this.showBackButton = true,
   });
 
   @override
@@ -31,12 +33,14 @@ class ChatAppBarLeading extends StatelessWidget {
           padding: EdgeInsetsDirectional.only(end: rightPadding),
           child: Row(
             children: [
-              const ChatBackButton(),
-              SizedBox(width: 15.w),
+              if (showBackButton) ...[
+                const ChatBackButton(),
+                SizedBox(width: 15.w),
+              ],
               ChatIconAvatar(
                 image: chat.displayImage,
                 name: chat.name,
-                heroTag: ChatIconAvatar.tagFor(chat.id),
+                heroTag: showBackButton ? ChatIconAvatar.tagFor(chat.id) : null,
               ),
               SizedBox(width: 12.w),
               Expanded(

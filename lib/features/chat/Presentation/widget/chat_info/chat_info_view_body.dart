@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:link_savw_chat/core/routes/navigation.dart';
 import 'package:link_savw_chat/core/routes/routes.dart';
+import 'package:link_savw_chat/core/widgets/responsive_content_constraint.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../../cubit/chat_cubit.dart';
@@ -39,23 +40,26 @@ class ChatInfoViewBody extends StatelessWidget {
           children: [
             const ChatInfoBackgroundGlow(),
             SafeArea(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ChatInfoScrollContent(
-                    chat: currentChat,
-                    state: state,
-                    onEditTap: () => _onEditChatPressed(context, currentChat),
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: ChatInfoTopBar(
+              child: ResponsiveContentConstraint(
+                maxWidth: 640,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ChatInfoScrollContent(
+                      chat: currentChat,
+                      state: state,
                       onEditTap: () => _onEditChatPressed(context, currentChat),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: ChatInfoTopBar(
+                        onEditTap: () => _onEditChatPressed(context, currentChat),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

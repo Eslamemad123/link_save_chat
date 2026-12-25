@@ -4,16 +4,18 @@ import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 import 'package:link_savw_chat/features/home/Presentation/widget/chat_card_item.dart';
 
 class ListChats extends StatelessWidget {
-  const new({
+  const ListChats({
     super.key,
     required this.onRefresh,
     required this.chats,
     required this.onChatTap,
+    this.selectedChatId,
   });
 
   final Future<void> Function() onRefresh;
   final List<ChatModel> chats;
   final ValueChanged<ChatModel>? onChatTap;
+  final String? selectedChatId;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,8 @@ class ListChats extends StatelessWidget {
           final chat = chats[index];
           return ChatCardItem(
             chat: chat,
-            enableHero: true,
+            enableHero: selectedChatId == null,
+            isSelected: selectedChatId != null && chat.id == selectedChatId,
             onTap: onChatTap != null ? () => onChatTap!(chat) : null,
           );
         },

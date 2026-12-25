@@ -32,6 +32,7 @@ class CreateChatBottomSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
+      constraints: const BoxConstraints(maxWidth: 520),
       backgroundColor: AppColors.transparent,
       builder: (_) => BlocProvider.value(
         value: homeCubit,

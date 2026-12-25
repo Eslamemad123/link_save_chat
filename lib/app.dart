@@ -8,6 +8,7 @@ import 'package:link_savw_chat/core/services/notifications/important_reminder_se
 import 'package:link_savw_chat/core/services/share_intent/share_intent_service.dart';
 import 'package:link_savw_chat/core/theme/theme_cubit.dart';
 import 'package:link_savw_chat/core/theme/theme_state.dart';
+import 'package:link_savw_chat/core/utils/responsive.dart';
 import 'package:link_savw_chat/core/utils/theme.dart';
 import 'package:link_savw_chat/features/setting/Presentation/cubit/profile_cubit.dart';
 
@@ -48,10 +49,17 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         BlocProvider.value(value: gi<ProfileCubit>()),
       ],
       child: ScreenUtilInit(
-        designSize: const Size(375, 812),
+        designSize: Responsive.mobileDesignSize,
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {
+          final mediaQuery = MediaQuery.of(context);
+          ScreenUtil.configure(
+            data: mediaQuery,
+            designSize: Responsive.designSizeFor(mediaQuery.size),
+            minTextAdapt: true,
+            splitScreenMode: true,
+          );
           return BlocBuilder<ThemeCubit, ThemeState>(
             builder: (context, themeState) {
               return MaterialApp.router(

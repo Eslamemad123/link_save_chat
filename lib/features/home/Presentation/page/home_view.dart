@@ -6,6 +6,7 @@ import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import '../../../../core/GetIt/gi.dart';
 import '../../../../core/routes/navigation.dart';
 import '../../../../core/routes/routes.dart';
+import '../../../../core/utils/responsive.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import '../widget/create_chat/create_chat_bottom_sheet.dart';
@@ -17,6 +18,7 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = Responsive.isDesktop(context);
     return BlocProvider(
       create: (context) => gi<HomeCubit>()..loadChats(),
       child: BlocListener<HomeCubit, HomeState>(
@@ -29,12 +31,14 @@ class HomeView extends StatelessWidget {
         },
         child: Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          floatingActionButton: Builder(
-            builder: (fabContext) => HomeFloatingActionButton(
-              onPressed: () => CreateChatBottomSheet.show(fabContext),
-            ),
-          ),
-          body: SafeArea(child: HomeViewBody()),
+          floatingActionButton: isDesktop
+              ? null
+              : Builder(
+                  builder: (fabContext) => HomeFloatingActionButton(
+                    onPressed: () => CreateChatBottomSheet.show(fabContext),
+                  ),
+                ),
+          body: const SafeArea(child: HomeViewBody()),
         ),
       ),
     );
