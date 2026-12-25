@@ -12,14 +12,11 @@ import 'notification_payload_parser.dart';
 
 class NotificationNavigationHandler {
   static const Set<String> _blockedRoutes = {
-    Routes.splash,
-    Routes.onBoarding,
-    Routes.login,
-    Routes.signUp,
-    Routes.forgotPassword,
+    Routes.splash, Routes.onBoarding, Routes.login, Routes.signUp, Routes.forgotPassword,
   };
 
   final Future<void> Function(String chatId)? onMissingChat;
+  final Future<void> Function(String chatId, String messageId)? onStaleMessage;
   final ValueNotifier<({String chatId, String messageId, int eventId})?>
       highlightTarget = ValueNotifier(null);
 
@@ -27,7 +24,7 @@ class NotificationNavigationHandler {
   String? activeChatId;
   int _eventCounter = 0;
 
-  NotificationNavigationHandler({this.onMissingChat});
+  NotificationNavigationHandler({this.onMissingChat, this.onStaleMessage});
 
   void handlePayload(String? payload) {
     final target = NotificationPayloadParser.parse(payload);
@@ -37,20 +34,14 @@ class NotificationNavigationHandler {
   }
 
   void requestHighlight(String chatId, String messageId) {
-    highlightTarget.value = (
-      chatId: chatId,
-      messageId: messageId,
-      eventId: ++_eventCounter,
-    );
+    highlightTarget.value = (chatId: chatId, messageId: messageId, eventId: ++_eventCounter);
   }
 
   void tryHandlePendingNavigation() {
     final target = _pendingTarget;
     if (target == null || FirebaseAuth.instance.currentUser == null) return;
-    final currentPath =
-        Routes.routes.routerDelegate.currentConfiguration.uri.path;
+    final currentPath = Routes.routes.routerDelegate.currentConfiguration.uri.path;
     if (_blockedRoutes.contains(currentPath)) return;
-
     _pendingTarget = null;
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _openTargetChat(target.chatId, target.messageId),
@@ -68,26 +59,26 @@ class NotificationNavigationHandler {
       await onMissingChat?.call(chatId);
       final ctx = navigatorKey.currentContext;
       if (ctx != null && ctx.mounted) {
-        showMyDialog(
-          ctx,
-          LocaleKeys.chatUnavailable.tr(),
-          type: DialogType.warning,
-        );
+        showMyDialog(ctx, LocaleKeys.chatUnavailable.tr(), type: DialogType.warning);
       }
+      return;
+    }
+
+    final message = await NotificationPayloadParser.fetchMessage(chatId, messageId);
+    if (message == null || message.isCompleted || !message.isImportant) {
+      await onStaleMessage?.call(chatId, messageId);
       return;
     }
 
     if (chat.isLocked) {
       final auth = await gi<BiometricService>().authenticate(
-        localizedReason:
-            LocaleKeys.authOpenChat.tr(namedArgs: {'name': chat.name}),
+        localizedReason: LocaleKeys.authOpenChat.tr(namedArgs: {'name': chat.name}),
       );
       if (auth != BiometricAuthResult.authenticated) return;
     }
 
     final extra = ChatRouteArgs(chat: chat, targetMessageId: messageId);
-    final currentPath =
-        Routes.routes.routerDelegate.currentConfiguration.uri.path;
+    final currentPath = Routes.routes.routerDelegate.currentConfiguration.uri.path;
     if (currentPath == Routes.home) {
       Routes.routes.push(Routes.chat, extra: extra);
       return;

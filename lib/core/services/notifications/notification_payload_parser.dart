@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:link_savw_chat/features/chat/Data/datasources/messages_firestore_helpers.dart';
+import 'package:link_savw_chat/features/chat/Data/models/message_model.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 class NotificationPayloadParser {
@@ -34,5 +35,23 @@ class NotificationPayloadParser {
     final data = doc.data();
     if (!doc.exists || data == null) return null;
     return ChatModel.fromJson({...data, 'id': doc.id});
+  }
+
+  static Future<MessageModel?> fetchMessage(
+    String chatId,
+    String messageId,
+  ) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return null;
+    final ref = FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .doc(messageId);
+    final doc = await MessagesFirestoreHelpers.getDocWithCacheFallback(ref);
+    if (!doc.exists || doc.data() == null) return null;
+    return MessageModel.fromFirestore(doc, chatId);
   }
 }

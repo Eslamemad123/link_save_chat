@@ -7,9 +7,16 @@ class ImportantReminderStore {
   static const String _chatNotifPrefix = 'chat_notif_enabled::';
   static const String _globalNotifKey = 'global_notif_enabled';
   static const String _delayMinutesKey = 'reminder_delay_minutes';
+  static const String _lastLaunchPayloadKey = 'last_launch_payload';
   static const int defaultReminderDelayMinutes = 72 * 60;
 
   Box get _box => Hive.box(boxName);
+
+  String? get lastHandledLaunchPayload =>
+      _box.get(_lastLaunchPayloadKey) as String?;
+
+  Future<void> setLastHandledLaunchPayload(String payload) =>
+      _box.put(_lastLaunchPayloadKey, payload);
 
   bool get isGlobalNotificationsEnabled {
     final value = _box.get(_globalNotifKey);

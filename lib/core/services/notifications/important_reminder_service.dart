@@ -8,6 +8,7 @@ import 'important_reminder_store.dart';
 import 'important_reminder_sync_helper.dart';
 import 'local_notification_plugin_helper.dart';
 import 'notification_navigation_handler.dart';
+import 'notification_payload_parser.dart';
 
 class ImportantReminderService extends ChangeNotifier {
   final ImportantReminderStore _store;
@@ -23,7 +24,7 @@ class ImportantReminderService extends ChangeNotifier {
        _plugin = plugin ?? LocalNotificationPluginHelper(),
        _scheduler = scheduler ?? ImportantReminderExpiryScheduler(),
        _userIdProvider = userIdProvider ?? _defaultUid {
-    navigationHandler = NotificationNavigationHandler(onMissingChat: cancelChatReminders);
+    navigationHandler = NotificationNavigationHandler(onMissingChat: cancelChatReminders, onStaleMessage: (c, m) => cancelMany(chatId: c, messageIds: [m]));
   }
 
   static String? _defaultUid() => Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser?.uid;
@@ -32,7 +33,11 @@ class ImportantReminderService extends ChangeNotifier {
 
   Future<void> init() async {
     final payload = await _plugin.init(navigationHandler.handlePayload);
-    if (payload != null) navigationHandler.handlePayload(payload);
+    if (payload != null && payload != _store.lastHandledLaunchPayload) {
+      await _store.setLastHandledLaunchPayload(payload);
+      final target = NotificationPayloadParser.parse(payload);
+      if (target != null && _store.getRecord(target.chatId, target.messageId) != null) navigationHandler.handlePayload(payload);
+    }
     _rescheduleExpiry();
   }
 

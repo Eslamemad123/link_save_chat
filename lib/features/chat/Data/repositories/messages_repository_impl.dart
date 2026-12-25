@@ -38,14 +38,24 @@ class MessagesRepositoryImpl implements MessagesRepository {
 
   @override
   Future<void> toggleImportant(String chatId, List<String> messageIds, bool isImportant) async {
+    if (!isImportant) {
+      await _reminders.onImportantToggled(chatId, messageIds, false);
+    }
     await firestoreDataSource.toggleImportant(chatId, messageIds, isImportant);
-    await _reminders.onImportantToggled(chatId, messageIds, isImportant);
+    if (isImportant) {
+      await _reminders.onImportantToggled(chatId, messageIds, true);
+    }
   }
 
   @override
   Future<void> toggleCompleted(String chatId, List<String> messageIds, bool isCompleted) async {
+    if (isCompleted) {
+      await _reminders.onCompletedToggled(chatId, messageIds, true);
+    }
     await firestoreDataSource.toggleCompleted(chatId, messageIds, isCompleted);
-    await _reminders.onCompletedToggled(chatId, messageIds, isCompleted);
+    if (!isCompleted) {
+      await _reminders.onCompletedToggled(chatId, messageIds, false);
+    }
   }
 
   @override
