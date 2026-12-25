@@ -47,7 +47,12 @@ class _HomeHeaderState extends State<HomeHeader> {
               children: [
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: HomeHeaderTitle(isSearchOpen: shouldHideTitle),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      end: (buttonWidth * 2) + spacingWidth + 12.w,
+                    ),
+                    child: HomeHeaderTitle(isSearchOpen: shouldHideTitle),
+                  ),
                 ),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,

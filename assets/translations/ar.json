@@ -208,5 +208,10 @@
   "durationDays": "{count} أيام",
   "durationWeek": "أسبوع واحد",
   "apply": "تطبيق",
-  "off": "متوقف"
+  "off": "متوقف",
+  "hiGreeting": "أهلاً، {name}",
+  "editProfile": "تعديل الملف الشخصي",
+  "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
+  "displayName": "الاسم",
+  "defaultUser": "مستخدم"
 }

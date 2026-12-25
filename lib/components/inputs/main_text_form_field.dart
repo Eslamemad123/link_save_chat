@@ -24,9 +24,11 @@ class MainTextFormField extends StatefulWidget {
     this.readOnly = false,
     this.onTap,
     this.onChanged,
+    this.initialValue,
   });
 
   final TextEditingController? controller;
+  final String? initialValue;
   final String? hint;
   final int maxTextLines;
   final String? Function(String?)? validator;
@@ -72,6 +74,7 @@ class _MainTextFormFieldState extends State<MainTextFormField> {
       ),
       child: TextFormField(
         controller: widget.controller,
+        initialValue: widget.controller == null ? widget.initialValue : null,
         obscureText: widget.ispassword ? _isObscure : false,
         validator: widget.validator,
         maxLines: widget.ispassword ? 1 : widget.maxTextLines,

@@ -114,9 +114,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> updateUserData({required UserModel user}) {
     final data = user.toJson()
-      ..removeWhere((key, value) => value == null)
+      ..removeWhere((key, value) => key != 'photoUrl' && value == null)
       ..remove('id')
       ..remove('createdAt');
+    if (user.photoUrl == null) {
+      data['photoUrl'] = FieldValue.delete();
+    }
     return firestore
         .collection('users')
         .doc(user.id)

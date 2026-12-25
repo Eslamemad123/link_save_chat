@@ -203,7 +203,7 @@ class AuthRepositoryImpl implements AuthRepository {
         if (user.name.isNotEmpty && currentUser.displayName != user.name) {
           await currentUser.updateDisplayName(user.name);
         }
-        if (user.photoUrl != null && currentUser.photoURL != user.photoUrl) {
+        if (currentUser.photoURL != user.photoUrl) {
           await currentUser.updatePhotoURL(user.photoUrl);
         }
       }

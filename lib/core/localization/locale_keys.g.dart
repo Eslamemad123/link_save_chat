@@ -213,5 +213,10 @@ abstract class  LocaleKeys {
   static const durationWeek = 'durationWeek';
   static const apply = 'apply';
   static const off = 'off';
+  static const hiGreeting = 'hiGreeting';
+  static const editProfile = 'editProfile';
+  static const profileUpdated = 'profileUpdated';
+  static const displayName = 'displayName';
+  static const defaultUser = 'defaultUser';
 
 }

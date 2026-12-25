@@ -208,5 +208,10 @@
   "durationDays": "{count} days",
   "durationWeek": "1 week",
   "apply": "Apply",
-  "off": "Off"
+  "off": "Off",
+  "hiGreeting": "Hi, {name}",
+  "editProfile": "Edit Profile",
+  "profileUpdated": "Profile updated successfully",
+  "displayName": "Display Name",
+  "defaultUser": "User"
 }

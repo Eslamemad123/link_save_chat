@@ -2,6 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../features/Auth/Domain/usecases/edit_profile_use_case.dart';
+import '../../features/Auth/Domain/usecases/get_current_user_use_case.dart';
+import '../../features/Auth/Domain/usecases/watch_auth_state_use_case.dart';
+import '../../features/setting/Presentation/cubit/profile_cubit.dart';
 import '../services/auth/biometric_service.dart';
 import '../services/connectivity/connectivity_service.dart';
 import '../services/notifications/important_reminder_service.dart';
@@ -26,4 +30,11 @@ Future<void> setupServiceLocator() async {
     () => ImportantReminderService(),
   );
   gi.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
+  gi.registerLazySingleton<ProfileCubit>(
+    () => ProfileCubit(
+      watchAuthState: gi<WatchAuthStateUseCase>(),
+      getCurrentUser: gi<GetCurrentUserUseCase>(),
+      editProfile: gi<EditProfileUseCase>(),
+    ),
+  );
 }

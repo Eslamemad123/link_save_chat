@@ -1,9 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
+import '../cubit/profile_cubit.dart';
+import '../cubit/profile_state.dart';
+import 'edit_profile_bottom_sheet.dart';
 import 'settings_account_header.dart';
 import 'settings_card_container.dart';
 import 'settings_soft_action_button.dart';
@@ -20,16 +24,27 @@ class SettingsAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonRadius = BorderRadius.circular(14.r);
-
+    final radius = BorderRadius.circular(14.r);
     return SettingsCardContainer(
       padding: EdgeInsets.all(16.r),
       child: Column(
         children: [
-          const SettingsAccountHeader(
-            initial: 'U',
-            username: 'Username',
-            email: 'user@example.com',
+          BlocSelector<
+            ProfileCubit,
+            ProfileState,
+            ({String name, String email, String? photoUrl})
+          >(
+            selector: (s) => (
+              name: s.user?.name ?? '',
+              email: s.user?.email ?? '',
+              photoUrl: s.user?.photoUrl,
+            ),
+            builder: (context, p) => SettingsAccountHeader(
+              username: p.name.isEmpty ? LocaleKeys.defaultUser.tr() : p.name,
+              email: p.email,
+              photoUrl: p.photoUrl,
+              onEditTap: () => EditProfileBottomSheet.show(context),
+            ),
           ),
           SizedBox(height: 16.h),
           Row(
@@ -37,10 +52,10 @@ class SettingsAccountCard extends StatelessWidget {
               Expanded(
                 child: Material(
                   color: Theme.of(context).colorScheme.primary,
-                  borderRadius: buttonRadius,
+                  borderRadius: radius,
                   child: InkWell(
                     onTap: onLinkedDevicesTap,
-                    borderRadius: buttonRadius,
+                    borderRadius: radius,
                     child: SizedBox(
                       height: 46.h,
                       child: Row(

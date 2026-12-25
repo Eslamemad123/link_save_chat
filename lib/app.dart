@@ -9,6 +9,7 @@ import 'package:link_savw_chat/core/services/share_intent/share_intent_service.d
 import 'package:link_savw_chat/core/theme/theme_cubit.dart';
 import 'package:link_savw_chat/core/theme/theme_state.dart';
 import 'package:link_savw_chat/core/utils/theme.dart';
+import 'package:link_savw_chat/features/setting/Presentation/cubit/profile_cubit.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -41,8 +42,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: gi<ThemeCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: gi<ThemeCubit>()),
+        BlocProvider.value(value: gi<ProfileCubit>()),
+      ],
       child: ScreenUtilInit(
         designSize: const Size(375, 812),
         minTextAdapt: true,
