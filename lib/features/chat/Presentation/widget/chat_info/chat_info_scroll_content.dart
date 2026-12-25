@@ -10,6 +10,7 @@ import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../../cubit/chat_cubit.dart';
 import '../../cubit/chat_state.dart';
+import '../../utils/chat_pdf_export_helper.dart';
 import 'chat_info_actions_container.dart';
 import 'chat_info_dialogs.dart';
 import 'chat_info_profile_section.dart';
@@ -81,13 +82,7 @@ class ChatInfoScrollContent extends StatelessWidget {
                 type: DialogType.warning,
               );
             },
-            onExportTap: () {
-              showMyDialog(
-                context,
-                LocaleKeys.exportingLinks.tr(),
-                type: DialogType.success,
-              );
-            },
+            onExportTap: () => ChatPdfExportHelper.exportChatToPdf(context, chat),
             onClearMessagesTap: () =>
                 ChatInfoDialogs.confirmClearMessages(context),
             onDeleteChatTap: () => ChatInfoDialogs.confirmDeleteChat(context, onDeleted: onChatDeleted),
