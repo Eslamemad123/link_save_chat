@@ -1,33 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:link_savw_chat/core/theme/theme_cubit.dart';
+import 'package:link_savw_chat/core/wallpaper/wallpaper_background.dart';
 
-import '../../../../core/constatnts/images.dart';
-import '../../../../core/utils/colors.dart';
+import '../cubit/chat_cubit.dart';
 
 class ChatBackgroundWallpaper extends StatelessWidget {
   const ChatBackgroundWallpaper({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final chatWallpaper = context.select<ChatCubit, String?>(
+      (cubit) => cubit.state.chat.wallpaper,
+    );
+    final defaultWallpaper = context.select<ThemeCubit, String?>(
+      (cubit) => cubit.state.defaultWallpaper,
+    );
+    final effective =
+        (chatWallpaper != null && chatWallpaper.isNotEmpty)
+            ? chatWallpaper
+            : defaultWallpaper;
 
     return Positioned.fill(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            AppAssets.chatWallpaperLight,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return const SizedBox.shrink();
-            },
-          ),
-          Container(
-            color: isDark
-                ? AppColors.chatWallpaperOverlayDark
-                : AppColors.chatWallpaperOverlayLight,
-          ),
-        ],
-      ),
+      child: WallpaperBackground(wallpaper: effective),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
@@ -31,7 +32,7 @@ class SettingsAppearanceCard extends StatelessWidget {
       child: Column(
         children: [
           SettingsTileItem(
-            icon: Icons.dark_mode_outlined,
+            svgIcon: AppIcons.darkFilled,
             iconColor: AppColors.purplePrimary,
             iconBackgroundColor: isDark
                 ? AppColors.purpleContainerDark

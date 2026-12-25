@@ -218,5 +218,17 @@ abstract class  LocaleKeys {
   static const profileUpdated = 'profileUpdated';
   static const displayName = 'displayName';
   static const defaultUser = 'defaultUser';
+  static const chooseWallpaper = 'chooseWallpaper';
+  static const useDefault = 'useDefault';
+  static const wallpaperUpdated = 'wallpaperUpdated';
+  static const presetDoodle = 'presetDoodle';
+  static const presetOcean = 'presetOcean';
+  static const presetEmerald = 'presetEmerald';
+  static const presetSunset = 'presetSunset';
+  static const presetLavender = 'presetLavender';
+  static const presetRose = 'presetRose';
+  static const presetSand = 'presetSand';
+  static const presetMidnight = 'presetMidnight';
+  static const presetWaves = 'presetWaves';
 
 }

@@ -2,8 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/theme/theme_cubit.dart';
+import 'package:link_savw_chat/core/wallpaper/wallpaper_picker_actions.dart';
+import 'package:link_savw_chat/core/wallpaper/wallpaper_picker_sheet.dart';
 
 import 'settings_account_card.dart';
 import 'settings_appearance_card.dart';
@@ -42,8 +45,32 @@ class SettingsViewBody extends StatelessWidget {
           ),
           SettingsSectionHeader(title: LocaleKeys.chatWallpaper.tr()),
           SettingsWallpaperCard(
-            onBuiltInTap: () {},
-            onGalleryTap: () {},
+            wallpaper: themeState.defaultWallpaper,
+            onBuiltInTap: () {
+              WallpaperPickerSheet.show(
+                context: context,
+                selectedWallpaper: themeState.defaultWallpaper,
+                onSelected: (value) {
+                  context.read<ThemeCubit>().setDefaultWallpaper(value);
+                  showMyDialog(
+                    context,
+                    LocaleKeys.wallpaperUpdated.tr(),
+                    type: DialogType.success,
+                  );
+                },
+              );
+            },
+            onGalleryTap: () async {
+              final path =
+                  await WallpaperPickerActions.pickFromGallery(context);
+              if (path == null || !context.mounted) return;
+              context.read<ThemeCubit>().setDefaultWallpaper(path);
+              showMyDialog(
+                context,
+                LocaleKeys.wallpaperUpdated.tr(),
+                type: DialogType.success,
+              );
+            },
           ),
           SettingsSectionHeader(title: LocaleKeys.generalPreferences.tr()),
           const SettingsPreferencesSection(),

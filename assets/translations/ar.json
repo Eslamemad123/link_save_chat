@@ -213,5 +213,17 @@
   "editProfile": "تعديل الملف الشخصي",
   "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
   "displayName": "الاسم",
-  "defaultUser": "مستخدم"
+  "defaultUser": "مستخدم",
+  "chooseWallpaper": "اختر الخلفية",
+  "useDefault": "الافتراضية",
+  "wallpaperUpdated": "تم تحديث الخلفية بنجاح",
+  "presetDoodle": "كلاسيك",
+  "presetOcean": "محيط",
+  "presetEmerald": "زمرد",
+  "presetSunset": "غروب",
+  "presetLavender": "لافندر",
+  "presetRose": "وردي",
+  "presetSand": "رملي",
+  "presetMidnight": "منتصف الليل",
+  "presetWaves": "أمواج"
 }

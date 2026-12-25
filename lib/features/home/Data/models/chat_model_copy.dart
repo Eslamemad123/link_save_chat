@@ -24,6 +24,7 @@ extension ChatModelCopy on ChatModel {
     String? pendingImagePath,
     bool clearPendingImage = false,
     bool clearImage = false,
+    bool clearWallpaper = false,
   }) {
     return ChatModel(
       id: id ?? this.id,
@@ -39,7 +40,7 @@ extension ChatModelCopy on ChatModel {
       time: time ?? this.time,
       category: category ?? this.category,
       datecreateChat: datecreateChat ?? this.datecreateChat,
-      wallpaper: wallpaper ?? this.wallpaper,
+      wallpaper: clearWallpaper ? null : (wallpaper ?? this.wallpaper),
       boolNotification: boolNotification ?? this.boolNotification,
       boolIsPin: boolIsPin ?? this.boolIsPin,
       isLocked: isLocked ?? this.isLocked,

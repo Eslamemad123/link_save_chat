@@ -12,6 +12,8 @@ class ThemeCubit extends Cubit<ThemeState> {
     final savedMode = Localhelper.getString(Localhelper.kThemeMode);
     final savedColorIndex =
         Localhelper.getInt(Localhelper.kPrimaryColorIndex) ?? 0;
+    final savedWallpaper =
+        Localhelper.getString(Localhelper.kDefaultChatWallpaper);
     final clampedIndex =
         (savedColorIndex >= 0 && savedColorIndex < AppTheme.primaryColors.length)
             ? savedColorIndex
@@ -20,6 +22,7 @@ class ThemeCubit extends Cubit<ThemeState> {
     return ThemeState(
       themeMode: _parseThemeMode(savedMode),
       selectedColorIndex: clampedIndex,
+      defaultWallpaper: savedWallpaper,
     );
   }
 
@@ -44,5 +47,15 @@ class ThemeCubit extends Cubit<ThemeState> {
     if (state.selectedColorIndex == index) return;
     emit(state.copyWith(selectedColorIndex: index));
     await Localhelper.setInt(Localhelper.kPrimaryColorIndex, index);
+  }
+
+  Future<void> setDefaultWallpaper(String? wallpaper) async {
+    if (wallpaper == null || wallpaper.isEmpty) {
+      emit(state.copyWith(clearDefaultWallpaper: true));
+      await Localhelper.remove(Localhelper.kDefaultChatWallpaper);
+      return;
+    }
+    emit(state.copyWith(defaultWallpaper: wallpaper));
+    await Localhelper.setString(Localhelper.kDefaultChatWallpaper, wallpaper);
   }
 }

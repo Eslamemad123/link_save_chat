@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class SettingsSoftActionButton extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final String? svgIcon;
   final String? label;
   final VoidCallback onTap;
   final double? width;
@@ -11,7 +13,8 @@ class SettingsSoftActionButton extends StatelessWidget {
 
   const SettingsSoftActionButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgIcon,
     required this.onTap,
     this.label,
     this.width,
@@ -22,12 +25,20 @@ class SettingsSoftActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final bgColor = colorScheme.primaryContainer;
     final fgColor = colorScheme.onPrimaryContainer;
     final radius = BorderRadius.circular(borderRadius ?? 12.r);
+    final iconSize = label == null ? 22.r : 18.r;
+    final iconWidget = svgIcon != null
+        ? SvgPicture.asset(
+            svgIcon!,
+            width: iconSize,
+            height: iconSize,
+            colorFilter: ColorFilter.mode(fgColor, BlendMode.srcIn),
+          )
+        : Icon(icon, size: iconSize, color: fgColor);
 
     return Material(
-      color: bgColor,
+      color: colorScheme.primaryContainer,
       borderRadius: radius,
       child: InkWell(
         onTap: onTap,
@@ -40,12 +51,12 @@ class SettingsSoftActionButton extends StatelessWidget {
               : EdgeInsets.zero,
           alignment: Alignment.center,
           child: label == null
-              ? Icon(icon, size: 22.r, color: fgColor)
+              ? iconWidget
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 18.r, color: fgColor),
+                    iconWidget,
                     SizedBox(width: 6.w),
                     Flexible(
                       child: Text(

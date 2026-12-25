@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 
 import 'settings_card_container.dart';
@@ -8,11 +9,13 @@ import 'settings_soft_action_button.dart';
 import 'settings_wallpaper_preview.dart';
 
 class SettingsWallpaperCard extends StatelessWidget {
+  final String? wallpaper;
   final VoidCallback onBuiltInTap;
   final VoidCallback onGalleryTap;
 
   const SettingsWallpaperCard({
     super.key,
+    this.wallpaper,
     required this.onBuiltInTap,
     required this.onGalleryTap,
   });
@@ -23,13 +26,13 @@ class SettingsWallpaperCard extends StatelessWidget {
       padding: EdgeInsets.all(14.r),
       child: Column(
         children: [
-          const SettingsWallpaperPreview(),
+          SettingsWallpaperPreview(wallpaper: wallpaper),
           SizedBox(height: 12.h),
           Row(
             children: [
               Expanded(
                 child: SettingsSoftActionButton(
-                  icon: Icons.grid_view_rounded,
+                  svgIcon: AppIcons.element,
                   label: LocaleKeys.builtIn.tr(),
                   onTap: onBuiltInTap,
                 ),

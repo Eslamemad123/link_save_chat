@@ -1,35 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
-
-import 'settings_wallpaper_painter.dart';
+import 'package:link_savw_chat/core/wallpaper/wallpaper_background.dart';
 
 class SettingsWallpaperPreview extends StatelessWidget {
-  const SettingsWallpaperPreview({super.key});
+  final String? wallpaper;
+
+  const SettingsWallpaperPreview({super.key, this.wallpaper});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? AppColors.wallpaperPreviewBgDark
-        : AppColors.wallpaperPreviewBgLight;
-    final lineColor = isDark
-        ? AppColors.wallpaperPreviewLineDark
-        : AppColors.wallpaperPreviewLineLight;
     final incomingBubbleColor =
         isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(14.r),
-      child: Container(
+      child: SizedBox(
         height: 92.h,
         width: double.infinity,
-        color: bgColor,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CustomPaint(
-              painter: SettingsWallpaperPainter(lineColor: lineColor),
+            WallpaperBackground(
+              wallpaper: wallpaper,
+              applyOverlay: false,
             ),
             Padding(
               padding: EdgeInsets.all(12.r),

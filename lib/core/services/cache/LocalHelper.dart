@@ -7,6 +7,7 @@ class Localhelper {
   static String kUserIsLogin = 'user_isLogin';
   static String kThemeMode = 'theme_mode';
   static String kPrimaryColorIndex = 'primary_color_index';
+  static String kDefaultChatWallpaper = 'default_chat_wallpaper';
 
 
   static Future<void> init() async {

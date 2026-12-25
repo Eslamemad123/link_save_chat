@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:link_savw_chat/core/extentions/show_dialoges.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
+import 'package:link_savw_chat/core/theme/theme_cubit.dart';
+import 'package:link_savw_chat/core/wallpaper/wallpaper_picker_sheet.dart';
 import 'package:link_savw_chat/features/home/Data/models/chat_model.dart';
 
 import '../../cubit/chat_cubit.dart';
@@ -11,7 +13,6 @@ import '../../cubit/chat_state.dart';
 import 'chat_info_actions_container.dart';
 import 'chat_info_dialogs.dart';
 import 'chat_info_profile_section.dart';
-import 'chat_info_stats_section.dart';
 
 class ChatInfoScrollContent extends StatelessWidget {
   final ChatModel chat;
@@ -27,6 +28,14 @@ class ChatInfoScrollContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final defaultWallpaper = context.select<ThemeCubit, String?>(
+      (cubit) => cubit.state.defaultWallpaper,
+    );
+    final effectiveWallpaper =
+        (chat.wallpaper != null && chat.wallpaper!.isNotEmpty)
+            ? chat.wallpaper
+            : defaultWallpaper;
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       child: Column(
@@ -39,11 +48,6 @@ class ChatInfoScrollContent extends StatelessWidget {
             onAvatarBadgeTap: onEditTap,
           ),
           SizedBox(height: 24.h),
-            // ChatInfoStatsSection(
-            //   overdueCount: 4,
-            //   completedCount: 28,
-            //   totalCount: chat.nummessage > 0 ? chat.nummessage : 42,
-            // ),
           SizedBox(height: 20.h),
           ChatInfoActionsContainer(
             isPinned: state.isPinned,
@@ -54,12 +58,20 @@ class ChatInfoScrollContent extends StatelessWidget {
             isLocked: state.isLocked,
             onLockChanged: (val) =>
                 ChatInfoDialogs.handleLockToggle(context, val),
+            wallpaper: effectiveWallpaper,
             onWallpaperTap: () {
-              context.read<ChatCubit>().updateWallpaper('default');
-              showMyDialog(
-                context,
-                LocaleKeys.wallpaperSettings.tr(),
-                type: DialogType.warning,
+              WallpaperPickerSheet.show(
+                context: context,
+                selectedWallpaper: effectiveWallpaper,
+                showUseDefault: true,
+                onSelected: (value) {
+                  context.read<ChatCubit>().updateWallpaper(value);
+                  showMyDialog(
+                    context,
+                    LocaleKeys.wallpaperUpdated.tr(),
+                    type: DialogType.success,
+                  );
+                },
               );
             },
             onSearchTap: () {

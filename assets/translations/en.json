@@ -213,5 +213,17 @@
   "editProfile": "Edit Profile",
   "profileUpdated": "Profile updated successfully",
   "displayName": "Display Name",
-  "defaultUser": "User"
+  "defaultUser": "User",
+  "chooseWallpaper": "Choose Wallpaper",
+  "useDefault": "Use Default",
+  "wallpaperUpdated": "Wallpaper updated successfully",
+  "presetDoodle": "Classic",
+  "presetOcean": "Ocean",
+  "presetEmerald": "Emerald",
+  "presetSunset": "Sunset",
+  "presetLavender": "Lavender",
+  "presetRose": "Rose",
+  "presetSand": "Sand",
+  "presetMidnight": "Midnight",
+  "presetWaves": "Waves"
 }

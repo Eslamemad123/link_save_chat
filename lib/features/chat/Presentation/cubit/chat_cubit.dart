@@ -56,10 +56,13 @@ class ChatCubit extends Cubit<ChatState> {
     () => repository.toggleLock(state.chat.id, isLocked),
   );
 
-  Future<void> updateWallpaper(String? wallpaper) => _applyUpdate(
-    state.chat.copyWith(wallpaper: wallpaper),
-    () => repository.updateWallpaper(state.chat.id, wallpaper),
-  );
+  Future<void> updateWallpaper(String? wallpaper) {
+    final normalized = (wallpaper == null || wallpaper.isEmpty) ? null : wallpaper;
+    return _applyUpdate(
+      state.chat.copyWith(wallpaper: normalized, clearWallpaper: normalized == null),
+      () => repository.updateWallpaper(state.chat.id, normalized),
+    );
+  }
 
   Future<void> clearChatMessages() => _applyUpdate(
     state.chat.copyWith(nummessage: 0, uncompletedCount: 0, lastMessage: ''),

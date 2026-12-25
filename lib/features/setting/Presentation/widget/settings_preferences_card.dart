@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:link_savw_chat/core/constatnts/icons.dart';
 import 'package:link_savw_chat/core/extentions/localization_extension.dart';
 import 'package:link_savw_chat/core/localization/locale_keys.g.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
@@ -54,7 +55,7 @@ class SettingsPreferencesCard extends StatelessWidget {
           ),
           const SettingsCardDivider(),
           SettingsTileItem(
-            icon: Icons.notifications_none_rounded,
+            svgIcon: AppIcons.notificationBing,
             iconColor: amberFg,
             iconBackgroundColor: amberBg,
             title: LocaleKeys.notifications.tr(),
@@ -68,7 +69,7 @@ class SettingsPreferencesCard extends StatelessWidget {
           ),
           const SettingsCardDivider(),
           SettingsTileItem(
-            icon: Icons.cloud_done_outlined,
+            svgIcon: AppIcons.cloudChange,
             iconColor: greenFg,
             iconBackgroundColor: greenBg,
             title: LocaleKeys.cloudSync.tr(),

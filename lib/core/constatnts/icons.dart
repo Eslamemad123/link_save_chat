@@ -52,4 +52,7 @@ class AppIcons {
   static const String EditLine = 'assets/icons/edit-2.svg';
   static const String InComplete = 'assets/icons/incomplete-icon.svg';
   static const String CheckboxSpalsh = 'assets/icons/checkbox-filled-slash.svg';
+  static const String darkFilled = 'assets/icons/darkFiled.svg';
+  static const String element = 'assets/icons/element .svg';
+  static const String notificationBing = 'assets/icons/notification-bing.svg';
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:link_savw_chat/core/utils/colors.dart';
 
 class SettingsTileItem extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final String? svgIcon;
   final Color iconColor;
   final Color iconBackgroundColor;
   final String title;
@@ -12,7 +14,8 @@ class SettingsTileItem extends StatelessWidget {
 
   const SettingsTileItem({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgIcon,
     required this.iconColor,
     required this.iconBackgroundColor,
     required this.title,
@@ -41,7 +44,17 @@ class SettingsTileItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, size: 20.r, color: iconColor),
+                child: svgIcon != null
+                    ? SvgPicture.asset(
+                        svgIcon!,
+                        width: 20.r,
+                        height: 20.r,
+                        colorFilter: ColorFilter.mode(
+                          iconColor,
+                          BlendMode.srcIn,
+                        ),
+                      )
+                    : Icon(icon, size: 20.r, color: iconColor),
               ),
               SizedBox(width: 12.w),
               Expanded(

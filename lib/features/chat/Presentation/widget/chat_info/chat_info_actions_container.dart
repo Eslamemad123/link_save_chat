@@ -17,6 +17,7 @@ class ChatInfoActionsContainer extends StatelessWidget {
   final ValueChanged<bool> onNotificationsChanged;
   final bool isLocked;
   final ValueChanged<bool> onLockChanged;
+  final String? wallpaper;
   final VoidCallback? onWallpaperTap;
   final VoidCallback? onSearchTap;
   final VoidCallback? onExportTap;
@@ -31,6 +32,7 @@ class ChatInfoActionsContainer extends StatelessWidget {
     required this.onNotificationsChanged,
     required this.isLocked,
     required this.onLockChanged,
+    this.wallpaper,
     this.onWallpaperTap,
     this.onSearchTap,
     this.onExportTap,
@@ -46,7 +48,7 @@ class ChatInfoActionsContainer extends StatelessWidget {
           ChatInfoActionTile(
             icon: AppIcons.photo,
             title: LocaleKeys.chatWallpaper.tr(),
-            trailing: const ChatInfoWallpaperPreview(),
+            trailing: ChatInfoWallpaperPreview(wallpaper: wallpaper),
             onTap: onWallpaperTap,
           ),
           const ChatInfoDivider(),
