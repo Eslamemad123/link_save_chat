@@ -120,6 +120,7 @@
   "copiedSingle": "تم نسخ الرسالة إلى الحافظة",
   "copiedMultiple": "تم نسخ {count} رسائل إلى الحافظة",
   "failedToCopy": "فشل نسخ الرسائل",
+  "failedToShare": "فشل مشاركة الرسائل",
   "deleteMessageTitle": "حذف الرسالة",
   "deleteMessagesTitle": "حذف الرسائل",
   "deleteMessageConfirm": "هل أنت متأكد من حذف هذه الرسالة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",

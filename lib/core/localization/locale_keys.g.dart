@@ -124,6 +124,7 @@ abstract class  LocaleKeys {
   static const copiedSingle = 'copiedSingle';
   static const copiedMultiple = 'copiedMultiple';
   static const failedToCopy = 'failedToCopy';
+  static const failedToShare = 'failedToShare';
   static const deleteMessageTitle = 'deleteMessageTitle';
   static const deleteMessagesTitle = 'deleteMessagesTitle';
   static const deleteMessageConfirm = 'deleteMessageConfirm';

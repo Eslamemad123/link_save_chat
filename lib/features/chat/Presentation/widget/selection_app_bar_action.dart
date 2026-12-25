@@ -27,11 +27,11 @@ class SelectionAppBarAction extends StatelessWidget {
         onTap: onPressed,
         customBorder: const CircleBorder(),
         child: Padding(
-          padding: EdgeInsets.all(7.r),
+          padding: EdgeInsets.all(5.r),
           child: SvgPicture.asset(
             icon,
-            width: 20.w,
-            height: 20.h,
+            width: 19.w,
+            height: 19.h,
             fit: BoxFit.scaleDown,
             colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
           ),

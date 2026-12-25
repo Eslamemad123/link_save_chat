@@ -11,6 +11,7 @@ class SelectionAppBarActions extends StatelessWidget {
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
   final VoidCallback onCopyTap;
+  final VoidCallback onShareTap;
   final VoidCallback onEditTap;
   final VoidCallback onMoveTap;
   final VoidCallback onDeleteTap;
@@ -23,6 +24,7 @@ class SelectionAppBarActions extends StatelessWidget {
     required this.onToggleImportant,
     required this.onToggleCompleted,
     required this.onCopyTap,
+    required this.onShareTap,
     required this.onEditTap,
     required this.onMoveTap,
     required this.onDeleteTap,
@@ -64,6 +66,11 @@ class SelectionAppBarActions extends StatelessWidget {
           icon: AppIcons.copy,
           color: defaultColor,
           onPressed: onCopyTap,
+        ),
+        SelectionAppBarAction(
+          icon: AppIcons.exportIcon,
+          color: defaultColor,
+          onPressed: onShareTap,
         ),
         if (selectedCount == 1)
           SelectionAppBarAction(

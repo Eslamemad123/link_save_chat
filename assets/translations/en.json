@@ -120,6 +120,7 @@
   "copiedSingle": "Message copied to clipboard",
   "copiedMultiple": "{count} messages copied to clipboard",
   "failedToCopy": "Failed to copy messages",
+  "failedToShare": "Failed to share messages",
   "deleteMessageTitle": "Delete Message",
   "deleteMessagesTitle": "Delete Messages",
   "deleteMessageConfirm": "Are you sure you want to delete this message permanently? This action cannot be undone.",

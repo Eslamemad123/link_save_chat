@@ -7,6 +7,7 @@ import '../state/chat_selection_controller.dart';
 import 'chat_app_bar.dart';
 import 'chat_selection_actions_handler.dart';
 import 'chat_selection_move_handler.dart';
+import 'chat_selection_share_handler.dart';
 import 'selection_app_bar.dart';
 
 class ChatAppBarSwitcher extends StatelessWidget {
@@ -57,6 +58,7 @@ class ChatAppBarSwitcher extends StatelessWidget {
                     onToggleImportant: controller.toggleImportant,
                     onToggleCompleted: controller.toggleCompleted,
                     onCopyTap: () => ChatSelectionActionsHandler.handleCopy(context, controller),
+                    onShareTap: () => ChatSelectionShareHandler.handleShare(context, controller),
                     onEditTap: onEditTap,
                     onMoveTap: () => ChatSelectionMoveHandler.handleMove(context, controller),
                     onDeleteTap: () => ChatSelectionActionsHandler.handleDelete(context, controller),

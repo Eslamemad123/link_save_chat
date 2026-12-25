@@ -17,6 +17,7 @@ class SelectionAppBar extends StatelessWidget {
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
   final VoidCallback onCopyTap;
+  final VoidCallback onShareTap;
   final VoidCallback onEditTap;
   final VoidCallback onMoveTap;
   final VoidCallback onDeleteTap;
@@ -30,6 +31,7 @@ class SelectionAppBar extends StatelessWidget {
     required this.onToggleImportant,
     required this.onToggleCompleted,
     required this.onCopyTap,
+    required this.onShareTap,
     required this.onEditTap,
     required this.onMoveTap,
     required this.onDeleteTap,
@@ -69,6 +71,7 @@ class SelectionAppBar extends StatelessWidget {
             onToggleImportant: onToggleImportant,
             onToggleCompleted: onToggleCompleted,
             onCopyTap: onCopyTap,
+            onShareTap: onShareTap,
             onEditTap: onEditTap,
             onMoveTap: onMoveTap,
             onDeleteTap: onDeleteTap,
